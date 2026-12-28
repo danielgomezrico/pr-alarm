@@ -96,7 +96,7 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await badge(page).waitFor();
 		assert.match(
 			(await badge(page).textContent()) ?? "",
-			/Human review required/,
+			/Human review advised/,
 		);
 		await badge(page).click();
 		const link = page.locator("[data-pr-alarm] a.where").first();
@@ -114,11 +114,11 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		const panel = page.locator("[data-pr-alarm] .panel");
 		assert.match(
 			(await badge(page).textContent()) ?? "",
-			/Human review required/,
+			/Human review advised/,
 		);
 		assert.match(
 			(await panel.textContent()) ?? "",
-			/\d+ points\. A human is needed from 6\./,
+			/\d+ points\. A human review is advised from 6\./,
 		);
 		await shot(page, "points", 560);
 	},
@@ -148,7 +148,7 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await badge(page).click();
 		assert.match(
 			(await badge(page).textContent()) ?? "",
-			/Human review required.*diff not fully read/,
+			/Human review advised.*diff not fully read/,
 		);
 		await page.getByRole("button", { name: "Try again" }).waitFor();
 		await shot(page, "unreadable", 410);
@@ -217,6 +217,52 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 	},
 };
 
+/** Settings reach every open page, so these run once the others are done. */
+const aloneChecks: typeof checks = {
+	async "saving rules leaves unrelated pages alone and keeps the filter in step"(
+		ctx,
+	) {
+		const page = await ctx.newPage();
+		const save = async (repo: string, threshold: number) => {
+			const options = await ctx.newPage();
+			const id = new URL(ctx.serviceWorkers()[0]?.url() ?? "").host;
+			await options.goto(
+				`chrome-extension://${id}/options.html?repo=${encodeURIComponent(repo)}`,
+			);
+			await options.locator("select").first().selectOption(repo);
+			await options.getByRole("spinbutton").fill(String(threshold));
+			await options.getByRole("spinbutton").blur();
+			await options.getByText(`Saved for ${repo}`).waitFor();
+			await options.close();
+			await page.waitForTimeout(500);
+		};
+		// A cold cache, so the page first gets a fresh report and later a stored one.
+		await ctx.serviceWorkers()[0]?.evaluate(() =>
+			(
+				globalThis as unknown as {
+					chrome: { storage: { session: { clear(): Promise<void> } } };
+				}
+			).chrome.storage.session.clear(),
+		);
+		await page.goto(`${PR}/files`, { waitUntil: "domcontentloaded" });
+		const toggle = page.locator("[data-pr-alarm] .toggle");
+		const filter = page.locator("#pr-alarm-filter");
+		await toggle.click();
+		await filter.waitFor({ state: "attached" });
+		await badge(page).click();
+
+		await save("facebook/react", 2);
+		assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+		assert.equal(await filter.count(), 1);
+		assert.equal(await badge(page).getAttribute("aria-expanded"), "true");
+
+		await save("refined-github/refined-github", 1);
+		await badge(page).filter({ hasText: "advised" }).waitFor();
+		assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+		assert.equal(await filter.count(), 0);
+	},
+};
+
 const profile = mkdtempSync(join(tmpdir(), "pr-alarm-"));
 const ctx = await chromium.launchPersistentContext(profile, {
 	executablePath: findChromium(),
@@ -235,20 +281,20 @@ try {
 	if (!ctx.serviceWorkers().length)
 		await ctx.waitForEvent("serviceworker", { timeout: 15_000 });
 	ctx.setDefaultTimeout(15_000);
-	await Promise.all(
-		Object.entries(checks).map(async ([name, check]) => {
-			const t = performance.now();
-			try {
-				await check(ctx);
-				console.log(`ok    ${name} (${Math.round(performance.now() - t)} ms)`);
-			} catch (e) {
-				failed++;
-				console.log(
-					`FAIL  ${name}\n      ${String((e as Error).message).slice(0, 600)}`,
-				);
-			}
-		}),
-	);
+	const run = async ([name, check]: [string, (typeof checks)[string]]) => {
+		const t = performance.now();
+		try {
+			await check(ctx);
+			console.log(`ok    ${name} (${Math.round(performance.now() - t)} ms)`);
+		} catch (e) {
+			failed++;
+			console.log(
+				`FAIL  ${name}\n      ${String((e as Error).message).slice(0, 600)}`,
+			);
+		}
+	};
+	await Promise.all(Object.entries(checks).map(run));
+	for (const entry of Object.entries(aloneChecks)) await run(entry);
 } finally {
 	await ctx.close();
 	rmSync(profile, { recursive: true, force: true });

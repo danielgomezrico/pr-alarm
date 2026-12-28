@@ -4,6 +4,7 @@ import {
 	pullRequestKey,
 } from "../core/pull-request.ts";
 import type { ReportRequest } from "../core/report-service.ts";
+import { same } from "../core/same.ts";
 import type { Report } from "../engine/types.ts";
 import { showAllFiles, showProductionOnly } from "../github/file-filter.ts";
 import { layoutOf } from "../github/layout.ts";
@@ -72,7 +73,11 @@ export class PageController {
 			this.reset();
 			return;
 		}
+		// Saving any repo's rules reloads every page; redrawing would close an open panel.
+		if (!refresh && same(report, this.report)) return;
 		this.report = report;
+		this.productionOnly = false;
+		showAllFiles(document);
 		this.render();
 	}
 
