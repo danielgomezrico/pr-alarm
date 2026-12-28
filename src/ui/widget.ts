@@ -172,8 +172,8 @@ export class Widget {
 					r.problem
 						? ""
 						: hard
-							? `${plural(hard, "rule")} here always ${hard === 1 ? "needs" : "need"} a human.`
-							: `${plural(r.score, "point")}. A human is needed from ${fmt(r.threshold)}.`,
+							? `${plural(hard, "rule")} here always ${hard === 1 ? "advises" : "advise"} a human review.`
+							: `${plural(r.score, "point")}. A human review is advised from ${fmt(r.threshold)}.`,
 				),
 				h(
 					"span",

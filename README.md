@@ -1,6 +1,6 @@
 # PR Alarm
 
-Chrome extension that reads a GitHub pull request's diff, strips it down to real production code, and says whether a human must review it.
+Chrome extension that reads a GitHub pull request's diff, strips it down to real production code, and says whether a human should review it.
 
 ## Status
 
@@ -20,13 +20,13 @@ Nothing you view leaves your browser. No server, analytics, account, token or LL
 
 ![No alarm: 8 of 185 changed lines are production code](docs/pictures/no-alarm.png)
 
-**Human review required:** a hard rule matched (auth, payments, migrations, CI, new dependencies, secrets...).
+**Human review advised:** a hard rule matched (auth, payments, migrations, CI, new dependencies, secrets...).
 
-![Human review required, with links to the lines that caused it](docs/pictures/human-review.png)
+![Human review advised, with links to the lines that caused it](docs/pictures/human-review.png)
 
 **Points add up:** size, spread or missing tests reach the limit without any hard rule.
 
-![Human review required from points alone](docs/pictures/points.png)
+![Human review advised from points alone](docs/pictures/points.png)
 
 **No production code:** only docs, tests, generated files and similar.
 
@@ -34,7 +34,7 @@ Nothing you view leaves your browser. No server, analytics, account, token or LL
 
 **Diff not fully read:** when in doubt, a human looks.
 
-![Human review required because the diff could not be read](docs/pictures/unreadable.png)
+![Human review advised because the diff could not be read](docs/pictures/unreadable.png)
 
 **Production files only:** one click hides the rest.
 

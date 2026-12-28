@@ -130,7 +130,7 @@ function render(current?: Settings): void {
 	app.replaceChildren(
 		h("h1", {}, "PR Alarm rules"),
 		scopePicker(),
-		h("h2", {}, "Points before a human is needed"),
+		h("h2", {}, "Points before a human review is advised"),
 		h(
 			"p",
 			{},

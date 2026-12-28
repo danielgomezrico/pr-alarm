@@ -21,7 +21,7 @@ export const plural = (n: number, one: string, many = `${one}s`) =>
 	`${fmt(n)} ${n === 1 ? one : many}`;
 
 export const verdictText = (r: Report) =>
-	r.verdict === "human" ? "Human review required" : "No alarm";
+	r.verdict === "human" ? "Human review advised" : "No alarm";
 
 export function countText(r: Report): string {
 	if (r.problem) return "diff not fully read";
