@@ -1,11 +1,13 @@
 # PR Alarm
 
+[![Chrome Web Store: in review](https://img.shields.io/badge/Chrome_Web_Store-in_review-orange?logo=chromewebstore&logoColor=white)](https://chromewebstore.google.com/detail/bkpeeoacojmplkhcglgkejfncgomigdj)
+
 Chrome extension that reads a GitHub pull request's diff, strips it down to real production code, and says whether a human should review it.
 
 ## Status
 
 - **Stage:** WIP
-- **Deployed:** nowhere
+- **Deployed:** nowhere yet; in review at the [Chrome Web Store](https://chromewebstore.google.com/detail/bkpeeoacojmplkhcglgkejfncgomigdj)
 
 ## Privacy
 
