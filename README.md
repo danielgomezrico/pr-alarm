@@ -19,16 +19,29 @@ Every changed line lands in one bucket: production, tests, docs, specs, generate
 
 All rules run locally, with no LLM and no token. Diffs never leave the browser.
 
+The alarms are a policy, not a prediction: they did not tell reverted PRs from ordinary ones ([numbers](docs/calibration.md)).
+
+## Install (unpacked)
+
+1. `pnpm install && pnpm build`
+2. Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `.output/chrome-mv3`.
+3. Open any pull request.
+
 ## Development
 
 ```bash
-pnpm install
+pnpm dev
 pnpm test
 pnpm typecheck
 pnpm lint
+pnpm build && pnpm e2e             # real GitHub in Chromium; set CHROMIUM if none is found
 node scripts/report.ts some.diff   # what the engine thinks, and how fast
 ```
 
-- `src/engine/`: pure TypeScript, no browser APIs, no dependencies.
+- `src/engine/`: diff in, report out. Pure TypeScript, no browser APIs, no dependencies.
+- `src/core/`: download, cache and prefetch rules.
+- `src/github/`: everything that depends on GitHub's markup, one adapter per layout.
+- `src/platform/`: the only code that calls browser extension APIs.
+- `src/ui/`, `entrypoints/`: badge, panel, options page.
 
 Generated-file rules are adapted from [github-linguist](https://github.com/github-linguist/linguist) (MIT).

@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	mutedAlarms: [],
 };
 
-const UNMUTABLE = new Set(["secret"]);
+export const UNMUTABLE: ReadonlySet<string> = new Set(["secret"]);
 
 export function analyze(
 	diff: string,

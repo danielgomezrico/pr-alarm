@@ -15,5 +15,5 @@
 		"allowImportingTsExtensions": true,
 		"erasableSyntaxOnly": true
 	},
-	"include": ["src", "tests", "scripts"]
+	"include": ["src", "tests", "scripts", "entrypoints", "*.ts", ".wxt/wxt.d.ts"]
 }
