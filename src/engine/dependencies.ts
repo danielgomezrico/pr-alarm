@@ -5,10 +5,7 @@ const JSON_ROW =
 
 const READERS: Reader[] = [
 	[/(^|\/)(package|composer|vcpkg|deno)\.jsonc?$/, JSON_ROW],
-	[
-		/(^|\/)go\.mod$/,
-		/^\s*(?:require\s+)?([\w-]+\.[\w.-]+\/\S+)\s+v\d(?!.*\/\/ indirect)/,
-	],
+	[/(^|\/)go\.mod$/, /^\s*(?:require\s+)?([\w-]+\.[\w.-]+\/\S+)\s+v\d/],
 	[/\.(txt|in)$/, /^([A-Za-z0-9][\w.-]*)\s*(?:\[[^\]]*\])?\s*(?:[=<>~!;@]|$)/],
 	[
 		/(^|\/)(Cargo\.toml|Pipfile)$/,
@@ -51,6 +48,8 @@ const NOT_A_PACKAGE = new Set([
 	"$schema",
 	"name",
 ]);
+
+export const isIndirect = (row: string) => row.includes("// indirect");
 
 /** Name of the package a manifest row declares, if any. */
 export function dependencyIn(path: string, row: string): string | null {

@@ -1,4 +1,4 @@
-import { dependencyIn } from "./dependencies.ts";
+import { dependencyIn, isIndirect } from "./dependencies.ts";
 import type { FileView, Line } from "./noise.ts";
 import type { Alarm, Bucket, Count, Evidence } from "./types.ts";
 
@@ -140,6 +140,8 @@ const ADDED: PatternRule[] = [
 	},
 ];
 
+const ACCESS_CHECK =
+	/\b(is_?authenticated|is_?authorized|authenticate|authorize|requires?_?(auth|login|admin|owner|role|permission)\w*|(has|check|verify)_?(permission|access|role|token|signature)s?|login_required|permission_classes|preauthorize|rolesallowed|allowanonymous)\b/i;
 const CATCH =
 	/\bcatch\b\s*[({]|\.catch\(|\bexcept\b.*:|\brescue\b|\bif err != nil\b|\bon \w+ catch\b/;
 const ASSERTION =
@@ -276,8 +278,8 @@ export function raiseAlarms(
 				if (v.bucket === "dependencies") {
 					const name = dependencyIn(path, text);
 					if (name) {
-						if (add) addedDeps.push([v, l, name]);
-						else removedDeps.add(name);
+						if (!add) removedDeps.add(name);
+						else if (!isIndirect(text)) addedDeps.push([v, l, name]);
 					}
 					if (add && path.endsWith("package.json") && INSTALL_SCRIPT.test(text))
 						c.add(
@@ -292,6 +294,8 @@ export function raiseAlarms(
 					for (const r of ADDED)
 						if (r.pattern.test(text)) c.add(r.id, r.title, r.weight, at(v, l));
 				if (!code) continue;
+				if (ACCESS_CHECK.test(text))
+					c.add("access-check", "Changes an access check", 3, at(v, l));
 				if (CATCH.test(text)) {
 					if (add) addedCatches++;
 					else removedCatches.push(at(v, l));

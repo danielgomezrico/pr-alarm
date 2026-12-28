@@ -129,6 +129,17 @@ describe("hard alarms", () => {
 		expect(a?.evidence[0]?.detail).toBe(name);
 	});
 
+	it("does not call an indirect Go module new when it becomes direct", () => {
+		const r = run(
+			fileDiff("go.mod", [
+				"-\tgithub.com/a/b v1.2.3 // indirect",
+				"+\tgithub.com/a/b v1.2.3",
+				"+\tgithub.com/c/d v1.0.0 // indirect",
+			]),
+		);
+		expect(ids(r)).not.toContain("new-dependency");
+	});
+
 	it("flags install scripts", () => {
 		const r = run(
 			fileDiff("package.json", ['+    "postinstall": "node x.js",']),
@@ -164,6 +175,11 @@ describe("soft score", () => {
 		expect(ids(run(big, fileDiff("src/a.test.ts", added(60))))).not.toContain(
 			"no-tests",
 		);
+	});
+
+	it("sees an access check removed outside auth folders", () => {
+		const r = run(fileDiff("src/http/view.ts", ["-  requireAuth(request);"]));
+		expect(ids(r)).toContain("access-check");
 	});
 
 	it("flags removed error handling and weakened tests", () => {
