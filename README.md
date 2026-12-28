@@ -63,4 +63,17 @@ pnpm build && pnpm e2e                 # real GitHub in Chromium; set CHROMIUM i
 pnpm build && pnpm e2e docs/pictures   # same, and retakes the pictures above
 ```
 
+## Deploy (Chrome Web Store)
+
+```bash
+make deploy-setup      # once: checks the store credentials, saves them in 1Password
+make deploy DRY_RUN=1  # checks, zip and store sign-in; uploads nothing
+make deploy            # same, then uploads and sends to review; live once approved
+make deploy-status     # published / in review
+```
+
+- The store API cannot create an item: upload the first version and fill in its listing by hand. `make deploy-setup` lists the steps.
+- Raise `version` in `package.json` before each deploy, commit, and deploy from `main`.
+- Credentials live in 1Password, `proj-pr-alarm/chrome-web-store`. `scripts/store/secrets.env` holds only references to them.
+
 Generated-file rules are adapted from [github-linguist](https://github.com/github-linguist/linguist) (MIT).
