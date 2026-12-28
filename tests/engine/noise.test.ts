@@ -66,6 +66,48 @@ describe("production noise", () => {
 		expect(r.effective.added).toBe(2);
 	});
 
+	it.each([
+		["ada", "a.adb", "--  why"],
+		["erlang", "a.erl", "%% why"],
+		["clojure", "a.clj", ";; why"],
+		["fortran", "a.f90", "! why"],
+		["fixed-form fortran", "a.f", "*> why"],
+		["julia", "a.jl", "# why"],
+		["lua block", "a.lua", "--[[ why ]]"],
+		["matlab", "a.m", "% why"],
+		["ocaml", "a.ml", "(* why *)"],
+		["powershell", "a.ps1", "<# why #>"],
+		["verilog", "a.sv", "// why"],
+		["vim", "a.vim", '" why'],
+		["visual basic", "a.vb", "' why"],
+	])("drops comments in %s", (_n, path, row) => {
+		expect(run(fileDiff(`src/${path}`, [`+${row}`])).noise.comment).toBe(1);
+	});
+
+	it("reads a copyright header as a comment, not as a pyright directive", () => {
+		const r = run(
+			fileDiff("crypto/a.c", [
+				" /*",
+				"- * Copyright 2024 The Project",
+				"+ * Copyright 2025 The Project",
+				"  */",
+			]),
+		);
+		expect(r.effective).toEqual({ added: 0, deleted: 0 });
+		expect(r.verdict).toBe("no-alarm");
+	});
+
+	it.each([
+		["openmp", "a.f90", "!$omp parallel do"],
+		["haskell pragma", "a.hs", "{-# LANGUAGE CPP #-}"],
+		["interpolation", "a.coffee", "#{reset}#{red}"],
+		["roxygen export", "a.R", "#' @export"],
+		["ruby magic", "a.rb", "# frozen_string_literal: true"],
+		["ocaml code", "a.ml", "(* why *) let x = 1"],
+	])("keeps %s rows that act on the program", (_n, path, row) => {
+		expect(run(fileDiff(`src/${path}`, [`+${row}`])).effective.added).toBe(1);
+	});
+
 	it("drops a block moved between files but not trivial matches", () => {
 		const body = [
 			"function total(items) {",

@@ -122,11 +122,68 @@ describe("hard alarms", () => {
 		["pubspec.yaml", "+  dio: ^5.0.0", "dio"],
 		["Gemfile", '+gem "rails", "7"', "rails"],
 		["app/build.gradle.kts", '+  implementation("a.b:c:1.0")', "a.b:c"],
+		["elm.json", '+        "elm/http": "1.0.0 <= v < 2.0.0",', "elm/http"],
+		["deps.edn", '+  cider/orchard {:mvn/version "0.5"}', "cider/orchard"],
+		["project.clj", '+  [ring/core "1.9"]', "ring/core"],
+		["shard.yml", "+  kemal:", "kemal"],
+		["a.cabal", "+    , aeson >= 2.0", "aeson"],
+		["Project.toml", '+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"', "JSON"],
+		["build.sbt", '+  "org.typelevel" %% "cats-core" % "2.9",', "cats-core"],
+		["build.zig.zon", "+        .known_folders = .{", "known_folders"],
+		["a.nimble", '+requires "chronos >= 4.0"', "chronos"],
+		["a.rockspec", '+   "luasocket >= 3.0",', "luasocket"],
+		[
+			"MODULE.bazel",
+			'+bazel_dep(name = "rules_go", version = "1")',
+			"rules_go",
+		],
+		["rebar.config", '+  {cowboy, "2.10"},', "cowboy"],
+		["pyproject.toml", '+dev = ["ruff>=0.17"]', "ruff"],
 	])("reads a new dependency from %s", (path, row, name) => {
 		const a = run(fileDiff(path, [row])).alarms.find(
 			(x) => x.id === "new-dependency",
 		);
 		expect(a?.evidence[0]?.detail).toBe(name);
+	});
+
+	it.each([
+		["an override", "package.json", [' "resolutions": {', '+  "ws": "8.0.0",']],
+		["a lint rule", "pyproject.toml", [" [tool.ruff.lint]", '+  "E501",']],
+		[
+			"a build profile",
+			"Cargo.toml",
+			[" [profile.release]", '+opt-level = "3"'],
+		],
+		["a new constraint", "a.cabal", ["-    aeson,", "+    aeson < 3,"]],
+		["a second mention", "Gemfile", [' gem "json"', '+gem "json", "2.1"']],
+	])("does not call %s a new dependency", (_n, path, rows) => {
+		expect(ids(run(fileDiff(path, rows)))).not.toContain("new-dependency");
+	});
+
+	it("reads a submodule as a dependency", () => {
+		const sha = "a".repeat(40);
+		const bump = run(
+			fileDiff("deps/toml", [
+				`-Subproject commit ${sha}`,
+				`+Subproject commit ${"b".repeat(40)}`,
+			]),
+		);
+		expect(bump.files[0]?.bucket).toBe("dependencies");
+		expect(bump.verdict).toBe("no-alarm");
+		const fresh = run(
+			fileDiff("deps/toml", [`+Subproject commit ${sha}`], { status: "added" }),
+		);
+		expect(hard(fresh)).toEqual(["new-dependency"]);
+	});
+
+	it("sees a public declaration leave a Kotlin API dump", () => {
+		const r = run(
+			fileDiff("core/api/core.api", [
+				"-\tpublic fun <init> ()V",
+				"+\tpublic fun a ()V",
+			]),
+		);
+		expect(hard(r)).toEqual(["public-api"]);
 	});
 
 	it("does not call an indirect Go module new when it becomes direct", () => {
@@ -201,6 +258,84 @@ describe("soft score", () => {
 			fileDiff("src/a.test.ts", ["-expect(1).toBe(1);"], { status: "deleted" }),
 		);
 		expect(ids(r)).not.toContain("tests-weakened");
+	});
+});
+
+describe("alarms across languages", () => {
+	it.each([
+		["security-disabled", "a.rs", ".danger_accept_invalid_certs(true)"],
+		[
+			"security-disabled",
+			"a.php",
+			"curl_setopt($c, CURLOPT_SSL_VERIFYPEER, false);",
+		],
+		[
+			"security-disabled",
+			"a.ps1",
+			"Invoke-WebRequest $u -SkipCertificateCheck",
+		],
+		["code-injection", "a.go", 'exec.Command("sh", "-c", arg)'],
+		["code-injection", "a.ex", "Code.eval_string(input)"],
+		["code-injection", "a.svelte", "{@html body}"],
+		["code-injection", "a.java", "Runtime.getRuntime().exec(cmd);"],
+		["concurrency", "a.cpp", "std::lock_guard<std::mutex> g(m);"],
+		["concurrency", "a.ex", "Repo.transaction(fn ->"],
+		["suppression", "a.swift", "// swiftlint:disable force_cast"],
+		["suppression", "a.rs", "#[allow(dead_code)]"],
+	])("%s in %s", (id, path, row) => {
+		expect(ids(run(fileDiff(`src/${path}`, [`+${row}`])))).toContain(id);
+	});
+
+	it.each([
+		["code-injection", "a.c", "PROCESS_INFORMATION child_process;"],
+		["code-injection", "A.java", "Runtime.getRuntime().availableProcessors()"],
+		[
+			"security-disabled",
+			"ci.yml",
+			"if: github.event_name == 'pull_request_target'",
+		],
+	])("no %s for a look-alike in %s", (id, path, row) => {
+		expect(ids(run(fileDiff(`src/${path}`, [`+${row}`])))).not.toContain(id);
+	});
+
+	it("does not blame an edited row for a problem it had before", () => {
+		const r = run(
+			fileDiff("src/a.py", ["-f(a)  # type: ignore", "+f(b)  # type: ignore"]),
+		);
+		expect(ids(r)).not.toContain("suppression");
+	});
+
+	it.each([
+		["a_test.rs", "    assert_eq!(a, b);"],
+		["ATests.swift", "    XCTAssertEqual(a, b)"],
+		["a_test.cc", "  EXPECT_EQ(a, b);"],
+		["ATests.cs", "  Assert.Equal(a, b);"],
+		["a.tests.ps1", "  $a | Should -Be 1"],
+		["test-a.R", "  expect_equal(a, b)"],
+	])("sees an assertion removed from %s", (path, row) => {
+		expect(ids(run(fileDiff(`tests/${path}`, [`-${row}`])))).toContain(
+			"tests-weakened",
+		);
+	});
+
+	it.each([
+		["a_test.rs", "#[ignore]"],
+		["test_a.py", "@pytest.mark.skip(reason='x')"],
+		["a_test.exs", "@tag :skip"],
+	])("sees a test skipped in %s", (path, row) => {
+		expect(ids(run(fileDiff(`tests/${path}`, [`+${row}`])))).toContain(
+			"tests-weakened",
+		);
+	});
+
+	it.each([
+		["model fitting", "test_a.py", "clf.fit(X, y)"],
+		["a platform condition", "test_a.py", "@pytest.mark.skipif(WINDOWS)"],
+		["a runtime condition", "a.test.ts", "test.skip(!hasBrowser);"],
+	])("does not call %s a skipped test", (_n, path, row) => {
+		expect(ids(run(fileDiff(`tests/${path}`, [`+${row}`])))).not.toContain(
+			"tests-weakened",
+		);
 	});
 });
 

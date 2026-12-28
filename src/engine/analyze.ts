@@ -1,5 +1,5 @@
 import { raiseAlarms } from "./alarms.ts";
-import { classifyPath, hasGeneratedMarker } from "./classify.ts";
+import { classifyPath, hasGeneratedMarker, isSubmodule } from "./classify.ts";
 import { markMoved, viewFile } from "./noise.ts";
 import { parseDiff } from "./parse.ts";
 import {
@@ -30,6 +30,7 @@ export function analyze(
 		problem = `The diff has only ${parsed.files.length} of ${expectedFiles} files`;
 
 	const views = parsed.files.map((file) => {
+		if (isSubmodule(file)) return viewFile(file, "dependencies", false);
 		const byPath = classifyPath(file.path, settings.paths);
 		const selfDeclared = byPath === "production" && hasGeneratedMarker(file);
 		return viewFile(file, selfDeclared ? "generated" : byPath, selfDeclared);

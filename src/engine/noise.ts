@@ -19,29 +19,63 @@ const extension = (path: string) =>
 
 const words = (s: string) => new Set(s.split(" "));
 const SLASH = words(
-	"js jsx ts tsx mjs cjs mts cts java kt kts scala groovy gradle go rs c h cc cpp hpp cs swift dart php m mm proto css scss less sol zig vue svelte prisma jsonc json5",
+	"js jsx ts tsx mjs cjs mts cts java kt kts scala sc sbt groovy gradle go rs c h cc cpp cxx hpp hh cs swift dart php m mm proto css scss less sol zig zon vue svelte astro prisma jsonc json5 d di hx v vh sv svh odin gleam fs fsi fsx cu cuh cl glsl hlsl wgsl wesl gdshader metal l y pas cue bicep thrift move",
 );
 const HASH = words(
-	"py rb sh bash zsh fish yml yaml toml r pl ex exs tf hcl conf cfg ini properties graphql gql mk php",
+	"py pyi pyx pxd rb rake sh bash zsh fish yml yaml toml r pl pm pp ex exs tf hcl conf cfg ini properties graphql gql mk php jl nim nims nix cr tcl cmake bzl bazel star gd ps1 psm1 psd1 raku rakumod mojo coffee awk just",
 );
-const DASH = words("sql lua hs elm");
-const MARKUP = words("html xml vue svelte plist");
+const DASH = words(
+	"sql lua hs hsc elm adb ads vhd vhdl agda lean purs idr cabal",
+);
+const PERCENT = words("tex dtx sty cls erl hrl m");
+const SEMICOLON = words("clj cljs cljc edn el lisp lsp cl scm ss rkt sls asm");
+const BANG = words("f90 f95 f03 f08 fypp");
+const FIXED_FORTRAN = words("f for f77");
+const LINE_COMMENTS: [start: string, extensions: Set<string>][] = [
+	["//", SLASH],
+	["#", HASH],
+	["--", DASH],
+	["%", PERCENT],
+	[";", SEMICOLON],
+	["!", BANG],
+	["'", words("vb vbs bas")],
+	['"', words("vim")],
+];
+const MARKUP = words("html xml vue svelte astro plist");
+const BLOCK_COMMENTS: [open: string, close: string, extensions: Set<string>][] =
+	[
+		["/*", "*/", new Set([...SLASH, "sql", "nix", "tf", "hcl"])],
+		["<!--", "-->", MARKUP],
+		["(*", "*)", words("ml mli mll mly fs fsi fsx pas")],
+		["{-", "-}", words("hs hsc elm agda purs idr")],
+		["/-", "-/", words("lean")],
+		["--[[", "]]", words("lua")],
+		["<#", "#>", words("ps1 psm1 psd1")],
+		["#=", "=#", words("jl")],
+	];
 const INDENTED = words(
-	"py yml yaml pug haml slim coffee nim fs fsx hs elm sass gd mk",
+	"py pyi pyx pxd yml yaml pug haml slim coffee nim nims fs fsi fsx hs elm sass gd mk scala sc sls bzl star lean agda purs idr mojo cabal",
 );
-const HASH_FILE = /(^|\/)(Dockerfile|Makefile|justfile|CODEOWNERS|Gemfile)/;
+const PRAGMA = /^\{-#/;
+/** A row of a multi-line string in Ruby, Elixir, Crystal or CoffeeScript. */
+const INTERPOLATION = /^#\{/;
+const HASH_FILE =
+	/(^|\/)(Dockerfile|Makefile|justfile|CODEOWNERS|Gemfile|CMakeLists\.txt)/;
 
 const DIRECTIVE =
-	/@ts-|eslint|biome-|prettier-ignore|noqa|nosec|NOSONAR|type:\s*ignore|pylint|rubocop|pragma|go:|\+build|istanbul|c8 ignore|v8 ignore|ignore(_for_file)?:|noinspection|nolint|^\s*#!|webpack\w+:|@vite-ignore|syntax=/i;
+	/@ts-|eslint|swiftlint:|shellcheck |@phpstan|@psalm|luacheck:|\bpyright:|clj-kondo\/|hlint ignore|credo:|biome-|prettier-ignore|noqa|nosec|NOSONAR|type:\s*ignore|pylint|rubocop|pragma|go:|\+build|istanbul|c8 ignore|v8 ignore|ignore(_for_file)?:|noinspection|nolint|^\s*#!|webpack\w+:|@vite-ignore|^\s*#\s*(syntax|escape)=|frozen_string_literal|swift-tools-version|^\s*#Requires|^\s*#' @|^\s*\{-#|^%<|^\s*[!cC*]\$/i;
 
 export function markComments(path: string, hunk: DiffLine[]): boolean[] {
 	const ext = extension(path);
+	const starts = LINE_COMMENTS.filter(([, exts]) => exts.has(ext)).map(
+		([start]) => start,
+	);
+	if (HASH_FILE.test(path)) starts.push("#");
+	const blocks = BLOCK_COMMENTS.filter(([, , exts]) => exts.has(ext));
 	const slash = SLASH.has(ext);
-	const hash = HASH.has(ext) || HASH_FILE.test(path);
-	const dash = DASH.has(ext);
-	const markup = MARKUP.has(ext);
+	const fixed = FIXED_FORTRAN.has(ext);
 	const marks = new Array<boolean>(hunk.length).fill(false);
-	if (!slash && !hash && !dash && !markup) return marks;
+	if (!starts.length && !blocks.length && !fixed) return marks;
 
 	let closer: string | null = null;
 	for (let i = 0; i < hunk.length; i++) {
@@ -54,22 +88,17 @@ export function markComments(path: string, hunk: DiffLine[]): boolean[] {
 			if (end >= 0) closer = null;
 			continue;
 		}
-		const open =
-			(slash || dash) && t.startsWith("/*")
-				? "*/"
-				: markup && t.startsWith("<!--")
-					? "-->"
-					: null;
-		if (open) {
-			const end = t.indexOf(open, 2);
-			marks[i] = end < 0 || end + open.length === t.length;
-			if (end < 0) closer = open;
-		} else if (
-			(slash && t.startsWith("//")) ||
-			(hash && t.startsWith("#")) ||
-			(dash && t.startsWith("--"))
-		)
-			marks[i] = true;
+		const block = PRAGMA.test(t)
+			? undefined
+			: blocks.find(([open]) => t.startsWith(open));
+		if (block) {
+			const [open, close] = block;
+			const end = t.indexOf(close, open.length);
+			marks[i] = end < 0 || end + close.length === t.length;
+			if (end < 0) closer = close;
+		} else if (starts.some((s) => t.startsWith(s)))
+			marks[i] = !INTERPOLATION.test(t);
+		else if (fixed && /^[*cC!]/.test(raw)) marks[i] = true;
 		else if (slash && t.startsWith("*") && closesComment(hunk, i))
 			marks[i] = true;
 	}

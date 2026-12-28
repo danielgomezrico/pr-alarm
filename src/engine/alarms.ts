@@ -1,6 +1,7 @@
-import { dependencyIn, isIndirect } from "./dependencies.ts";
+import { isSubmodule, isTestPath } from "./classify.ts";
+import { readDependencies } from "./dependencies.ts";
 import type { FileView, Line } from "./noise.ts";
-import type { Alarm, Bucket, Count, Evidence } from "./types.ts";
+import type { Alarm, Bucket, Count, DiffLine, Evidence } from "./types.ts";
 
 type Steps = readonly (readonly [min: number, points: number])[];
 
@@ -218,7 +219,7 @@ class Collector {
 	}
 }
 
-const at = (v: FileView, l: Line, detail?: string): Evidence => ({
+const at = (v: FileView, l: DiffLine, detail?: string): Evidence => ({
 	path: v.file.path,
 	line: l.line,
 	side: l.kind === "add" ? "R" : "L",
@@ -229,7 +230,7 @@ const SENSITIVE: [id: FixedId, words: Set<string>][] = [
 	[
 		"auth",
 		new Set(
-			"auth authn authz authenticate authentication authorize authorization authenticator oauth oauth2 login logout signin signup password passwords passwd credential credentials permission permissions rbac acl jwt sso saml oidc csrf cors security keychain keystore".split(
+			"auth authn authz authenticate authentication authorize authorization authenticator oauth oauth2 login logout signin signup password passwords passwd credential credentials permission permissions rbac acl jwt sso saml oidc mfa totp passkey passkeys webauthn csrf cors security keychain keystore".split(
 				" ",
 			),
 		),
@@ -237,7 +238,7 @@ const SENSITIVE: [id: FixedId, words: Set<string>][] = [
 	[
 		"crypto",
 		new Set(
-			"crypto cryptography encrypt encryption decrypt decryption cipher signing secrets".split(
+			"crypto cryptography encrypt encryption decrypt decryption cipher signing secret secrets tls ssl x509 hmac certificate certificates".split(
 				" ",
 			),
 		),
@@ -286,7 +287,12 @@ const ADDED: PatternRule[] = [
 	{
 		id: "security-disabled",
 		pattern:
-			/rejectUnauthorized['"]?\s*[:=]\s*false|NODE_TLS_REJECT_UNAUTHORIZED|verify\s*=\s*False|InsecureSkipVerify\s*:\s*true|VERIFY_NONE|csrf_exempt|csrf\(\)\s*\.disable|skip_before_action\s+:(verify|authenticate)|Access-Control-Allow-Origin['"]?\s*[,:]\s*['"]?\*|StrictHostKeyChecking[ =]no|--no-verify\b|\bchmod\s+(-R\s+)?0?777\b|usesCleartextTraffic="true"|NSAllowsArbitraryLoads|badCertificateCallback|pull_request_target|write-all|allow\s+(read|write)[^;]*:\s*if\s+true|\bnosec\b|unsafe-eval/,
+			/rejectUnauthorized['"]?\s*[:=]\s*false|NODE_TLS_REJECT_UNAUTHORIZED|verify\s*=\s*False|InsecureSkipVerify\s*:\s*true|VERIFY_NONE|:verify_none|csrf_exempt|csrf\(\)\s*\.disable|skip_before_action\s+:(verify|authenticate)|Access-Control-Allow-Origin['"]?\s*[,:]\s*['"]?\*|StrictHostKeyChecking[ =]no|--no-verify\b|\bchmod\s+(-R\s+)?0?777\b|usesCleartextTraffic="true"|NSAllowsArbitraryLoads|badCertificateCallback|^\s*(-\s*)?pull_request_target\s*(:|$)|\bon:.*\bpull_request_target\b|permissions:\s*write-all|allow\s+(read|write)[^;]*:\s*if\s+true|\bnosec\b|unsafe-eval/,
+	},
+	{
+		id: "security-disabled",
+		pattern:
+			/CURLOPT_SSL_VERIFY(PEER|HOST)\s*(,|=>)\s*(false|0)\b|danger_accept_invalid_(certs|hostnames)\(true|DangerousAcceptAnyServerCertificateValidator|-SkipCertificateCheck\b|--no-check-certificate\b|\bcurl\s(.*\s)?(-k|--insecure)\s|\bssl_verify\s*=\s*(false|"?no)\b|verify_hostname\s*=>\s*0|ALLOW_ALL_HOSTNAME_VERIFIER|NoopHostnameVerifier|ssl_verifypeer\s*=\s*(FALSE|0)\b/,
 	},
 	{
 		id: "permissions",
@@ -296,22 +302,27 @@ const ADDED: PatternRule[] = [
 	{
 		id: "code-injection",
 		pattern:
-			/(^|[^\w.])eval\(|new Function\(|dangerouslySetInnerHTML|\.(inner|outer)HTML\s*\+?=|v-html=|shell\s*=\s*True|os\.system\(|child_process|\bexecSync\(|Runtime\.getRuntime\(\)|pickle\.loads?\(|yaml\.load\((?!.*Safe)|\b(SELECT|INSERT INTO|UPDATE|DELETE FROM)\b.{0,200}(\$\{|"\s*\+\s*\w|%s?"\s*%)/,
+			/(^|[^\w.])eval\(|new Function\(|dangerouslySetInnerHTML|\.(inner|outer)HTML\s*\+?=|v-html=|shell\s*=\s*True|os\.system\(|["'](node:)?child_process["']|\bexecSync\(|Runtime\.getRuntime\(\)(\.exec\b|\s*$)|pickle\.loads?\(|yaml\.load\((?!.*Safe)|\b(SELECT|INSERT INTO|UPDATE|DELETE FROM)\b.{0,200}(\$\{|"\s*\+\s*\w|%s?"\s*%)/,
+	},
+	{
+		id: "code-injection",
+		pattern:
+			/\{@html\b|\bset:html=|bypassSecurityTrust|\b(shell_exec|passthru|proc_open|popen|unserialize)\s*\(|\b(loadstring|os\.execute|io\.popen)\s*\(|(^|[^\w.:>])system\s*\(\s*["'$\w]|\bCode\.eval_(string|quoted)|\bos:cmd\(|\beval\(parse\(|\b(Invoke-Expression|iex)\s+["'$(&]|\bexec\.Command(Context)?\(|\bCommand::new\(|\bnew ProcessBuilder\(|\bProcess\.(Start|run)\(|\bexec(Shell)?Cmd(Ex)?\(|\.delegatecall\(|\bselfdestruct\(/,
 	},
 	{
 		id: "error-handling",
 		pattern:
-			/\bcatch\s*(\([^)]*\))?\s*\{\s*\}|\bexcept\b[^:]*:\s*pass\b|\bcatch\s*\(_\)\s*\{\s*\}/,
+			/\bcatch\s*(\([^)]*\))?\s*\{\s*\}|\bexcept\b[^:]*:\s*pass\b|\brescue\s+nil\b|\bcatch\s*\{\s*\}/,
 	},
 	{
 		id: "concurrency",
 		pattern:
-			/\b(Mutex|RwLock|Semaphore|ReentrantLock|CountDownLatch|AtomicInteger|AtomicBoolean|AtomicLong|AtomicReference|SharedArrayBuffer|threading\.\w+|multiprocessing|Isolate\.spawn|runInTransaction|BEGIN TRANSACTION|FOR UPDATE)\b|\bsynchronized\s*[({]|\bgo func\b|\.\$?transaction\(|\bnew (Thread|Worker)\(/,
+			/\b(Mutex|RwLock|Semaphore|ReentrantLock|CountDownLatch|AtomicInteger|AtomicBoolean|AtomicLong|AtomicReference|SharedArrayBuffer|threading\.\w+|multiprocessing|Isolate\.spawn|runInTransaction|BEGIN TRANSACTION|FOR UPDATE)\b|\bsynchronized\s*[({]|\bgo func\b|\.\$?transaction\(|\bnew (Thread|Worker)\(|\bpthread_\w+\s*\(|\bstd::(j?thread|atomic|mutex|scoped_lock|lock_guard|unique_lock)\b|\bInterlocked\.|\bSemaphoreSlim\b|\b(NSLock|NSRecursiveLock|os_unfair_lock|DispatchSemaphore)\b|\bThread\.new\b|\b(thread|tokio)::spawn\(|\blockForUpdate\(|\bsync\.(WaitGroup|Once)\b|\.\$?transaction(!?\s+do\b|\s*\{)|\bRepo\.transact(ion)?\(/,
 	},
 	{
 		id: "suppression",
 		pattern:
-			/@ts-(ignore|expect-error|nocheck)|eslint-disable|biome-ignore|#\s*type:\s*ignore|\bnoqa\b|@SuppressWarnings|@Suppress\(|\/\/\s*ignore(_for_file)?:|nolint|rubocop:disable/,
+			/@ts-(ignore|expect-error|nocheck)|eslint-disable|biome-ignore|#\s*type:\s*ignore|\bnoqa\b|@SuppressWarnings|@Suppress\(|\/\/\s*ignore(_for_file)?:|nolint\b|NOLINT|NOSONAR|rubocop:disable|swiftlint:disable|shellcheck disable=|pyright:\s*ignore|pylint:\s*disable|@?phpstan-ignore|@psalm-suppress|#pragma warning disable|\[SuppressMessage\(|luacheck:\s*ignore|credo:disable|#!?\[allow\(|clj-kondo\/ignore/,
 	},
 ];
 
@@ -320,18 +331,28 @@ const ACCESS_CHECK =
 const CATCH =
 	/\bcatch\b\s*[({]|\.catch\(|\bexcept\b.*:|\brescue\b|\bif err != nil\b|\bon \w+ catch\b/;
 const ASSERTION =
-	/\b(expect|assert\w*|should|verify|require\.\w+)\s*[.(]|\bassert\s/;
+	/\b(expect(_[a-z_]+)?|assert\w*!?|refute\w*|should|verify|require\.\w+|XCT(Assert\w*|Unwrap|Fail)|(EXPECT|ASSERT)_[A-Z_]+|REQUIRE\w*|CHECK\w*|Assert|doAssert\w*|is_deeply|cmp_ok)\s*[.(]|\b(assert|refute|doAssert|Should)\s|\bshould(Be|Not|Throw|Equal)\w*\b|\.(must|wont)_\w+|\b(Assert|Should)-\w+|@test(_throws)?\s|\(is\s+\(|\bt\.(Error|Fatal)f?\(/;
+/** Skips that depend on the platform ("skipif", "test.skip(!cond)") keep the test alive elsewhere. */
 const SKIPPED_TEST =
-	/\b(it|test|describe|context)\.(skip|only|todo)\b|\b(xit|xdescribe|fit|fdescribe)\(|@(Ignore|Disabled|Skip)\b|\bt\.Skip\(|pytest\.mark\.(skip|xfail)|skip:\s*true/;
+	/\b(it|test|describe|context)\.(only|todo)\b|\b(it|test|describe|context)\.skip\b(?!\(\s*[!\w])|(^|[^\w.])(xit|xdescribe|fit|fdescribe)\(|@(Ignore|Disabled|Skip)\b|\bt\.Skip\(|pytest\.mark\.(skip|xfail)\b|@unittest\.skip\b|\bskip:\s*(true|['"])|#\[ignore\b|\[(Fact|Theory)\(Skip\b|\[Ignore\b|@tag :skip\b|\bmarkTestSkipped\(|\bGTEST_SKIP\(|\bDISABLED_\w+|@test_(skip|broken)\b|\bthrow XCTSkip\(|\.disabled\(/;
 const INSTALL_SCRIPT = /^\s*"(preinstall|install|postinstall|prepare)"\s*:/;
 const OPAQUE_BINARY =
-	/\.(jar|war|aar|so|dylib|dll|exe|bin|wasm|a|o|class|pyc|node|zip|tar|t?gz|xz|7z|apk|ipa|deb|rpm)$/i;
+	/\.(jar|war|aar|so(\.\d+)*|dylib|dll|exe|bin|wasm|a|o|lib|rlib|class|pyc|pyd|node|mex\w+|beam|phar|whl|egg|nupkg|gem|crate|zip|tar|t?gz|bz2|xz|7z|rar|apk|ipa|msi|dmg|pkg|deb|rpm)$/i;
 const VENDORED =
 	/(^|\/)(vendor|node_modules|third[-_]?party|3rd[-_]?party|bower_components)\//i;
 const LOCKFILE =
 	/(^|\/)([^/]*(-lock|\.lock)(\.(json|ya?ml))?|bun\.lockb?|go\.sum|npm-shrinkwrap\.json|Package\.resolved|Cartfile\.resolved|gradle\.lockfile)$/;
 const ENTRYPOINT =
 	/^((packages|libs|crates|modules)\/[^/]+\/)?(src\/|lib\/)?(index|mod|lib|public[-_]?api)\.([cm]?[jt]sx?|rs)$/;
+/** Written by Kotlin's binary compatibility validator: one row per public declaration. */
+const API_DUMP = /(^|\/)api\/.+(?<!\.klib)\.api$/;
+/** An edited row that had the same problem before does not add one. */
+const NET_NEW: ReadonlySet<FixedId> = new Set([
+	"error-handling",
+	"suppression",
+]);
+
+const EXPORT_HINT = /\bexport\b|^pub\s|^(func|type) |^\s*(public|open)\s/;
 
 function exportedNames(row: string): string[] {
 	const list = /^\s*(?:export|pub use)\b[^{]*\{([^}]*)\}/.exec(row);
@@ -352,6 +373,8 @@ function exportedNames(row: string): string[] {
 						?.trim() ?? "",
 			)
 			.filter(Boolean);
+	const go = /^(?:func(?: \([^)]*\))?|type) ([A-Z]\w*)/.exec(row);
+	if (go?.[1]) return [go[1]];
 	const star = /^\s*export\s+\*.*from\s*(["'][^"']+["'])/.exec(row);
 	if (star) return [star[1] ?? ""];
 	const one =
@@ -360,7 +383,11 @@ function exportedNames(row: string): string[] {
 		) ??
 		/^pub\s+(?:async\s+)?(?:unsafe\s+)?(?:fn|struct|enum|trait|const|type|mod)\s+(\w+)/.exec(
 			row,
-		);
+		) ??
+		/^\s*(?:public|open)\s+(?:(?:final|static|class|indirect|abstract|sealed|data|suspend|inline|override)\s+)*(?:func|fun|struct|enum|protocol|actor|interface|object|typealias)\s+(\w+)/.exec(
+			row,
+		) ??
+		/^\s*(?:public|open)\s+(?:final\s+)?class\s+(\w+)/.exec(row);
 	return one?.[1] ? [one[1]] : [];
 }
 
@@ -370,8 +397,8 @@ export function raiseAlarms(
 	testsAdded: number,
 ): Alarm[] {
 	const c = new Collector();
-	const removedDeps = new Set<string>();
-	const addedDeps: [FileView, Line, string][] = [];
+	const knownDeps = new Set<string>();
+	const addedDeps: [FileView, DiffLine, string][] = [];
 	const goneExports: [FileView, Line, string][] = [];
 	const keptExports = new Set<string>();
 	const removedCatches: Evidence[] = [];
@@ -386,9 +413,28 @@ export function raiseAlarms(
 
 	for (const v of views) {
 		const { path, binary, status } = v.file;
-		if (v.bucket === "dependencies") manifestChanged = true;
+		if (v.bucket === "dependencies") {
+			manifestChanged = true;
+			const { added, known } = readDependencies(v.file);
+			for (const name of known) knownDeps.add(name);
+			for (const [l, name] of added) addedDeps.push([v, l, name]);
+			if (status === "added" && isSubmodule(v.file))
+				c.add("new-dependency", { path, detail: path });
+		}
+		if (API_DUMP.test(path)) {
+			const kept = new Set<string>();
+			const rows = v.hunks.flat();
+			for (const l of rows) if (l.kind === "add") kept.add(l.text.trim());
+			for (const l of rows)
+				if (
+					l.kind === "del" &&
+					/^\s*public\s/.test(l.text) &&
+					!kept.has(l.text.trim())
+				)
+					c.add("public-api", at(v, l));
+		}
 		if (v.bucket === "generated") {
-			if (LOCKFILE.test(path)) lockfiles.push(v);
+			if (LOCKFILE.test(path) && !isTestPath(path)) lockfiles.push(v);
 			if (VENDORED.test(path)) c.add("vendored", { path });
 		}
 		if (
@@ -407,6 +453,8 @@ export function raiseAlarms(
 			code || ["config", "infra", "schema", "dependencies"].includes(v.bucket);
 		let first: Line | null = null;
 		let live = false;
+		const had = new Map<FixedId, number>();
+		const fresh: [FixedId, Evidence][] = [];
 
 		for (const hunk of v.hunks)
 			for (const l of hunk) {
@@ -433,32 +481,38 @@ export function raiseAlarms(
 				if (l.noise === "moved") continue;
 				live = true;
 
-				if (v.bucket === "dependencies") {
-					const name = dependencyIn(path, text);
-					if (name) {
-						if (!add) removedDeps.add(name);
-						else if (!isIndirect(text)) addedDeps.push([v, l, name]);
-					}
-					if (add && path.endsWith("package.json") && INSTALL_SCRIPT.test(text))
-						c.add("install-script", at(v, l));
-				}
+				if (
+					add &&
+					/(^|\/)package\.json$/.test(path) &&
+					INSTALL_SCRIPT.test(text)
+				)
+					c.add("install-script", at(v, l));
 				if (!scan) continue;
-				if (add)
-					for (const r of ADDED)
-						if (r.pattern.test(text)) c.add(r.id, at(v, l));
+				for (const r of ADDED) {
+					if (!add && !NET_NEW.has(r.id)) continue;
+					if (!r.pattern.test(text)) continue;
+					if (!NET_NEW.has(r.id)) c.add(r.id, at(v, l));
+					else if (!add) had.set(r.id, (had.get(r.id) ?? 0) + 1);
+					else fresh.push([r.id, at(v, l)]);
+				}
 				if (!code) continue;
 				if (ACCESS_CHECK.test(text)) c.add("access-check", at(v, l));
 				if (CATCH.test(text)) {
 					if (add) addedCatches++;
 					else removedCatches.push(at(v, l));
 				}
-				if (text.includes("export") || text.startsWith("pub "))
+				if (EXPORT_HINT.test(text))
 					for (const name of exportedNames(text)) {
 						if (add) keptExports.add(name);
 						else goneExports.push([v, l, name]);
 					}
 			}
 
+		for (const [id, evidence] of fresh) {
+			const before = had.get(id) ?? 0;
+			if (before) had.set(id, before - 1);
+			else c.add(id, evidence);
+		}
 		if (first && topic) c.add(topic, at(v, first));
 		if (whole && (first || binary || !v.hunks.length))
 			c.add(whole, first ? at(v, first) : { path });
@@ -469,8 +523,11 @@ export function raiseAlarms(
 		}
 	}
 
-	for (const [v, l, name] of addedDeps)
-		if (!removedDeps.has(name)) c.add("new-dependency", at(v, l, name));
+	for (const [v, l, name] of addedDeps) {
+		if (knownDeps.has(name)) continue;
+		knownDeps.add(name);
+		c.add("new-dependency", at(v, l, name));
+	}
 
 	for (const [v, l, name] of goneExports) {
 		if (keptExports.has(name)) continue;
