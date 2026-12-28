@@ -166,6 +166,8 @@ function markWhitespace(path: string, hunk: Line[], blocks: Line[][]): void {
 /** Buckets where nothing downstream reads noise, so finding it is wasted work. */
 const NOISE_UNUSED = new Set<Bucket>([
 	"generated",
+	"third-party",
+	"examples",
 	"assets",
 	"tests",
 	"docs",

@@ -1,4 +1,4 @@
-import { isSubmodule, isTestPath } from "./classify.ts";
+import { isSideProject, isSubmodule } from "./classify.ts";
 import { readDependencies } from "./dependencies.ts";
 import type { FileView, Line } from "./noise.ts";
 import type { Alarm, Bucket, Count, DiffLine, Evidence } from "./types.ts";
@@ -338,8 +338,6 @@ const SKIPPED_TEST =
 const INSTALL_SCRIPT = /^\s*"(preinstall|install|postinstall|prepare)"\s*:/;
 const OPAQUE_BINARY =
 	/\.(jar|war|aar|so(\.\d+)*|dylib|dll|exe|bin|wasm|a|o|lib|rlib|class|pyc|pyd|node|mex\w+|beam|phar|whl|egg|nupkg|gem|crate|zip|tar|t?gz|bz2|xz|7z|rar|apk|ipa|msi|dmg|pkg|deb|rpm)$/i;
-const VENDORED =
-	/(^|\/)(vendor|node_modules|third[-_]?party|3rd[-_]?party|bower_components)\//i;
 const LOCKFILE =
 	/(^|\/)([^/]*(-lock|\.lock)(\.(json|ya?ml))?|bun\.lockb?|go\.sum|npm-shrinkwrap\.json|Package\.resolved|Cartfile\.resolved|gradle\.lockfile)$/;
 const ENTRYPOINT =
@@ -433,9 +431,9 @@ export function raiseAlarms(
 				)
 					c.add("public-api", at(v, l));
 		}
+		if (v.bucket === "third-party") c.add("vendored", { path });
 		if (v.bucket === "generated") {
-			if (LOCKFILE.test(path) && !isTestPath(path)) lockfiles.push(v);
-			if (VENDORED.test(path)) c.add("vendored", { path });
+			if (LOCKFILE.test(path) && !isSideProject(path)) lockfiles.push(v);
 		}
 		if (
 			(binary || !v.hunks.length) &&

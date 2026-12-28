@@ -261,6 +261,38 @@ describe("soft score", () => {
 	});
 });
 
+describe("examples and third-party code", () => {
+	it("keeps an example project's own setup from raising alarms", () => {
+		const r = run(
+			fileDiff("examples/web/package.json", ['+    "left-pad": "^1.0.0",']),
+			fileDiff("examples/web/pnpm-lock.yaml", ["+  left-pad@1.0.0:"]),
+			fileDiff("examples/web/Dockerfile", ["+RUN make"]),
+		);
+		expect(r.alarms).toEqual([]);
+		expect(r.buckets.examples.added).toBe(2);
+	});
+
+	it("flags third-party code edited in place, also when a path rule says so", () => {
+		const diff = fileDiff("third_party/zlib/inflate.c", ["+x = 1;"]);
+		expect(ids(run(diff))).toEqual(["vendored"]);
+		const paths = [{ glob: "copied/**", bucket: "third-party" as const }];
+		const own = analyze(fileDiff("copied/a.c", ["+x = 1;"]), {
+			...DEFAULT_SETTINGS,
+			paths,
+		});
+		expect(ids(own)).toEqual(["vendored"]);
+	});
+
+	it("still finds secrets in them", () => {
+		const row = `+k = "AKIA${"ABCDEFGHIJ234567"}"`;
+		const r = run(
+			fileDiff("examples/a.ts", [row]),
+			fileDiff("third_party/a.ts", [row]),
+		);
+		expect(r.alarms.find((a) => a.id === "secret")?.matches).toBe(2);
+	});
+});
+
 describe("alarms across languages", () => {
 	it.each([
 		["security-disabled", "a.rs", ".danger_accept_invalid_certs(true)"],
