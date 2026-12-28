@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { classifyPath, globToRegExp } from "../../src/engine/classify.ts";
+import {
+	classifyPath,
+	globProblem,
+	globToRegExp,
+} from "../../src/engine/classify.ts";
 import type { Bucket } from "../../src/engine/types.ts";
 
 const cases: Record<Bucket, string[]> = {
@@ -162,5 +166,19 @@ describe("globToRegExp", () => {
 		["a.ts", "axts", false],
 	])("%s vs %s = %s", (glob, path, match) => {
 		expect(globToRegExp(glob).test(path)).toBe(match);
+	});
+});
+
+describe("globProblem", () => {
+	it.each([
+		["/src/**", "Use src/**"],
+		["./src/**", "Use src/**"],
+		["legacy/", "Use legacy/** "],
+	])("%s never matches: %s", (glob, advice) => {
+		expect(globProblem(glob)).toContain(advice);
+	});
+
+	it.each(["", "legacy/**", "**/*.gen.ts", "a.ts"])("%s is fine", (glob) => {
+		expect(globProblem(glob)).toBe("");
 	});
 });

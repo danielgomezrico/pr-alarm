@@ -124,6 +124,15 @@ export function globToRegExp(glob: string): RegExp {
 	return re;
 }
 
+/** Why a pattern can never match, or "". People expect .gitignore rules here. */
+export function globProblem(glob: string): string {
+	if (/^\.?\//.test(glob))
+		return `Paths start at the repository root, so this never matches. Use ${glob.replace(/^\.?\/+/, "") || "**"}`;
+	if (glob.endsWith("/"))
+		return `This never matches a file. Use ${glob}** for the whole folder`;
+	return "";
+}
+
 export function classifyPath(
 	path: string,
 	overrides: PathOverride[] = [],

@@ -9,6 +9,7 @@ import { lineUrl } from "../github/layout.ts";
 import { h, ICONS, icon } from "./dom.ts";
 import { STYLE } from "./style.ts";
 import {
+	BUCKET_COLORS,
 	BUCKET_LABELS,
 	countText,
 	fmt,
@@ -18,20 +19,6 @@ import {
 	total,
 	verdictText,
 } from "./text.ts";
-
-const COLORS: Record<Bucket, string> = {
-	production: "var(--production)",
-	tests: "#8250df",
-	docs: "#6e7781",
-	specs: "#9a6700",
-	generated: "#afb8c1",
-	dependencies: "#bf3989",
-	infra: "#bc4c00",
-	schema: "#cf222e",
-	config: "#1b7c83",
-	agents: "#d4a72c",
-	assets: "#2da44e",
-};
 
 export interface WidgetActions {
 	retry(): void;
@@ -199,7 +186,7 @@ export class Widget {
 		const bar = h("div", { class: "bar", "aria-hidden": "true" });
 		present(r).forEach(([b, n], i) => {
 			const seg = h("i");
-			seg.style.cssText = `flex:${n} 1 0;--c:${COLORS[b]};--i:${i}`;
+			seg.style.cssText = `flex:${n} 1 0;--c:${BUCKET_COLORS[b]};--i:${i}`;
 			bar.append(seg);
 		});
 		return bar;
@@ -215,7 +202,7 @@ export class Widget {
 					{ class: b === "production" ? "main" : "" },
 					`${BUCKET_LABELS[b]} ${fmt(n)}`,
 				);
-				li.style.setProperty("--c", COLORS[b]);
+				li.style.setProperty("--c", BUCKET_COLORS[b]);
 				return li;
 			}),
 		);
