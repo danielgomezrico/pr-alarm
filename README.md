@@ -23,8 +23,8 @@ The alarms are a policy, not a prediction: they did not tell reverted PRs from o
 
 ## Install (unpacked)
 
-1. `pnpm install && pnpm build`
-2. Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `.output/chrome-mv3`.
+1. `make build`
+2. Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `build/`.
 3. Open any pull request.
 
 ## Development
