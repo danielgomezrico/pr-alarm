@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "prdiff",
+  "project_id": "17ffe8d0-263f-4e60-8503-b34d2df8b255"
+}
