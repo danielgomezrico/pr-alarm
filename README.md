@@ -44,7 +44,7 @@ Nothing you view leaves your browser. No server, analytics, account, token or LL
 
 ![Settings page: rules that always advise a review, or points that reach a limit](docs/pictures/rules.png)
 
-The alarms are a policy, not a prediction: they did not tell reverted PRs from ordinary ones ([numbers](docs/calibration.md)).
+The alarms are a policy, not a prediction: they did not tell reverted PRs from ordinary ones ([numbers](docs/calibration.md)). Buckets and alarms were checked by hand on PRs in [88 languages](docs/languages.md).
 
 ## Install (unpacked)
 
