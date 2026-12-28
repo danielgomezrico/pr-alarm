@@ -3,11 +3,9 @@
 # The key never reaches a command line, the repo or the shell history.
 set -euo pipefail
 cd "$(dirname "$0")"
-readonly VAULT=proj-pr-alarm ITEM=chrome-web-store
 
 # shellcheck source=scripts/store/op-auth.sh
 source ./op-auth.sh
-command -v jq >/dev/null || { echo "Missing jq: brew install jq" >&2; exit 1; }
 
 cat <<'TEXT'
 Needed once, by hand:
@@ -34,9 +32,8 @@ CHROME_EXTENSION_ID="$extension_id" \
 	./chrome.sh status || { echo "✗ The store refused these credentials. Nothing saved." >&2; exit 1; }
 
 save=(create -)
-if op item list --vault "$VAULT" --format json | jq -e --arg title "$ITEM" 'any(.[]; .title == $title)' >/dev/null; then
-	save=(edit "$ITEM")
-fi
+saved_id="$(item_id)"
+[ -z "$saved_id" ] || save=(edit "$saved_id")
 extension_id="$extension_id" publisher_id="$publisher_id" title="$ITEM" jq '{
 	title: env.title, category: "API_CREDENTIAL",
 	fields: [

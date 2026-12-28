@@ -13,3 +13,11 @@ if [ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]; then
 fi
 export OP_SERVICE_ACCOUNT_TOKEN
 unset OP_ACCOUNT OP_BIOMETRIC_UNLOCK_ENABLED
+
+readonly VAULT=proj-pr-alarm ITEM=chrome-web-store
+command -v jq >/dev/null || { echo "Missing jq: brew install jq" >&2; exit 1; }
+# Empty when there is none. By ID, because op run given a title sometimes picks a deleted item with that title.
+item_id() {
+	op item list --vault "$VAULT" --format json |
+		jq -r --arg title "$ITEM" 'map(select(.title == $title))[0].id // empty'
+}
