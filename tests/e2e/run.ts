@@ -10,6 +10,9 @@ const shots = process.argv[2];
 const extension = resolve(".output/chrome-mv3");
 const PR = "https://github.com/refined-github/refined-github/pull/10514";
 const RISKY = "https://github.com/microsoft/vscode/pull/354717";
+const DOCS = "https://github.com/vitejs/vite/pull/24492";
+const POINTS = "https://github.com/vitejs/vite/pull/24468";
+const UNREADABLE = "https://github.com/vitejs/vite/pull/24595";
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 function findChromium(): string {
@@ -29,8 +32,17 @@ function findChromium(): string {
 }
 
 const badge = (page: Page) => page.locator("[data-pr-alarm] button.badge");
-const shot = async (page: Page, name: string) => {
-	if (shots) await page.screenshot({ path: join(shots, `${name}.png`) });
+/** Cuts GitHub's own navigation off the top, so pictures start at the pull request title. */
+const shot = async (page: Page, name: string, height: number, y = 180) => {
+	if (!shots) return;
+	await page.evaluate(() => scrollTo(0, 0));
+	await page.waitForTimeout(700);
+	await page.screenshot({
+		path: join(shots, `${name}.png`),
+		style:
+			'img[class*="avatar" i], img[data-component="Avatar"] { visibility: hidden !important; }',
+		clip: { x: 0, y, width: 1260, height },
+	});
 };
 
 const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
@@ -51,8 +63,7 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		const panel = page.locator("[data-pr-alarm] .panel");
 		await panel.waitFor();
 		assert.equal(await badge(page).getAttribute("aria-expanded"), "true");
-		await page.waitForTimeout(700);
-		await shot(page, "classic-panel");
+		await shot(page, "no-alarm", 410);
 		await page.keyboard.press("Escape");
 		await panel.waitFor({ state: "hidden" });
 		assert.equal(await badge(page).getAttribute("aria-expanded"), "false");
@@ -72,7 +83,7 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 			document.getElementById("pr-alarm-filter"),
 		);
 		assert.equal(await lock.isVisible(), false);
-		await shot(page, "classic-filter");
+		await shot(page, "production-only", 550);
 		await toggle.click();
 		await page.waitForFunction(
 			() => !document.getElementById("pr-alarm-filter"),
@@ -93,8 +104,54 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 			(await link.getAttribute("href")) ?? "",
 			/files#diff-[0-9a-f]{64}[LR]\d+$/,
 		);
-		await page.waitForTimeout(700);
-		await shot(page, "risky-panel");
+		await shot(page, "human-review", 610);
+	},
+
+	async "points alone can ask for a human"(ctx) {
+		const page = await ctx.newPage();
+		await page.goto(POINTS, { waitUntil: "domcontentloaded" });
+		await badge(page).click();
+		const panel = page.locator("[data-pr-alarm] .panel");
+		assert.match(
+			(await badge(page).textContent()) ?? "",
+			/Human review required/,
+		);
+		assert.match(
+			(await panel.textContent()) ?? "",
+			/\d+ points\. A human is needed from 6\./,
+		);
+		await shot(page, "points", 560);
+	},
+
+	async "docs-only PR has no production code"(ctx) {
+		const page = await ctx.newPage();
+		await page.goto(DOCS, { waitUntil: "domcontentloaded" });
+		await badge(page).click();
+		assert.match(
+			(await badge(page).textContent()) ?? "",
+			/No alarm.*no production code/,
+		);
+		await shot(page, "no-production", 410);
+	},
+
+	async "unreadable diff asks for a human"(ctx) {
+		const number = UNREADABLE.split("/").at(-1) ?? "";
+		await ctx.serviceWorkers()[0]?.evaluate((n) => {
+			const real = self.fetch;
+			self.fetch = (input, init) =>
+				String(input).includes(n)
+					? Promise.resolve(new Response("", { status: 429 }))
+					: real(input, init);
+		}, number);
+		const page = await ctx.newPage();
+		await page.goto(UNREADABLE, { waitUntil: "domcontentloaded" });
+		await badge(page).click();
+		assert.match(
+			(await badge(page).textContent()) ?? "",
+			/Human review required.*diff not fully read/,
+		);
+		await page.getByRole("button", { name: "Try again" }).waitFor();
+		await shot(page, "unreadable", 410);
 	},
 
 	async "react layout: badge, filter, survives a re-render and navigation"(
@@ -146,7 +203,7 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await page.getByRole("button", { name: "Add a path" }).click();
 		await page.getByLabel("Path pattern").fill("legacy/**");
 		await page.getByLabel("Path pattern").blur();
-		await shot(page, "options");
+		await shot(page, "rules", 860, 0);
 		await page.reload();
 		assert.equal(
 			await page.locator("select").first().inputValue(),
@@ -165,6 +222,7 @@ const ctx = await chromium.launchPersistentContext(profile, {
 	executablePath: findChromium(),
 	headless: false,
 	viewport: { width: 1280, height: 860 },
+	deviceScaleFactor: 2,
 	colorScheme: process.env.SCHEME === "dark" ? "dark" : "light",
 	args: [
 		"--headless=new",
