@@ -16,13 +16,24 @@ const AGENTS = any(
 	/^\.github\/(copilot-instructions\.md$|instructions\/|prompts\/|skills\/|agents\/)/,
 );
 
+const THIRD_PARTY = any(
+	/(^|\/)(node_modules|bower_components|third[-_]?party|3rd[-_]?party|Pods|Godeps)\//,
+	/^vendor\/|\/vendor\/[\w-]+\.(com|org|net|in|io|dev)\//,
+);
+
+// "com/example" is a placeholder package name in JVM code, not an example.
+const EXAMPLES = any(
+	/^(samples?|demos?)\//,
+	/(^|\/)examples\//,
+	/^(?!.*\/(java|kotlin|scala|groovy)\/(.*\/)?example\/)(.*\/)?(?<!(^|\/)(com|org|net|io|dev)\/)example\//,
+);
+
 // Subset of github-linguist's generated.rb and vendor.yml (MIT). Its broad entries
 // (cache/, env/, *.d.ts, .github/) are left out because they would hide production code.
 const GENERATED = any(
 	/(^|\/)(package-lock|npm-shrinkwrap|composer\.lock|packages\.lock)(\.json)?$/,
 	/(^|\/)(pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|deno\.lock|Cargo\.lock|Gemfile\.lock|Podfile\.lock|Pipfile\.lock|poetry\.lock|pdm\.lock|uv\.lock|pixi\.lock|pubspec\.lock|mix\.lock|flake\.lock|mise\.lock|gradle\.lockfile|go\.sum|go\.work\.sum|Package\.resolved|MODULE\.bazel\.lock|\.terraform\.lock\.hcl|Cartfile\.resolved)$/,
-	/(^|\/)(node_modules|bower_components|third[-_]?party|3rd[-_]?party|Pods|Carthage\/Build|Godeps|__generated__|generated|htmlcov|dist|\.yarn\/(releases|plugins|sdks))\//,
-	/^vendor\/|\/vendor\/[\w-]+\.(com|org|net|in|io|dev)\//,
+	/(^|\/)(Carthage\/Build|__generated__|generated|htmlcov|dist|\.yarn\/(releases|plugins|sdks))\//,
 	/\.lock$|(^|\/)(packages-lock\.json|[^/]*_lock\.txt|verification-metadata\.xml|SHA(256|512)SUMS|[^/]+\.sha(1|256|512)|[^/]+\.checksums?)$/,
 	/\.(interp|tokens|uid|import|meta)$/,
 	/(^|\/)(generated_plugin_registrant|GeneratedPluginRegistrant|generated_plugins)\.[a-z]+$/,
@@ -96,8 +107,8 @@ const SCHEMA = any(
 );
 
 const DOCS = any(
-	/^(docs?|docs_src|documentation|examples?|samples?|demos?|man)\//,
-	/(^|\/)(documentation|javadoc|groovydoc|examples)\//,
+	/^(docs?|docs_src|documentation|man)\//,
+	/(^|\/)(documentation|javadoc|groovydoc)\//,
 	/(^|\/)docs?\/.*\.(txt|tex|html|csv|dtx)$/,
 	/^(changelogs?|changes|news|releasenotes)\/.*\.(ya?ml|txt|dd|toml|bugfix|feature)$|(^|\/)pending_changelogs\//,
 	/(^|\/)llms(-[a-z]+)?\.txt$/,
@@ -183,7 +194,9 @@ export function globProblem(glob: string): string {
 	return "";
 }
 
-export const isTestPath = (path: string) => TESTS.test(path);
+/** Tests and examples can hold whole projects, with manifests and lockfiles of their own. */
+export const isSideProject = (path: string) =>
+	TESTS.test(path) || EXAMPLES.test(path);
 
 export function classifyPath(
 	path: string,
@@ -195,6 +208,7 @@ export function classifyPath(
 	if (AGENTS.test(path)) return "agents";
 	if (path.startsWith(".github/workflows/") && !PROSE.test(path))
 		return TESTS.test(path) ? "tests" : "infra";
+	if (THIRD_PARTY.test(path)) return "third-party";
 	if (GENERATED.test(path)) return "generated";
 
 	if (PROSE.test(path)) {
@@ -207,6 +221,7 @@ export function classifyPath(
 
 	if (TESTS.test(path) || SPECS_DIR_CODE.test(path)) return "tests";
 	if (TEST_CLASS.test(path) && !MAIN_SOURCES.test(path)) return "tests";
+	if (EXAMPLES.test(path) && !path.startsWith(".github/")) return "examples";
 	if (DEPENDENCIES.test(path)) return "dependencies";
 	if (DOCS.test(path) && path.startsWith(".github/")) return "docs";
 	if (REPO_BOTS.test(path)) return "config";

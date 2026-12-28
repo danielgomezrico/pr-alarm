@@ -16,8 +16,8 @@
 |---|---|---|
 | Human review advised, before | 246 of 998 | 104 of 496 |
 | Human review advised, after | 231 of 998 | 102 of 496 |
-| Effective production lines, before → after | 106,364 → 78,281 | 34,430 → 30,253 |
-| Files in another bucket | 886 of 8,420 | 457 of 3,375 |
+| Effective production lines, before → after | 106,364 → 78,253 | 34,430 → 30,253 |
+| Files in another bucket | 977 of 8,420 | 595 of 3,375 |
 
 Verdicts changed on 45 PRs: 31 lost an alarm that was wrong or came from non-production files, 14 gained one.
 
@@ -35,7 +35,7 @@ Verdicts changed on 45 PRs: 31 lost an alarm that was wrong or came from non-pro
 
 ## Known limits
 
-- Own code kept in `third_party/` or `examples/` is not counted as production (prdiff-mxh). Set a path rule for it.
+- `third_party/` and `examples/` have their own categories, apart from production. Where that code is your own product (aptos-core, three.js), set a path rule.
 - An added `resolutions` row can read as a new dependency (prdiff-rfu).
 - Sensitive topics come from the path, not the content (prdiff-659).
 - In Helm, Terraform and Docker repos almost every PR changes infrastructure, so almost every PR alarms (prdiff-9tj).

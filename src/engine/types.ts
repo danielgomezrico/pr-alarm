@@ -1,9 +1,11 @@
 export const BUCKETS = [
 	"production",
 	"tests",
+	"examples",
 	"docs",
 	"specs",
 	"generated",
+	"third-party",
 	"dependencies",
 	"infra",
 	"schema",
