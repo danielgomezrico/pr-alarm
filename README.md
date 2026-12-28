@@ -40,9 +40,9 @@ Nothing you view leaves your browser. No server, analytics, account, token or LL
 
 ![Files changed tab showing 3 of 6 files](docs/pictures/production-only.png)
 
-**Your rules:** limit, paths and alarms, everywhere or per repo.
+**Your rules:** what always advises a review, what adds points, the limit and file types, everywhere or per repo.
 
-![Rules page](docs/pictures/rules.png)
+![Settings page: rules that always advise a review, or points that reach a limit](docs/pictures/rules.png)
 
 The alarms are a policy, not a prediction: they did not tell reverted PRs from ordinary ones ([numbers](docs/calibration.md)).
 

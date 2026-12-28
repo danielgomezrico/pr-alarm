@@ -2,56 +2,219 @@ import { dependencyIn, isIndirect } from "./dependencies.ts";
 import type { FileView, Line } from "./noise.ts";
 import type { Alarm, Bucket, Count, Evidence } from "./types.ts";
 
-export const ALARM_TITLES = {
-	auth: "Touches authentication or permissions",
-	crypto: "Touches cryptography or secrets handling",
-	payments: "Touches payments or billing",
-	schema: "Changes a migration or API contract",
-	infra: "Changes CI, deployment or infrastructure",
-	agents: "Changes instructions that steer AI agents",
-	"new-dependency": "Adds a dependency",
-	"install-script": "Runs a script when installed",
-	"public-api": "Removes something from the public API",
-	"destructive-sql": "Deletes data or drops tables",
-	"security-disabled": "Turns off a security check",
-	permissions: "Asks for new app permissions",
-	"opaque-binary": "Adds a binary nobody can read in review",
-	secret: "Contains what looks like a secret key",
-	"access-check": "Changes an access check",
-	"code-injection": "Runs dynamic code, shell commands or raw HTML",
-	"error-handling": "Removes or swallows error handling",
-	concurrency: "Changes concurrency or transactions",
-	"tests-weakened": "Removes or skips test checks",
-	"no-tests": "New production code without new tests",
-	size: "Large production change",
-	spread: "Production changes spread widely",
-	vendored: "Edits third-party code in place",
-	"exports-removed": "Removes an exported symbol",
-	config: "Changes configuration",
-	"lockfile-only": "Lockfile changed without its manifest",
-	suppression: "Silences a type or lint check",
-} as const;
+type Steps = readonly (readonly [min: number, points: number])[];
 
-export type AlarmId = keyof typeof ALARM_TITLES;
+const SIZE_STEPS: Steps = [
+	[800, 6],
+	[400, 4],
+	[150, 2],
+	[50, 1],
+];
+const SPREAD_STEPS: Steps = [
+	[25, 3],
+	[10, 1],
+];
+const SPREAD_FOLDERS = 5;
+const UNTESTED_STEPS: Steps = [
+	[100, 5],
+	[20, 3],
+];
+
+/** Fewest and most points a rule can add, for rules that measure something. */
+type Range = readonly [least: number, most: number];
+
+export interface AlarmRule {
+	title: string;
+	weight: Alarm["weight"] | Range;
+	/** A path, a diff row starting with "+" or "-", or a condition in words. */
+	example: string;
+}
+
+export const ALARM_RULES = {
+	auth: {
+		title: "Touches authentication or permissions",
+		weight: "hard",
+		example: "src/auth/login.ts",
+	},
+	crypto: {
+		title: "Touches cryptography or secrets handling",
+		weight: "hard",
+		example: "src/crypto/hash.ts",
+	},
+	payments: {
+		title: "Touches payments or billing",
+		weight: "hard",
+		example: "src/billing/charge.ts",
+	},
+	schema: {
+		title: "Changes a migration or API contract",
+		weight: "hard",
+		example: "migrations/0042_users.sql",
+	},
+	infra: {
+		title: "Changes CI, deployment or infrastructure",
+		weight: "hard",
+		example: ".github/workflows/ci.yml",
+	},
+	agents: {
+		title: "Changes instructions that steer AI agents",
+		weight: "hard",
+		example: "CLAUDE.md",
+	},
+	"new-dependency": {
+		title: "Adds a dependency",
+		weight: "hard",
+		example: '+"left-pad": "^1.3.0"',
+	},
+	"install-script": {
+		title: "Runs a script when installed",
+		weight: "hard",
+		example: '+"postinstall": "node setup.js"',
+	},
+	"public-api": {
+		title: "Removes something from the public API",
+		weight: "hard",
+		example: '-export { parse } from "./parse"',
+	},
+	"destructive-sql": {
+		title: "Deletes data or drops tables",
+		weight: "hard",
+		example: "+DROP TABLE users;",
+	},
+	"security-disabled": {
+		title: "Turns off a security check",
+		weight: "hard",
+		example: "+rejectUnauthorized: false",
+	},
+	permissions: {
+		title: "Asks for new app permissions",
+		weight: "hard",
+		example: '+<uses-permission android:name="CAMERA"/>',
+	},
+	"opaque-binary": {
+		title: "Adds a binary nobody can read in review",
+		weight: "hard",
+		example: "tools/runner.jar",
+	},
+	secret: {
+		title: "Contains what looks like a secret key",
+		weight: "hard",
+		example: "+-----BEGIN PRIVATE KEY-----",
+	},
+	"code-injection": {
+		title: "Runs dynamic code, shell commands or raw HTML",
+		weight: 4,
+		example: "+eval(input)",
+	},
+	"access-check": {
+		title: "Changes an access check",
+		weight: 3,
+		example: "-requireAdmin(user)",
+	},
+	"error-handling": {
+		title: "Removes or swallows error handling",
+		weight: 3,
+		example: "+catch (e) {}",
+	},
+	concurrency: {
+		title: "Changes concurrency or transactions",
+		weight: 3,
+		example: "+db.transaction(run)",
+	},
+	"tests-weakened": {
+		title: "Removes or skips test checks",
+		weight: 3,
+		example: '+it.skip("refunds", run)',
+	},
+	"no-tests": {
+		title: "New production code without new tests",
+		weight: range(UNTESTED_STEPS),
+		example: `${least(UNTESTED_STEPS)} or more added lines, no test lines`,
+	},
+	size: {
+		title: "Large production change",
+		weight: range(SIZE_STEPS),
+		example: `${least(SIZE_STEPS)} or more production lines`,
+	},
+	spread: {
+		title: "Production changes spread widely",
+		weight: range(SPREAD_STEPS, 1),
+		example: `${least(SPREAD_STEPS)} or more files, or ${SPREAD_FOLDERS} or more folders`,
+	},
+	vendored: {
+		title: "Edits third-party code in place",
+		weight: 2,
+		example: "vendor/lib/parse.js",
+	},
+	"exports-removed": {
+		title: "Removes an exported symbol",
+		weight: 2,
+		example: "-export function parse()",
+	},
+	config: {
+		title: "Changes configuration",
+		weight: 1,
+		example: "tsconfig.json",
+	},
+	"lockfile-only": {
+		title: "Lockfile changed without its manifest",
+		weight: 1,
+		example: "pnpm-lock.yaml",
+	},
+	suppression: {
+		title: "Silences a type or lint check",
+		weight: 1,
+		example: "+// @ts-ignore",
+	},
+} as const satisfies Record<string, AlarmRule>;
+
+export type AlarmId = keyof typeof ALARM_RULES;
+type MeasuredId = {
+	[K in AlarmId]: (typeof ALARM_RULES)[K]["weight"] extends Range ? K : never;
+}[AlarmId];
+type FixedId = Exclude<AlarmId, MeasuredId>;
+
+function least(steps: Steps): number {
+	return Math.min(...steps.map(([min]) => min));
+}
+
+function range(steps: Steps, extra = 0): Range {
+	const points = steps.map(([, p]) => p);
+	return [Math.min(...points), Math.max(...points) + extra];
+}
+
+const step = (n: number, steps: Steps) =>
+	steps.find(([min]) => n >= min)?.[1] ?? 0;
 
 const MAX_EVIDENCE = 3;
 
 class Collector {
 	readonly alarms = new Map<string, Alarm>();
 
-	add(
-		id: AlarmId,
-		weight: Alarm["weight"],
-		evidence?: Evidence,
-		title: string = ALARM_TITLES[id],
-	): void {
+	add(id: FixedId, evidence: Evidence): void {
 		let a = this.alarms.get(id);
 		if (!a) {
+			const { title, weight } = ALARM_RULES[id];
 			a = { id, title, weight, evidence: [], matches: 0 };
 			this.alarms.set(id, a);
 		}
 		a.matches++;
-		if (evidence && a.evidence.length < MAX_EVIDENCE) a.evidence.push(evidence);
+		if (a.evidence.length < MAX_EVIDENCE) a.evidence.push(evidence);
+	}
+
+	measure(
+		id: MeasuredId,
+		points: number,
+		title: string = ALARM_RULES[id].title,
+	): void {
+		if (points)
+			this.alarms.set(id, {
+				id,
+				title,
+				weight: points,
+				evidence: [],
+				matches: 1,
+			});
 	}
 }
 
@@ -62,7 +225,7 @@ const at = (v: FileView, l: Line, detail?: string): Evidence => ({
 	...(detail ? { detail } : {}),
 });
 
-const SENSITIVE: [id: AlarmId, words: Set<string>][] = [
+const SENSITIVE: [id: FixedId, words: Set<string>][] = [
 	[
 		"auth",
 		new Set(
@@ -91,7 +254,7 @@ const SENSITIVE: [id: AlarmId, words: Set<string>][] = [
 const ACCESS_RULES = /(^|\/)(firestore|storage|database)\.rules(\.json)?$/;
 const STYLE = /\.(css|scss|sass|less|styl)$/i;
 
-function sensitiveTopic(path: string): AlarmId | null {
+function sensitiveTopic(path: string): FixedId | null {
 	if (ACCESS_RULES.test(path)) return "auth";
 	if (STYLE.test(path)) return null;
 	const parts = path.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+\d*|\d+/g) ?? [];
@@ -100,7 +263,7 @@ function sensitiveTopic(path: string): AlarmId | null {
 	return null;
 }
 
-const WHOLE_BUCKET: Partial<Record<Bucket, AlarmId>> = {
+const WHOLE_BUCKET: Partial<Record<Bucket, FixedId>> = {
 	schema: "schema",
 	infra: "infra",
 	agents: "agents",
@@ -110,51 +273,43 @@ const SECRETS =
 	/\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_\w{60,}\b|\bsk-(?:ant|proj)-[\w-]{20,}|\b[rs]k_live_[A-Za-z0-9]{16,}\b|\bAIza[\w-]{35}\b|\bxox[abprs]-[\w-]{10,}|\bglpat-[\w-]{20}\b|\bnpm_[A-Za-z0-9]{36}\b|-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/;
 
 interface PatternRule {
-	id: AlarmId;
-	weight: Alarm["weight"];
+	id: FixedId;
 	pattern: RegExp;
 }
 
 const ADDED: PatternRule[] = [
 	{
 		id: "destructive-sql",
-		weight: "hard",
 		pattern:
 			/\bDROP\s+(TABLE|COLUMN|DATABASE|SCHEMA)\b|\bTRUNCATE\s+(TABLE\s+)?["'`]?\w+["'`]?\s*(;|["'`]|$)|\bDELETE\s+FROM\s+["'`]?[\w.]+["'`]?\s*(;|["'`)]|$)/i,
 	},
 	{
 		id: "security-disabled",
-		weight: "hard",
 		pattern:
 			/rejectUnauthorized['"]?\s*[:=]\s*false|NODE_TLS_REJECT_UNAUTHORIZED|verify\s*=\s*False|InsecureSkipVerify\s*:\s*true|VERIFY_NONE|csrf_exempt|csrf\(\)\s*\.disable|skip_before_action\s+:(verify|authenticate)|Access-Control-Allow-Origin['"]?\s*[,:]\s*['"]?\*|StrictHostKeyChecking[ =]no|--no-verify\b|\bchmod\s+(-R\s+)?0?777\b|usesCleartextTraffic="true"|NSAllowsArbitraryLoads|badCertificateCallback|pull_request_target|write-all|allow\s+(read|write)[^;]*:\s*if\s+true|\bnosec\b|unsafe-eval/,
 	},
 	{
 		id: "permissions",
-		weight: "hard",
 		pattern:
 			/<uses-permission|android:exported="true"|<key>(NS\w+UsageDescription|com\.apple\.security\.[\w.-]+)|"(host_permissions|optional_permissions)"/,
 	},
 	{
 		id: "code-injection",
-		weight: 4,
 		pattern:
 			/(^|[^\w.])eval\(|new Function\(|dangerouslySetInnerHTML|\.(inner|outer)HTML\s*\+?=|v-html=|shell\s*=\s*True|os\.system\(|child_process|\bexecSync\(|Runtime\.getRuntime\(\)|pickle\.loads?\(|yaml\.load\((?!.*Safe)|\b(SELECT|INSERT INTO|UPDATE|DELETE FROM)\b.{0,200}(\$\{|"\s*\+\s*\w|%s?"\s*%)/,
 	},
 	{
 		id: "error-handling",
-		weight: 3,
 		pattern:
 			/\bcatch\s*(\([^)]*\))?\s*\{\s*\}|\bexcept\b[^:]*:\s*pass\b|\bcatch\s*\(_\)\s*\{\s*\}/,
 	},
 	{
 		id: "concurrency",
-		weight: 3,
 		pattern:
 			/\b(Mutex|RwLock|Semaphore|ReentrantLock|CountDownLatch|AtomicInteger|AtomicBoolean|AtomicLong|AtomicReference|SharedArrayBuffer|threading\.\w+|multiprocessing|Isolate\.spawn|runInTransaction|BEGIN TRANSACTION|FOR UPDATE)\b|\bsynchronized\s*[({]|\bgo func\b|\.\$?transaction\(|\bnew (Thread|Worker)\(/,
 	},
 	{
 		id: "suppression",
-		weight: 1,
 		pattern:
 			/@ts-(ignore|expect-error|nocheck)|eslint-disable|biome-ignore|#\s*type:\s*ignore|\bnoqa\b|@SuppressWarnings|@Suppress\(|\/\/\s*ignore(_for_file)?:|nolint|rubocop:disable/,
 	},
@@ -234,14 +389,14 @@ export function raiseAlarms(
 		if (v.bucket === "dependencies") manifestChanged = true;
 		if (v.bucket === "generated") {
 			if (LOCKFILE.test(path)) lockfiles.push(v);
-			if (VENDORED.test(path)) c.add("vendored", 2, { path });
+			if (VENDORED.test(path)) c.add("vendored", { path });
 		}
 		if (
 			(binary || !v.hunks.length) &&
 			OPAQUE_BINARY.test(path) &&
 			status !== "deleted"
 		)
-			c.add("opaque-binary", "hard", { path });
+			c.add("opaque-binary", { path });
 		if (status === "deleted" && v.bucket === "production")
 			productionDeleted = true;
 
@@ -263,15 +418,14 @@ export function raiseAlarms(
 					SECRETS.test(text) &&
 					!/EXAMPLE/.test(text)
 				)
-					c.add("secret", "hard", at(v, l));
+					c.add("secret", at(v, l));
 
 				if (l.bucket === "tests") {
 					if (ASSERTION.test(text)) {
 						if (add) addedAsserts++;
 						else removedAsserts.push(at(v, l));
 					}
-					if (add && SKIPPED_TEST.test(text))
-						c.add("tests-weakened", 3, at(v, l));
+					if (add && SKIPPED_TEST.test(text)) c.add("tests-weakened", at(v, l));
 					continue;
 				}
 				if (l.noise === "comment" || l.noise === "whitespace") continue;
@@ -286,14 +440,14 @@ export function raiseAlarms(
 						else if (!isIndirect(text)) addedDeps.push([v, l, name]);
 					}
 					if (add && path.endsWith("package.json") && INSTALL_SCRIPT.test(text))
-						c.add("install-script", "hard", at(v, l));
+						c.add("install-script", at(v, l));
 				}
 				if (!scan) continue;
 				if (add)
 					for (const r of ADDED)
-						if (r.pattern.test(text)) c.add(r.id, r.weight, at(v, l));
+						if (r.pattern.test(text)) c.add(r.id, at(v, l));
 				if (!code) continue;
-				if (ACCESS_CHECK.test(text)) c.add("access-check", 3, at(v, l));
+				if (ACCESS_CHECK.test(text)) c.add("access-check", at(v, l));
 				if (CATCH.test(text)) {
 					if (add) addedCatches++;
 					else removedCatches.push(at(v, l));
@@ -305,10 +459,10 @@ export function raiseAlarms(
 					}
 			}
 
-		if (first && topic) c.add(topic, "hard", at(v, first));
+		if (first && topic) c.add(topic, at(v, first));
 		if (whole && (first || binary || !v.hunks.length))
-			c.add(whole, "hard", first ? at(v, first) : { path });
-		if (first && v.bucket === "config") c.add("config", 1, at(v, first));
+			c.add(whole, first ? at(v, first) : { path });
+		if (first && v.bucket === "config") c.add("config", at(v, first));
 		if (live && v.bucket === "production") {
 			productionFiles++;
 			folders.add(path.split("/").slice(0, 2).join("/"));
@@ -316,54 +470,36 @@ export function raiseAlarms(
 	}
 
 	for (const [v, l, name] of addedDeps)
-		if (!removedDeps.has(name)) c.add("new-dependency", "hard", at(v, l, name));
+		if (!removedDeps.has(name)) c.add("new-dependency", at(v, l, name));
 
 	for (const [v, l, name] of goneExports) {
 		if (keptExports.has(name)) continue;
-		if (ENTRYPOINT.test(v.file.path))
-			c.add("public-api", "hard", at(v, l, name));
-		else c.add("exports-removed", 2, at(v, l, name));
+		if (ENTRYPOINT.test(v.file.path)) c.add("public-api", at(v, l, name));
+		else c.add("exports-removed", at(v, l, name));
 	}
 
 	if (!productionDeleted && removedCatches.length > addedCatches)
-		for (const e of removedCatches) c.add("error-handling", 3, e);
+		for (const e of removedCatches) c.add("error-handling", e);
 	if (!productionDeleted && removedAsserts.length > addedAsserts)
-		for (const e of removedAsserts) c.add("tests-weakened", 3, e);
+		for (const e of removedAsserts) c.add("tests-weakened", e);
 	if (lockfiles.length && !manifestChanged)
 		for (const v of lockfiles)
-			c.add("lockfile-only", 1, {
+			c.add("lockfile-only", {
 				path: v.file.path,
 			});
 
 	const lines = effective.added + effective.deleted;
-	const size = step(lines, [
-		[800, 6],
-		[400, 4],
-		[150, 2],
-		[50, 1],
-	]);
-	if (size) c.add("size", size, undefined, `${lines} production lines changed`);
-	const spread =
-		step(productionFiles, [
-			[25, 3],
-			[10, 1],
-		]) + (folders.size > 4 ? 1 : 0);
-	if (spread)
-		c.add(
-			"spread",
-			spread,
-			undefined,
-			`Production changes spread over ${productionFiles} files`,
-		);
-	if (!testsAdded) {
-		const untested = step(effective.added, [
-			[100, 5],
-			[20, 3],
-		]);
-		if (untested) c.add("no-tests", untested);
-	}
+	c.measure(
+		"size",
+		step(lines, SIZE_STEPS),
+		`${lines} production lines changed`,
+	);
+	c.measure(
+		"spread",
+		step(productionFiles, SPREAD_STEPS) +
+			(folders.size >= SPREAD_FOLDERS ? 1 : 0),
+		`Production changes spread over ${productionFiles} files`,
+	);
+	if (!testsAdded) c.measure("no-tests", step(effective.added, UNTESTED_STEPS));
 	return [...c.alarms.values()];
 }
-
-const step = (n: number, table: [min: number, points: number][]) =>
-	table.find(([min]) => n >= min)?.[1] ?? 0;

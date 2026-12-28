@@ -64,6 +64,10 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await panel.waitFor();
 		assert.equal(await badge(page).getAttribute("aria-expanded"), "true");
 		await shot(page, "no-alarm", 410);
+		// GitHub does this on some page loads, which turns off the browser's own dismissal.
+		await page.evaluate(() =>
+			addEventListener("keydown", (e) => e.preventDefault(), true),
+		);
 		await page.keyboard.press("Escape");
 		await panel.waitFor({ state: "hidden" });
 		assert.equal(await badge(page).getAttribute("aria-expanded"), "false");
@@ -197,19 +201,22 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 			`chrome-extension://${id}/options.html?repo=facebook/react`,
 		);
 		await page.locator("select").first().selectOption("facebook/react");
-		await page.getByRole("spinbutton").fill("1");
+		await page.getByRole("spinbutton").fill("4");
 		await page.getByRole("spinbutton").blur();
 		await page.getByText("Saved for facebook/react").waitFor();
 		await page.getByRole("button", { name: "Add a path" }).click();
 		await page.getByLabel("Path pattern").fill("legacy/**");
 		await page.getByLabel("Path pattern").blur();
-		await shot(page, "rules", 860, 0);
+		await page.mouse.move(0, 0);
+		if (shots) await page.locator("#toast:not(.shown)").waitFor();
+		await page.setViewportSize({ width: 1280, height: 1360 });
+		await shot(page, "rules", 1360, 0);
 		await page.reload();
 		assert.equal(
 			await page.locator("select").first().inputValue(),
 			"facebook/react",
 		);
-		assert.equal(await page.getByRole("spinbutton").inputValue(), "1");
+		assert.equal(await page.getByRole("spinbutton").inputValue(), "4");
 		assert.equal(
 			await page.getByLabel("Path pattern").inputValue(),
 			"legacy/**",
@@ -219,6 +226,44 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 
 /** Settings reach every open page, so these run once the others are done. */
 const aloneChecks: typeof checks = {
+	async "options: dropping a repository's rules can be undone, and other tabs follow"(
+		ctx,
+	) {
+		const id = new URL(ctx.serviceWorkers()[0]?.url() ?? "").host;
+		const url = `chrome-extension://${id}/options.html?repo=vuejs/core`;
+		const [page, other] = [await ctx.newPage(), await ctx.newPage()];
+		for (const p of [page, other]) {
+			await p.goto(url);
+			await p.getByLabel("Rules for").selectOption("vuejs/core");
+		}
+		const infra = "Changes CI, deployment or infrastructure";
+		await page.getByRole("checkbox", { name: infra }).uncheck();
+		await page.getByText("vuejs/core has its own rules").waitFor();
+		await other.getByText("vuejs/core has its own rules").waitFor();
+		assert.equal(
+			await other.getByRole("checkbox", { name: infra }).isChecked(),
+			false,
+		);
+
+		await other.getByRole("button", { name: "Raise the limit" }).click();
+		await other.getByText("Saved for vuejs/core").waitFor();
+		await page.getByText("No rule reaches 7 alone").waitFor();
+
+		await page.getByRole("button", { name: "Use the shared rules" }).click();
+		await page.getByText("vuejs/core uses the shared rules").waitFor();
+		assert.equal(await page.getByRole("spinbutton").inputValue(), "6");
+		await page.getByRole("button", { name: "Undo" }).click();
+		await page.getByText("vuejs/core has its own rules").waitFor();
+		await page.reload();
+		assert.equal(await page.getByRole("spinbutton").inputValue(), "7");
+		assert.equal(
+			await page.getByRole("checkbox", { name: infra }).isChecked(),
+			false,
+		);
+		await page.close();
+		await other.close();
+	},
+
 	async "saving rules leaves unrelated pages alone and keeps the filter in step"(
 		ctx,
 	) {

@@ -14,6 +14,20 @@ export const BUCKET_LABELS: Record<Bucket, string> = {
 	assets: "Assets",
 };
 
+export const BUCKET_COLORS: Record<Bucket, string> = {
+	production: "var(--production)",
+	tests: "#8250df",
+	docs: "#6e7781",
+	specs: "#9a6700",
+	generated: "#afb8c1",
+	dependencies: "#bf3989",
+	infra: "#bc4c00",
+	schema: "#cf222e",
+	config: "#1b7c83",
+	agents: "#d4a72c",
+	assets: "#2da44e",
+};
+
 export const total = (c: Count) => c.added + c.deleted;
 const number = new Intl.NumberFormat("en-US");
 export const fmt = (n: number) => number.format(n);
