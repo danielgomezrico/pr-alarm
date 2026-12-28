@@ -61,4 +61,6 @@ All analysis runs in the browser. Nothing is sent anywhere else.
 
 **Remote code:** No, everything is in the package.
 
+**Data usage:** tick "Website content": the extension reads pull request diffs, and [Google asks to disclose local processing too](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq). The certifications below it are the owner's to read and tick.
+
 **Privacy policy:** https://github.com/danielgomezrico/pr-alarm#privacy
