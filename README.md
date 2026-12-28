@@ -7,17 +7,42 @@ Chrome extension that reads a GitHub pull request's diff, strips it down to real
 - **Stage:** WIP
 - **Deployed:** nowhere
 
-## How it decides
+## Privacy
 
-Every changed line lands in one bucket: production, tests, docs, specs, generated, dependencies, infra, schema, config, agents or assets. Unknown files count as production. Moved, whitespace-only and comment-only lines are subtracted from production.
+Nothing you view leaves your browser. No server, analytics, account, token or LLM.
 
-- **Hard alarm:** any one means `Human review required` (auth, payments, migrations, CI, new dependencies, secrets, ...).
-- **Soft score:** size, spread, missing tests and similar add up; reaching the threshold means the same.
-- **Fail safe:** a missing or truncated diff also means `Human review required`.
+- Talks only to GitHub, to download the diff of a pull request you open or point at.
+- Reports stay in memory until the browser closes. Your rules stay on your computer.
 
-`No alarm` means no rule fired. It does not mean the change is correct.
+## What you see
 
-All rules run locally, with no LLM and no token. Diffs never leave the browser.
+**No alarm:** no rule fired. It does not mean the change is correct.
+
+![No alarm: 8 of 185 changed lines are production code](docs/pictures/no-alarm.png)
+
+**Human review required:** a hard rule matched (auth, payments, migrations, CI, new dependencies, secrets...).
+
+![Human review required, with links to the lines that caused it](docs/pictures/human-review.png)
+
+**Points add up:** size, spread or missing tests reach the limit without any hard rule.
+
+![Human review required from points alone](docs/pictures/points.png)
+
+**No production code:** only docs, tests, generated files and similar.
+
+![No alarm on a docs-only pull request](docs/pictures/no-production.png)
+
+**Diff not fully read:** when in doubt, a human looks.
+
+![Human review required because the diff could not be read](docs/pictures/unreadable.png)
+
+**Production files only:** one click hides the rest.
+
+![Files changed tab showing 3 of 6 files](docs/pictures/production-only.png)
+
+**Your rules:** limit, paths and alarms, everywhere or per repo.
+
+![Rules page](docs/pictures/rules.png)
 
 The alarms are a policy, not a prediction: they did not tell reverted PRs from ordinary ones ([numbers](docs/calibration.md)).
 
@@ -34,14 +59,8 @@ pnpm dev
 pnpm test
 pnpm typecheck
 pnpm lint
-pnpm build && pnpm e2e             # real GitHub in Chromium; set CHROMIUM if none is found
-node scripts/report.ts some.diff   # what the engine thinks, and how fast
+pnpm build && pnpm e2e                 # real GitHub in Chromium; set CHROMIUM if none is found
+pnpm build && pnpm e2e docs/pictures   # same, and retakes the pictures above
 ```
-
-- `src/engine/`: diff in, report out. Pure TypeScript, no browser APIs, no dependencies.
-- `src/core/`: download, cache and prefetch rules.
-- `src/github/`: everything that depends on GitHub's markup, one adapter per layout.
-- `src/platform/`: the only code that calls browser extension APIs.
-- `src/ui/`, `entrypoints/`: badge, panel, options page.
 
 Generated-file rules are adapted from [github-linguist](https://github.com/github-linguist/linguist) (MIT).
