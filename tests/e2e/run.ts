@@ -64,6 +64,10 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await panel.waitFor();
 		assert.equal(await badge(page).getAttribute("aria-expanded"), "true");
 		await shot(page, "no-alarm", 410);
+		// GitHub does this on some page loads, which turns off the browser's own dismissal.
+		await page.evaluate(() =>
+			addEventListener("keydown", (e) => e.preventDefault(), true),
+		);
 		await page.keyboard.press("Escape");
 		await panel.waitFor({ state: "hidden" });
 		assert.equal(await badge(page).getAttribute("aria-expanded"), "false");
@@ -203,9 +207,10 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await page.getByRole("button", { name: "Add a path" }).click();
 		await page.getByLabel("Path pattern").fill("legacy/**");
 		await page.getByLabel("Path pattern").blur();
+		await page.mouse.move(0, 0);
 		if (shots) await page.locator("#toast:not(.shown)").waitFor();
-		await page.setViewportSize({ width: 1280, height: 1330 });
-		await shot(page, "rules", 1330, 0);
+		await page.setViewportSize({ width: 1280, height: 1360 });
+		await shot(page, "rules", 1360, 0);
 		await page.reload();
 		assert.equal(
 			await page.locator("select").first().inputValue(),

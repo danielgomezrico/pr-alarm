@@ -74,10 +74,19 @@ export class Widget {
 			h("span", { class: "count" }, countText(report)),
 			h("span", { class: "chevron" }, icon(ICONS.chevron)),
 		);
+		// GitHub sometimes cancels Escape, and then the browser leaves the panel open.
+		const onKey = (e: KeyboardEvent) => {
+			if (!panel.isConnected) removeEventListener("keydown", onKey, true);
+			else if (e.key === "Escape") panel.hidePopover();
+		};
 		panel.addEventListener("beforetoggle", (e) => {
 			const open = (e as ToggleEvent).newState === "open";
 			badge.setAttribute("aria-expanded", String(open));
-			if (!open) return;
+			if (!open) {
+				removeEventListener("keydown", onKey, true);
+				return;
+			}
+			addEventListener("keydown", onKey, true);
 			const at = badge.getBoundingClientRect();
 			const width = Math.min(480, innerWidth - 32);
 			panel.style.top = `${at.bottom + scrollY + 6}px`;
