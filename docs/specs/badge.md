@@ -10,7 +10,7 @@ The badge is under the title of a pull request on github.com. It shows the verdi
 - **Why**: GitHub shows both layouts, and each has its own markup.
 - **Who**: Whoever repairs the extension after a change of GitHub.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/github/layout.ts` (`layoutOf`).
+- **Where**: `src/github/layout.ts` (`LAYOUTS`).
 - **How**: The first adapter that finds its header is the one of the page.
 - **How much**: The badge hangs in the outer box of the React header, because its inner row does not wrap.
 
@@ -20,7 +20,7 @@ The badge is under the title of a pull request on github.com. It shows the verdi
 - **Why**: GitHub moves between pages without a reload and leaves the JSON of the page before.
 - **Who**: The reviewer who opens one pull request after another.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/github/layout.ts`.
+- **Where**: `src/github/layout.ts` (`changesFacts`), `src/github/github-page.ts`.
 - **How**: A page that shows only some commits gives no facts of its files.
 - **How much**: Without facts the report is current for one minute.
 
@@ -30,7 +30,7 @@ The badge is under the title of a pull request on github.com. It shows the verdi
 - **Why**: GitHub draws its list again at any time, which would undo a change of the elements. With one rule for each selector, an odd path breaks only its own rule.
 - **Who**: The reviewer who filters a long list.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/github/file-filter.ts` (`showProductionOnly`).
+- **Where**: `src/github/github-page.ts` (`GitHubPage`).
 - **How**: Files that the report does not know stay visible. GitHub names each file after the SHA-256 of its path.
 - **How much**: Two rules for each hidden file.
 

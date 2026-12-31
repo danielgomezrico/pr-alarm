@@ -10,7 +10,7 @@ CHANGED = $(shell { git diff --name-only --diff-filter=d HEAD; git ls-files --ot
 CODE = $(filter %.ts %.js %.mjs %.css %.json %.html,$(FILES))
 TESTED = $(filter src/% entrypoints/% tests/%,$(filter %.ts,$(FILES)))
 FILES ?= $(CHANGED)
-export ONLY
+export ONLY SAMPLES
 
 .PHONY: $(shell sed -n 's/^\([a-z][a-z0-9_]*\):.*/\1/p' $(MAKEFILE_LIST))
 
@@ -59,6 +59,15 @@ pictures: ## Take the pictures of the README and the store again, on the real Gi
 
 test_mutation: ## Break every rule on purpose and expect red tests
 	pnpm exec stryker run --incremental
+
+samples_fetch: ## Download merged pull requests with gh, to measure the rules: SET=reverts|languages|holdout
+	@$(NODE) scripts/samples/fetch.ts $(SET)
+
+samples_score: ## Score them: SET=reverts|languages|holdout SHOW="misses|false|alarm:<id>|bucket:<name>"
+	@$(NODE) scripts/samples/score.ts "$(SET)" "$(SHOW)"
+
+samples_speed: ## Time the analysis of a diff and show its report: FILES="<path>…"
+	@$(NODE) scripts/samples/speed.ts $(FILES)
 
 format: ## Format every file
 	pnpm exec biome check --write .

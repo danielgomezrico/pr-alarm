@@ -1,7 +1,7 @@
 import type { AlarmCollector } from "./alarm-collector.ts";
 import type { DiffLine, Evidence, FileView } from "./types.ts";
 
-export interface NamedRow {
+interface NamedRow {
 	view: FileView;
 	line: DiffLine;
 	name: string;

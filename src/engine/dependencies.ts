@@ -37,19 +37,22 @@ function readHunk(hunk: Hunk, reader: Reader, isToml: boolean, rows: DependencyR
 	const place: Place = { table: "", section: sectionIn(hunk.section) };
 	for (const line of hunk.lines) {
 		const start = sectionIn(line.text);
-		if (start) {
-			if (/^\s*\[/.test(line.text)) place.table = start;
-			place.section = start;
-		}
-		if (line.kind === "add") {
-			const name = addedName(line.text, reader, place, isToml);
-			if (name && !isIndirect(line.text)) rows.added.push([line, name]);
-		} else {
-			const name = nameIn(line.text, reader.row) ?? nameIn(line.text, reader.bare) ?? nameIn(line.text, reader.plain);
-			if (name) rows.known.add(name);
-		}
+		if (start && /^\s*\[/.test(line.text)) place.table = start;
+		place.section = start || place.section;
+		readRow(line, reader, isToml, place, rows);
 		if (!start && SECTION_END.test(line.text)) place.section = "";
 	}
+}
+
+function readRow(line: DiffLine, reader: Reader, isToml: boolean, place: Place, rows: DependencyRows): void {
+	const { kind, text } = line;
+	if (kind === "add") {
+		const name = isIndirect(text) ? null : addedName(text, reader, place, isToml);
+		if (name) rows.added.push([line, name]);
+		return;
+	}
+	const name = nameIn(text, reader.row) ?? nameIn(text, reader.bare) ?? nameIn(text, reader.plain);
+	if (name) rows.known.add(name);
 }
 
 function addedName(row: string, reader: Reader, { table, section }: Place, isToml: boolean): string | null {

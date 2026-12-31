@@ -1,133 +1,130 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { pullRequestFrom } from "../../src/core/pull-request.ts";
-import { ReportService } from "../../src/core/report-service.ts";
-import { DEFAULT_SETTINGS } from "../../src/engine/analyze.ts";
-import type { Settings } from "../../src/engine/types.ts";
+import { expect, it } from "vitest";
+import type { ReportRequest } from "../../src/core/report.ts";
+import { wireBackground } from "../../src/wiring/background.ts";
+import { API, FakeGitHub, WEB } from "../support/fake-github.ts";
+import { memoryExtension } from "../support/memory-extension.ts";
 import { fileDiff } from "../support/mothers/diffs.ts";
+import { aPull, aRequest } from "../support/mothers/pulls.ts";
+import { someSettings, storedSettings } from "../support/mothers/settings.ts";
+import { recordLog } from "../support/recorded-log.ts";
 
-const pr = { owner: "o", repo: "r", number: 7 };
-const ask = (head: string | null = "abc", expectedFiles = 0) => ({
-	pr,
-	head,
-	expectedFiles,
-});
+const MINUTE = 60_000;
 
-let calls: string[];
-let answers: Record<string, { status: number; body: string }>;
-let now: number;
-let settings: Settings;
-let service: ReportService;
+recordLog();
 
-beforeEach(() => {
-	calls = [];
-	now = 1_000_000;
-	settings = DEFAULT_SETTINGS;
-	answers = {
-		"github.com": { status: 200, body: fileDiff("src/a.ts", ["+a();"]) },
-		"api.github.com": { status: 403, body: "" },
+function subject() {
+	const github = new FakeGitHub().answers200(WEB, fileDiff("src/a.ts", ["+a();"])).refuses(API, 403);
+	let now = 1_000_000;
+	const { reports, settingsStore } = wireBackground({
+		clock: { now: () => now },
+		extension: memoryExtension(),
+		http: github,
+	});
+	return {
+		github,
+		settingsStore,
+		async ask(over: Partial<ReportRequest> = {}) {
+			const report = await reports.report(aRequest(over));
+			if (!report) throw new Error("no report");
+			return report;
+		},
+		pointsAt: (number: number) => reports.prefetch(aPull({ number })),
+		later(ms: number) {
+			now += ms;
+		},
 	};
-	const entries = new Map();
-	service = new ReportService({
-		get: async (url) => {
-			const host = new URL(url).hostname;
-			calls.push(host);
-			const a = answers[host];
-			if (!a) throw new Error("offline");
-			return a;
-		},
-		store: {
-			get: async (k) => entries.get(k),
-			set: async (k, e) => void entries.set(k, structuredClone(e)),
-		},
-		settings: async () => settings,
-		now: () => now,
-	});
+}
+
+it("downloads once per head commit", async () => {
+	const { ask, github, later } = subject();
+	await ask();
+	later(1e9);
+	await ask();
+	expect(github.asked).toHaveLength(1);
+	await ask({ head: "def" });
+	expect(github.asked).toHaveLength(2);
 });
 
-describe("ReportService", () => {
-	it("downloads once per head commit", async () => {
-		await service.report(ask());
-		now += 1e9;
-		await service.report(ask());
-		expect(calls).toHaveLength(1);
-		await service.report(ask("def"));
-		expect(calls).toHaveLength(2);
-	});
-
-	it("shares one download between simultaneous requests", async () => {
-		await Promise.all([service.report(ask()), service.report(ask())]);
-		expect(calls).toHaveLength(1);
-	});
-
-	it("trusts a report without a head commit only briefly", async () => {
-		await service.report(ask(null));
-		now += 59_000;
-		await service.report(ask("abc"));
-		expect(calls).toHaveLength(1);
-		now += 2_000;
-		await service.report(ask("abc"));
-		expect(calls).toHaveLength(2);
-	});
-
-	it("recomputes when settings change or on refresh", async () => {
-		await service.report(ask());
-		settings = { ...DEFAULT_SETTINGS, threshold: 1 };
-		await service.report(ask());
-		await service.report({ ...ask(), refresh: true });
-		expect(calls).toHaveLength(3);
-	});
-
-	it("falls back to the API when the web diff is throttled", async () => {
-		answers["api.github.com"] = answers["github.com"] ?? {
-			status: 0,
-			body: "",
-		};
-		answers["github.com"] = { status: 429, body: "" };
-		expect((await service.report(ask())).problem).toBeNull();
-		expect(calls).toEqual(["github.com", "api.github.com"]);
-	});
-
-	it("asks for a human and caches nothing when no source works", async () => {
-		answers = {};
-		const r = await service.report(ask());
-		expect(r.verdict).toBe("human");
-		expect(r.problem).toBe("GitHub could not be reached");
-		answers = { "github.com": { status: 200, body: fileDiff("a.md", ["+a"]) } };
-		expect((await service.report(ask())).problem).toBeNull();
-	});
-
-	it("does not cache a truncated diff or reuse one for a page listing more files", async () => {
-		await service.report(ask("abc", 0));
-		const r = await service.report(ask("abc", 3));
-		expect(r.problem).toMatch(/1 of 3/);
-		expect(calls).toHaveLength(2);
-	});
-
-	it("prefetches one at a time and pauses after throttling", async () => {
-		const other = { ...pr, number: 8 };
-		await Promise.all([service.prefetch(pr), service.prefetch(other)]);
-		expect(calls).toHaveLength(1);
-		answers["github.com"] = { status: 429, body: "" };
-		await service.prefetch(other);
-		const before = calls.length;
-		await service.prefetch(other);
-		expect(calls).toHaveLength(before);
-		now += 11 * 60_000;
-		await service.prefetch(other);
-		expect(calls.length).toBeGreaterThan(before);
-	});
+it("shares one download between simultaneous requests", async () => {
+	const { ask, github } = subject();
+	await Promise.all([ask(), ask()]);
+	expect(github.asked).toHaveLength(1);
 });
 
-describe("pullRequestFrom", () => {
-	it.each([
-		["https://github.com/o/r/pull/7", 7],
-		["https://github.com/o/r/pull/7/files#diff-1", 7],
-		["/o/r/pull/7/changes?w=1", 7],
-		["https://github.com/o/r/pulls", null],
-		["https://github.com/o/r/pull/new", null],
-		["https://gist.github.com/o/r/pull/7", null],
-		["https://evil.com/o/r/pull/7", null],
-	])("%s", (url, n) => {
-		expect(pullRequestFrom(url)?.number ?? null).toBe(n);
-	});
+it("trusts a report without a head commit only briefly", async () => {
+	const { ask, github, later } = subject();
+	await ask({ head: null });
+	later(MINUTE - 1);
+	await ask();
+	expect(github.asked).toHaveLength(1);
+	later(1);
+	await ask();
+	expect(github.asked).toHaveLength(2);
+});
+
+it("computes again when the settings change", async () => {
+	const { ask, github, settingsStore } = subject();
+	await ask();
+	await settingsStore.write(storedSettings({ everywhere: someSettings({ threshold: 1 }) }));
+	await ask();
+	expect(github.asked).toHaveLength(2);
+});
+
+it("keeps the report when the rules of another repository change", async () => {
+	const { ask, github, settingsStore } = subject();
+	await ask();
+	await settingsStore.write(storedSettings({ repos: { "other/one": someSettings({ threshold: 1 }) } }));
+	await ask();
+	expect(github.asked).toHaveLength(1);
+});
+
+it("computes again on refresh", async () => {
+	const { ask, github } = subject();
+	await ask();
+	await ask({ refresh: true });
+	expect(github.asked).toHaveLength(2);
+});
+
+it("falls back to the API when the web diff is throttled", async () => {
+	const { ask, github } = subject();
+	github.refuses(WEB, 429).answers200(API, fileDiff("src/a.ts", ["+a();"]));
+	expect((await ask()).problem).toBeNull();
+	expect(github.asked).toEqual([WEB, API]);
+});
+
+it("asks for a human and keeps nothing when no source works", async () => {
+	const { ask, github } = subject();
+	github.goesOffline();
+	expect(await ask()).toMatchObject({ verdict: "human", problem: "GitHub could not be reached" });
+	github.answers200(WEB, fileDiff("a.md", ["+a"]));
+	expect((await ask()).problem).toBeNull();
+});
+
+it("does not reuse a report for a page that lists more files", async () => {
+	const { ask, github } = subject();
+	await ask();
+	expect((await ask({ expectedFiles: 3 })).problem).toBe("The diff has only 1 of 3 files");
+	expect(github.asked).toHaveLength(2);
+});
+
+it("prefetches one at a time and pauses after throttling", async () => {
+	const { github, later, pointsAt } = subject();
+	await Promise.all([pointsAt(7), pointsAt(8)]);
+	expect(github.asked).toHaveLength(1);
+	github.refuses(WEB, 429);
+	await pointsAt(8);
+	expect(github.asked).toHaveLength(3);
+	later(10 * MINUTE - 1);
+	await pointsAt(8);
+	expect(github.asked).toHaveLength(3);
+	later(1);
+	await pointsAt(8);
+	expect(github.asked).toHaveLength(5);
+});
+
+it("prefetches nothing that it has", async () => {
+	const { ask, github, pointsAt } = subject();
+	await ask();
+	await pointsAt(7);
+	expect(github.asked).toHaveLength(1);
 });

@@ -1,4 +1,4 @@
-import type { Bucket, Count, Report } from "../engine/types.ts";
+import { type Bucket, changedLines, productionLines, type Report } from "../core/report.ts";
 
 export const BUCKET_LABELS: Record<Bucket, string> = {
 	production: "Production",
@@ -32,32 +32,38 @@ export const BUCKET_COLORS: Record<Bucket, string> = {
 	assets: "#2da44e",
 };
 
-export const total = (c: Count) => c.added + c.deleted;
-const number = new Intl.NumberFormat("en-US");
-export const fmt = (n: number) => number.format(n);
-export const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
+const numbers = new Intl.NumberFormat("en-US");
+export const fmt = (count: number) => numbers.format(count);
+export const plural = (count: number, one: string) => `${fmt(count)} ${count === 1 ? one : `${one}s`}`;
 
-export const verdictText = (r: Report) => (r.verdict === "human" ? "Human review advised" : "No alarm");
+export const verdictText = ({ verdict }: Report) => (verdict === "human" ? "Human review advised" : "No alarm");
 
-export function countText(r: Report): string {
-	if (r.problem) return "diff not fully read";
-	const n = total(r.effective);
-	return n ? plural(n, "production line") : "no production code";
+export function countText(report: Report): string {
+	if (report.problem) return "diff not fully read";
+	const lines = productionLines(report);
+	return lines ? plural(lines, "production line") : "no production code";
 }
 
-export function headline(r: Report): string {
-	if (r.problem) return "The diff could not be fully read";
-	const n = total(r.effective);
-	const all = Object.values(r.buckets).reduce((s, c) => s + total(c), 0);
-	if (!n) return `None of the ${plural(all, "changed line")} is production code`;
-	return `${fmt(n)} of ${plural(all, "changed line")} ${n === 1 ? "is" : "are"} real production code`;
+export function headline(report: Report): string {
+	if (report.problem) return "The diff could not be fully read";
+	const lines = productionLines(report);
+	const all = plural(changedLines(report), "changed line");
+	if (!lines) return `None of the ${all} is production code`;
+	return `${fmt(lines)} of ${all} ${lines === 1 ? "is" : "are"} real production code`;
 }
 
-export function noiseText(r: Report): string {
+export function noiseText({ noise }: Report): string {
 	const parts = [
-		r.noise.moved && `${fmt(r.noise.moved)} moved`,
-		r.noise.whitespace && `${fmt(r.noise.whitespace)} formatting`,
-		r.noise.comment && `${fmt(r.noise.comment)} comment`,
+		noise.moved && `${fmt(noise.moved)} moved`,
+		noise.whitespace && `${fmt(noise.whitespace)} formatting`,
+		noise.comment && `${fmt(noise.comment)} comment`,
 	].filter(Boolean);
 	return parts.length ? `Left out of production: ${parts.join(", ")}.` : "";
+}
+
+export function scoreText(report: Report): string {
+	if (report.problem) return "";
+	const hard = report.alarms.filter(({ weight }) => weight === "hard").length;
+	if (hard) return `${plural(hard, "rule")} here always ${hard === 1 ? "advises" : "advise"} a human review.`;
+	return `${plural(report.score, "point")}. A human review is advised from ${fmt(report.threshold)}.`;
 }

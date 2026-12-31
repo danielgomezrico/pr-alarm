@@ -1,41 +1,24 @@
 import { analyze } from "../engine/analyze.ts";
 import type { Report, Settings } from "../engine/types.ts";
-import { type HttpGet, loadDiff } from "./diff-source.ts";
+import type { Clock } from "./clock.ts";
+import type { DiffSource } from "./diff-source.ts";
+import type { Monitoring } from "./monitoring.ts";
 import { type PullRequest, pullRequestKey, repoName } from "./pull-request.ts";
-
-export interface ReportRequest {
-	pr: PullRequest;
-	/** Head commit shown on the page, when the page reveals it. */
-	head: string | null;
-	/** Number of files the page lists, or 0 when unknown. */
-	expectedFiles: number;
-	refresh?: boolean;
-}
-
-export interface Entry {
-	head: string | null;
-	settings: string;
-	at: number;
-	report: Report;
-}
-
-export interface ReportStore {
-	get(key: string): Promise<Entry | undefined>;
-	set(key: string, entry: Entry): Promise<void>;
-}
+import type { KeptReport, ReportRequest, ReportStore, Reports } from "./report.ts";
+import { type SettingsStore, settingsFor } from "./settings.ts";
 
 export interface ReportServiceDeps {
-	get: HttpGet;
-	store: ReportStore;
-	settings(repo: string): Promise<Settings>;
-	now(): number;
+	clock: Clock;
+	diffs: DiffSource;
+	monitoring: Pick<Monitoring, "measured">;
+	reportStore: ReportStore;
+	settingsStore: Pick<SettingsStore, "read">;
 }
 
-/** How long a report counts as current when the head commit is unknown. */
 const FRESH_MS = 60_000;
 const PREFETCH_PAUSE_MS = 10 * 60_000;
 
-export class ReportService {
+export class ReportService implements Reports {
 	private readonly running = new Map<string, Promise<Report>>();
 	private prefetching = false;
 	private pausedUntil = 0;
@@ -45,57 +28,52 @@ export class ReportService {
 		this.deps = deps;
 	}
 
-	async report(req: ReportRequest): Promise<Report> {
-		const key = pullRequestKey(req.pr);
-		const settings = await this.deps.settings(repoName(req.pr));
+	async report(request: ReportRequest): Promise<Report> {
+		const key = pullRequestKey(request.pr);
+		const settings = settingsFor(await this.deps.settingsStore.read(), repoName(request.pr));
 		const settingsKey = JSON.stringify(settings);
-		if (!req.refresh) {
-			const hit = await this.deps.store.get(key);
-			if (hit && this.isCurrent(hit, req, settingsKey)) return hit.report;
+		if (!request.refresh) {
+			const kept = await this.deps.reportStore.get(key);
+			if (kept && this.isCurrent(kept, request, settingsKey)) return kept.report;
 		}
-		const runKey = `${key}@${req.head}/${req.expectedFiles}/${settingsKey}`;
-		let run = this.running.get(runKey);
-		if (!run) {
-			run = this.compute(key, req, settings, settingsKey).finally(() => this.running.delete(runKey));
-			this.running.set(runKey, run);
-		}
+		const runKey = `${key}@${request.head}/${request.expectedFiles}/${settingsKey}`;
+		const running = this.running.get(runKey);
+		if (running !== undefined) return running;
+		const run = this.compute(key, request, settings, settingsKey).finally(() => this.running.delete(runKey));
+		this.running.set(runKey, run);
 		return run;
 	}
 
-	/** Warms the cache for a link the user is pointing at. One at a time, and never while throttled. */
 	async prefetch(pr: PullRequest): Promise<void> {
-		if (this.prefetching || this.deps.now() < this.pausedUntil) return;
-		if (await this.deps.store.get(pullRequestKey(pr))) return;
-		if (this.prefetching) return;
+		if (this.prefetching || this.deps.clock.now() < this.pausedUntil) return;
 		this.prefetching = true;
 		try {
-			await this.report({ pr, head: null, expectedFiles: 0 });
+			if (!(await this.deps.reportStore.get(pullRequestKey(pr))))
+				await this.report({ pr, head: null, expectedFiles: 0 });
 		} finally {
 			this.prefetching = false;
 		}
 	}
 
-	private isCurrent(e: Entry, req: ReportRequest, settings: string): boolean {
-		if (e.settings !== settings) return false;
-		if (e.report.files.length < req.expectedFiles) return false;
-		if (req.head && e.head) return req.head === e.head;
-		return this.deps.now() - e.at < FRESH_MS;
+	private isCurrent(kept: KeptReport, request: ReportRequest, settings: string): boolean {
+		if (kept.settings !== settings) return false;
+		if (kept.report.files.length < request.expectedFiles) return false;
+		if (request.head && kept.head) return request.head === kept.head;
+		return this.deps.clock.now() - kept.at < FRESH_MS;
 	}
 
-	private async compute(key: string, req: ReportRequest, settings: Settings, settingsKey: string): Promise<Report> {
-		const loaded = await loadDiff(this.deps.get, req.pr);
+	private async compute(key: string, request: ReportRequest, settings: Settings, settingsKey: string): Promise<Report> {
+		const { clock, diffs, monitoring, reportStore } = this.deps;
+		const start = clock.now();
+		const loaded = await diffs.load(request.pr);
 		if (!loaded.ok) {
-			if (loaded.throttled) this.pausedUntil = this.deps.now() + PREFETCH_PAUSE_MS;
+			if (loaded.throttled) this.pausedUntil = clock.now() + PREFETCH_PAUSE_MS;
 			return { ...analyze("", settings), problem: loaded.reason };
 		}
-		const report = analyze(loaded.diff, settings, req.expectedFiles);
-		if (!report.problem)
-			await this.deps.store.set(key, {
-				head: req.head,
-				settings: settingsKey,
-				at: this.deps.now(),
-				report,
-			});
+		const report = analyze(loaded.diff, settings, request.expectedFiles);
+		const at = clock.now();
+		monitoring.measured({ name: "report.ready", ms: at - start, files: report.files.length });
+		if (!report.problem) await reportStore.set(key, { head: request.head, settings: settingsKey, at, report });
 		return report;
 	}
 }

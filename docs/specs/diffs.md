@@ -10,7 +10,7 @@ The extension reads the diff of a pull request from GitHub, in the service worke
 - **Why**: The web diff has no limit of files and uses the sign-in of the page. The API stops at 300 files. The web address answers 429 after some dozens of requests.
 - **Who**: The reviewer; whoever changes how a diff is read.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/core/diff-source.ts` (`loadDiff`), `src/platform/http.ts` (`httpGet`).
+- **Where**: `src/core/diff-source.ts` (`GitHubDiffs`), `src/platform/http.ts` (`systemHttp`).
 - **How**: When both fail, the panel shows the reason of the first: it explains more than the one of the spare.
 - **How much**: A pull request with 1,287 files arrived complete, 3.2 MB.
 
@@ -30,7 +30,7 @@ The extension reads the diff of a pull request from GitHub, in the service worke
 - **Why**: The badge is ready when the page opens. More downloads would use up what GitHub allows.
 - **Who**: The reviewer who works through a list.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/core/report-service.ts` (`ReportService`), `entrypoints/content.ts`.
+- **Where**: `src/core/report-service.ts` (`ReportService`), `src/ui/page-watcher.ts` (`watchPage`).
 - **How**: A link to the open pull request is skipped.
 - **How much**: One download for each pointed link that is not known yet.
 
@@ -60,6 +60,6 @@ The extension reads the diff of a pull request from GitHub, in the service worke
 - **Why**: The host of the web diff answers 429 after a few dozen requests.
 - **Who**: Whoever repeats the calibration.
 - **When**: 2026-12-28, accepted.
-- **Where**: `scripts/calibrate-fetch.ts`, `scripts/languages-fetch.ts`.
+- **Where**: `scripts/samples/choose.ts`, `scripts/samples/github.ts`.
 - **How**: `gh` is signed in as the person who runs it.
 - **How much**: Pull requests with more than 300 files are missing in the samples.

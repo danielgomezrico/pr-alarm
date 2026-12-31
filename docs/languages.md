@@ -43,9 +43,9 @@ Verdicts changed on 45 PRs: 31 lost an alarm that was wrong or came from non-pro
 ## Reproduce
 
 ```bash
-node scripts/languages-fetch.ts                  # needs `gh` signed in
-node scripts/languages-fetch.ts 3 holdout 45     # older PRs, second set
-node scripts/languages.ts                        # summary
-node scripts/languages.ts alarms auth holdout    # evidence rows of one alarm
-node scripts/languages.ts files production       # files in one bucket
+make samples_fetch SET=languages                     # needs gh signed in
+make samples_fetch SET=holdout                       # older pull requests, second set
+make samples_score SET=languages                     # summary
+make samples_score SET=holdout SHOW=alarm:auth       # evidence rows of one alarm
+make samples_score SET=languages SHOW=bucket:production
 ```

@@ -26,6 +26,7 @@ Measured again on the same PRs after the [language check](languages.md) changed 
 ## Reproduce
 
 ```bash
-node scripts/calibrate-fetch.ts        # needs `gh` signed in
-node scripts/calibrate.ts all --misses --false
+make samples_fetch SET=reverts               # needs gh signed in
+make samples_score SET=reverts
+make samples_score SET=reverts SHOW=misses   # or SHOW=false
 ```

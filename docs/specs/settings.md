@@ -20,7 +20,7 @@ The settings hold the limit of points, the rules that are turned off and the pat
 - **Why**: Undo would bring back the state from before the change of the other tab.
 - **Who**: Whoever has the settings open twice.
 - **When**: 2026-12-28, accepted.
-- **Where**: `entrypoints/options/main.ts`.
+- **Where**: `src/ui/settings/settings-page.ts` (`SettingsPage`).
 - **How**: An own save that is newer than the message wins.
 - **How much**: No cost.
 

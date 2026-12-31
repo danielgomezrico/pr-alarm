@@ -16,7 +16,7 @@ export const BUCKETS = [
 
 export type Bucket = (typeof BUCKETS)[number];
 
-export type LineKind = "add" | "del" | "ctx";
+type LineKind = "add" | "del" | "ctx";
 
 export interface DiffLine {
 	kind: LineKind;
@@ -29,7 +29,7 @@ export interface Hunk {
 	lines: DiffLine[];
 }
 
-export type FileStatus = "added" | "deleted" | "renamed" | "modified";
+type FileStatus = "added" | "deleted" | "renamed" | "modified";
 
 export interface DiffFile {
 	path: string;
@@ -74,7 +74,7 @@ export interface FileReport {
 	effective: number;
 }
 
-export type Verdict = "human" | "no-alarm";
+type Verdict = "human" | "no-alarm";
 
 export interface Report {
 	verdict: Verdict;

@@ -22,7 +22,7 @@ How the rules were measured: `docs/calibration.md` and `docs/languages.md`.
 - **Why**: Limit 3 looked good on the tuning half of the repositories (24% against 12%) and failed on the holdout (30% against 35%), so nothing was fitted to the sample.
 - **Who**: Whoever wants to change a weight or the limit.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/analyze.ts` (`DEFAULT_SETTINGS`), `scripts/calibrate.ts`.
+- **Where**: `src/engine/analyze.ts` (`DEFAULT_SETTINGS`), `scripts/samples/score.ts`.
 - **How**: A repository can have its own limit in the settings.
 - **How much**: 16% of ordinary pull requests alarm at 6.
 

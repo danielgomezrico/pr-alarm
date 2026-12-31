@@ -1,4 +1,3 @@
-/** GitHub's theme variables reach into the shadow root, so every GitHub theme works by itself. */
 export const STYLE = `
 :host { all: initial; display: block; width: 100%; margin: 4px 0 8px;
 	--fg: var(--fgColor-default, #1f2328); --muted: var(--fgColor-muted, #59636e);

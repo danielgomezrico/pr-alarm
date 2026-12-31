@@ -1,107 +1,112 @@
-import { type PullRequest, pullRequestFrom, pullRequestKey } from "../core/pull-request.ts";
-import type { ReportRequest } from "../core/report-service.ts";
+import type { Monitoring } from "../core/monitoring.ts";
+import type { Router } from "../core/pages.ts";
+import type { PullPage } from "../core/pull-page.ts";
+import { type PullRequest, pullRequestKey, repoName } from "../core/pull-request.ts";
+import type { Report, Reports } from "../core/report.ts";
 import { same } from "../core/same.ts";
-import type { Report } from "../engine/types.ts";
-import { showAllFiles, showProductionOnly } from "../github/file-filter.ts";
-import { layoutOf } from "../github/layout.ts";
-import { Widget } from "./widget.ts";
+import type { Badge } from "./widget.ts";
 
 export interface PageDeps {
-	requestReport(request: ReportRequest): Promise<Report | null>;
-	openSettings(repo: string): void;
+	makeBadge(): Badge;
+	monitoring: Pick<Monitoring, "watch">;
+	page: PullPage;
+	reports: Reports;
+	router: Router;
 }
 
-/** Keeps one widget in step with whatever pull request GitHub is showing. */
+interface Visit {
+	pr: PullRequest;
+	badge: Badge;
+	report: Report | null;
+}
+
 export class PageController {
-	private widget: Widget | null = null;
-	private pr: PullRequest | null = null;
-	private report: Report | null = null;
+	private visit: Visit | null = null;
 	private showedFiles = false;
+	private isProductionOnly = false;
 	private run = 0;
-	private productionOnly = false;
 	private readonly deps: PageDeps;
 
 	constructor(deps: PageDeps) {
 		this.deps = deps;
 	}
 
-	/** Call on every navigation and DOM change; cheap when nothing moved. */
 	sync(): void {
-		const pr = pullRequestFrom(location.href);
+		const pr = this.deps.page.pullRequest();
 		if (!pr) {
 			this.reset();
 			return;
 		}
-		if (!this.pr || pullRequestKey(this.pr) !== pullRequestKey(pr)) {
+		if (!this.visit || pullRequestKey(this.visit.pr) !== pullRequestKey(pr)) {
 			this.reset();
-			this.pr = pr;
-			this.widget = new Widget();
-			this.load();
+			this.visit = { pr, badge: this.deps.makeBadge(), report: null };
+			this.reload();
 		}
-		const layout = layoutOf(document);
-		const header = layout?.header(document);
-		if (header && this.widget && this.widget.host.parentElement !== header) header.append(this.widget.host);
-		const showsFiles = layout?.showsFiles(document) ?? false;
-		if (showsFiles !== this.showedFiles) {
-			this.showedFiles = showsFiles;
-			this.productionOnly = false;
-			showAllFiles(document);
-			if (this.report) this.render();
-		}
+		if (this.visit) this.deps.page.attach(this.visit.badge.host);
+		this.followFiles();
 	}
 
-	async load(refresh = false): Promise<void> {
-		const { pr } = this;
-		if (!pr) return;
-		const run = ++this.run;
-		if (refresh) this.widget?.showLoading();
-		const facts = layoutOf(document)?.facts(document, pr) ?? {
-			head: null,
-			expectedFiles: 0,
-		};
-		const report = await this.deps.requestReport({ pr, ...facts, refresh }).catch(() => null);
-		if (run !== this.run) return;
-		if (!report) {
-			// The extension was updated or removed under this page.
-			this.reset();
-			return;
-		}
-		// Saving any repo's rules reloads every page; redrawing would close an open panel.
-		if (!refresh && same(report, this.report)) return;
-		this.report = report;
-		this.productionOnly = false;
-		showAllFiles(document);
-		this.render();
+	reload(isRefresh = false): void {
+		this.deps.monitoring.watch("page.load", this.load(isRefresh));
 	}
 
 	reset(): void {
 		this.run++;
-		this.widget?.host.remove();
-		this.widget = null;
-		this.pr = null;
-		this.report = null;
+		this.visit?.badge.host.remove();
+		this.visit = null;
 		this.showedFiles = false;
-		this.productionOnly = false;
-		showAllFiles(document);
+		this.showAllFiles();
+	}
+
+	private async load(refresh: boolean): Promise<void> {
+		const { visit } = this;
+		if (!visit) return;
+		const run = ++this.run;
+		if (refresh) visit.badge.showLoading();
+		const { pr } = visit;
+		const report = await this.deps.reports.report({ pr, ...this.deps.page.facts(pr), refresh });
+		if (run !== this.run) return;
+		if (!report) {
+			this.reset();
+			return;
+		}
+		if (!refresh && same(report, visit.report)) return;
+		visit.report = report;
+		this.showAllFiles();
+		this.render();
+	}
+
+	private followFiles(): void {
+		const showsFiles = this.deps.page.showsFiles();
+		if (showsFiles === this.showedFiles) return;
+		this.showedFiles = showsFiles;
+		this.showAllFiles();
+		this.render();
+	}
+
+	private showAllFiles(): void {
+		this.isProductionOnly = false;
+		this.deps.page.showAllFiles();
+	}
+
+	private async filter(report: Report, isOn: boolean): Promise<void> {
+		this.isProductionOnly = isOn;
+		if (isOn) await this.deps.page.showProductionOnly(report);
+		if (!this.isProductionOnly) this.deps.page.showAllFiles();
 	}
 
 	private render(): void {
-		const { pr, report, widget } = this;
-		if (!pr || !report || !widget) return;
-		const layout = layoutOf(document);
-		widget.show(pr, report, {
-			retry: () => this.load(true),
-			openSettings: () => this.deps.openSettings(`${pr.owner}/${pr.repo}`),
-			...(this.showedFiles && layout
-				? {
-						setProductionOnly: async (on: boolean) => {
-							this.productionOnly = on;
-							if (!on) showAllFiles(document);
-							else await showProductionOnly(document, layout, report);
-							if (!this.productionOnly) showAllFiles(document);
-						},
-					}
-				: {}),
+		const { monitoring, page, router } = this.deps;
+		if (!this.visit?.report) return;
+		const { pr, badge, report } = this.visit;
+		const shown = badge.show(report, {
+			retry: () => this.reload(true),
+			openSettings: () => monitoring.watch("message.send", router.go({ name: "settings", repo: repoName(pr) })),
+			addressOf: (evidence) => page.addressOf(pr, evidence),
+			...(this.showedFiles && {
+				setProductionOnly: (isOn: boolean) => monitoring.watch("page.filter", this.filter(report, isOn)),
+			}),
 		});
+		monitoring.watch("page.show", shown);
 	}
 }
