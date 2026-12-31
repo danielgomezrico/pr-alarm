@@ -5,7 +5,7 @@
 - **Id**: `badge.panel`
 - **What**: The verdict and the count of lines are under the title, and a panel shows the reasons with links to the lines.
 - **State**: ready
-- **Where**: `src/ui/`, `src/github/layout.ts`, `src/github/github-page.ts`, `src/core/pull-page.ts`, `src/core/same.ts`, `src/core/pages.ts`, `src/wiring/content.ts`, `entrypoints/content.ts`
+- **Where**: `src/ui/`, `src/github/layout.ts`, `src/github/page-facts.ts`, `src/github/github-page.ts`, `src/core/pull-page.ts`, `src/core/same.ts`, `src/core/pages.ts`, `src/wiring/content.ts`, `entrypoints/content.ts`
 - **Tests**: `tests/e2e/pull-request.e2e.ts` "the badge gives the verdict, and its panel closes even when GitHub cancels the key"
 - **Spec**: [Badge](../badge.md)
 

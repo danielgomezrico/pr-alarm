@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { countText, headline, noiseText, scoreText } from "../../src/ui/text.ts";
+import { countText, headline, noiseText, scoreText, verdictText } from "../../src/ui/text.ts";
 import { added, aFileChange } from "../support/mothers/diffs.ts";
 import { aReport } from "../support/mothers/reports.ts";
 
@@ -37,4 +37,20 @@ it("a diff that was not read promises no numbers", () => {
 		"The diff could not be fully read",
 		"",
 	]);
+});
+
+it("code that only moved is named", () => {
+	const body = ["alpha(first, second);", "beta(third, fourth);"];
+	const report = aReport([
+		aFileChange({ rows: body.map((row) => `-${row}`) }),
+		aFileChange({ path: "src/b.ts", rows: body.map((row) => `+${row}`) }),
+	]);
+	expect(noiseText(report)).toBe("Left out of production: 4 moved.");
+});
+
+it("two hard rules are plural, and each verdict has its words", () => {
+	const report = aReport([aFileChange({ path: "src/auth/a.ts" }), aFileChange({ path: "src/billing/a.ts" })]);
+	expect(scoreText(report)).toBe("2 rules here always advise a human review.");
+	expect(verdictText(report)).toBe("Human review advised");
+	expect(verdictText(subject({}))).toBe("No alarm");
 });

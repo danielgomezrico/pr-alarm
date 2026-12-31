@@ -29,3 +29,9 @@ it("each source that can not be reached is reported", async () => {
 	expect(await load()).toEqual({ ok: false, throttled: false, reason: "GitHub could not be reached" });
 	expect(failures).toEqual(["diff.web", "diff.spare"]);
 });
+
+it("asks the spare source for a diff, not for the data of the pull request", async () => {
+	const github = new FakeGitHub().refuses(WEB, 429).answers200(API, "diff");
+	expect(await subject(github).load()).toEqual({ ok: true, diff: "diff" });
+	expect(github.headers).toEqual([{}, { Accept: "application/vnd.github.diff" }]);
+});

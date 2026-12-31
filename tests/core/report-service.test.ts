@@ -10,7 +10,7 @@ import { recordLog } from "../support/recorded-log.ts";
 
 const MINUTE = 60_000;
 
-recordLog();
+const lines = recordLog();
 
 function subject() {
 	const github = new FakeGitHub().answers200(WEB, fileDiff("src/a.ts", ["+a();"])).refuses(API, 403);
@@ -127,4 +127,46 @@ it("prefetches nothing that it has", async () => {
 	await ask();
 	await pointsAt(7);
 	expect(github.asked).toHaveLength(1);
+});
+
+it("prefetches nothing that it has, however old", async () => {
+	const { ask, github, later, pointsAt } = subject();
+	await ask();
+	later(10 * MINUTE);
+	await pointsAt(7);
+	expect(github.asked).toHaveLength(1);
+});
+
+it("keeps on prefetching after a refusal that is no limit", async () => {
+	const { github, pointsAt } = subject();
+	github.refuses(WEB, 404);
+	await pointsAt(7);
+	await pointsAt(8);
+	expect(github.asked).toEqual([WEB, API, WEB, API]);
+});
+
+it("does not mix two pull requests that are asked at once", async () => {
+	const { ask, github } = subject();
+	await Promise.all([ask(), ask({ pr: aPull({ number: 8 }) })]);
+	expect(github.asked).toHaveLength(2);
+});
+
+it("reuses a report that has as many files as the page", async () => {
+	const { ask, github } = subject();
+	await ask({ expectedFiles: 1 });
+	await ask({ expectedFiles: 1 });
+	expect(github.asked).toHaveLength(1);
+});
+
+it("keeps no report of a diff that was cut", async () => {
+	const { ask, github } = subject();
+	github.answers200(WEB, fileDiff("src/a.ts", ["+a();", "+b();"]).split("\n").slice(0, -2).join("\n"));
+	expect((await ask()).problem).toBe("The diff is cut off in src/a.ts");
+	await ask();
+	expect(github.asked).toHaveLength(2);
+});
+
+it("tells how long a report took", async () => {
+	await subject().ask();
+	expect(lines).toMatchObject([{ message: "report.ready", facts: { ms: 0, files: 1 } }]);
 });

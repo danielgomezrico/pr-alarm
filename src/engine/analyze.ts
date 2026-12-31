@@ -17,8 +17,13 @@ export const UNMUTABLE: ReadonlySet<string> = new Set(["secret"]);
 
 const ABOVE_ALL_POINTS = 100;
 
-export function analyze(diff: string, settings: Settings = DEFAULT_SETTINGS, expectedFiles = 0): Report {
-	const parsed = parseDiff(diff);
+export const analyze = (diff: string, settings: Settings = DEFAULT_SETTINGS, expectedFiles = 0): Report =>
+	judge(parseDiff(diff), settings, expectedFiles);
+
+export const reportUnread = (reason: string, settings: Settings): Report =>
+	judge({ files: [], problem: reason }, settings, 0);
+
+function judge(parsed: ParsedDiff, settings: Settings, expectedFiles: number): Report {
 	const problem = problemOf(parsed, expectedFiles);
 	const bucketOf = pathClassifier(settings.paths);
 	const views = parsed.files.map((file) => viewOf(file, bucketOf));

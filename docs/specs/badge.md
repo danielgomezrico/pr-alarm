@@ -20,7 +20,7 @@ The badge is under the title of a pull request on github.com. It shows the verdi
 - **Why**: GitHub moves between pages without a reload and leaves the JSON of the page before.
 - **Who**: The reviewer who opens one pull request after another.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/github/layout.ts` (`changesFacts`), `src/github/github-page.ts`.
+- **Where**: `src/github/page-facts.ts` (`changesFacts`), `src/github/github-page.ts`.
 - **How**: A page that shows only some commits gives no facts of its files.
 - **How much**: Without facts the report is current for one minute.
 

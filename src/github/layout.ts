@@ -1,5 +1,6 @@
 import type { PageFacts } from "../core/pull-page.ts";
 import type { PullRequest } from "../core/pull-request.ts";
+import { reactFacts } from "./page-facts.ts";
 
 export interface Layout {
 	facts(payload: unknown, pr: PullRequest): PageFacts;
@@ -8,34 +9,10 @@ export interface Layout {
 	fileSelectors(path: string, digest: string): string[];
 }
 
-const field = (value: unknown, key: string): unknown =>
-	typeof value === "object" && value !== null ? (value as Record<string, unknown>)[key] : undefined;
-
-const textAt = (value: unknown, key: string): string | null => {
-	const text = field(value, key);
-	return typeof text === "string" ? text : null;
-};
-
 const quote = (text: string) => `"${text.replace(/["\\]/g, "\\$&")}"`;
 
-function changesFacts(changes: unknown, pr: PullRequest): PageFacts | undefined {
-	const comparison = field(changes, "comparison");
-	const isWhole = !field(comparison, "selectedRange");
-	if (field(field(changes, "pullRequest"), "number") !== pr.number || !isWhole) return;
-	const files = field(changes, "diffSummaries");
-	return {
-		head: textAt(field(comparison, "fullDiff"), "headOid"),
-		expectedFiles: Array.isArray(files) ? files.length : 0,
-	};
-}
-
 const react: Layout = {
-	facts(payload, pr) {
-		const overview = field(field(payload, "pullRequestsLayoutRoute"), "pullRequest");
-		const head = field(overview, "number") === pr.number ? textAt(overview, "headSha") : null;
-		const changes = changesFacts(field(payload, "pullRequestsChangesRoute"), pr);
-		return { head: changes?.head ?? head, expectedFiles: changes?.expectedFiles ?? 0 };
-	},
+	facts: reactFacts,
 	header: '[data-component="PageHeader.Description"]',
 	files: '[data-testid="progressive-diffs-list"]',
 	fileSelectors: (path, digest) => [

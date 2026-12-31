@@ -1,4 +1,4 @@
-import { analyze } from "../engine/analyze.ts";
+import { analyze, reportUnread } from "../engine/analyze.ts";
 import type { Report, Settings } from "../engine/types.ts";
 import type { Clock } from "./clock.ts";
 import type { DiffSource } from "./diff-source.ts";
@@ -68,7 +68,7 @@ export class ReportService implements Reports {
 		const loaded = await diffs.load(request.pr);
 		if (!loaded.ok) {
 			if (loaded.throttled) this.pausedUntil = clock.now() + PREFETCH_PAUSE_MS;
-			return { ...analyze("", settings), problem: loaded.reason };
+			return reportUnread(loaded.reason, settings);
 		}
 		const report = analyze(loaded.diff, settings, request.expectedFiles);
 		const at = clock.now();

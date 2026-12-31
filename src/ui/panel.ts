@@ -1,6 +1,7 @@
 import { type Alarm, type Evidence, linesByBucket, type Report } from "../core/report.ts";
+import { BUCKET_COLORS, BUCKET_LABELS } from "./buckets.ts";
 import { button, h } from "./dom.ts";
-import { BUCKET_COLORS, BUCKET_LABELS, fmt, headline, noiseText, plural, scoreText } from "./text.ts";
+import { fmt, headline, noiseText, plural, scoreText } from "./text.ts";
 
 export interface PanelActions {
 	retry(): void;

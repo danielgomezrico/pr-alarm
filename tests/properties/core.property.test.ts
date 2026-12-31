@@ -6,7 +6,7 @@ import { changedLines, filesOutsideProduction, linesByBucket, productionLines } 
 import { mostPoints, RULE_BOOK } from "../../src/core/rule-book.ts";
 import { same } from "../../src/core/same.ts";
 import { settingsFor, withoutRepo, withSettings } from "../../src/core/settings.ts";
-import { LAYOUTS } from "../../src/github/layout.ts";
+import { reactFacts } from "../../src/github/page-facts.ts";
 import { addressIn, textOf } from "../../src/platform/address-bar.ts";
 import { limitText } from "../../src/ui/settings/limit-text.ts";
 import { countText, headline, noiseText, plural, scoreText, verdictText } from "../../src/ui/text.ts";
@@ -100,10 +100,8 @@ property(
 		const payload = {
 			pullRequestsChangesRoute: { pullRequest: { number: shown }, comparison, diffSummaries: [{}, {}] },
 		};
-		const facts = LAYOUTS.map((layout) => layout.facts(payload, aPull({ number: asked })));
-		expect(facts).toEqual([
+		expect(reactFacts(payload, aPull({ number: asked }))).toEqual(
 			shown === asked ? { head: "abc", expectedFiles: 2 } : { head: null, expectedFiles: 0 },
-			{ head: null, expectedFiles: 0 },
-		]);
+		);
 	},
 );

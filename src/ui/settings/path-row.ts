@@ -1,9 +1,9 @@
 import type { Bucket } from "../../core/report.ts";
 import { RULE_BOOK } from "../../core/rule-book.ts";
 import type { Settings } from "../../core/settings.ts";
+import { BUCKET_COLORS, BUCKET_LABELS } from "../buckets.ts";
 import { button, h } from "../dom.ts";
 import { icon } from "../icons.ts";
-import { BUCKET_COLORS, BUCKET_LABELS } from "../text.ts";
 
 export interface PathRowActions {
 	changed(): void;

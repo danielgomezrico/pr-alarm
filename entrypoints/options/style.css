@@ -31,7 +31,6 @@ ul {
 	margin: 0;
 	padding: 0;
 }
-/* Set on body because Chrome gives the body of extension pages a 75% font size. */
 body {
 	font:
 		14px / 1.5 -apple-system,

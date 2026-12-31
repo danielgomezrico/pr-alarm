@@ -1,11 +1,11 @@
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import type { Monitoring } from "../../src/core/monitoring.ts";
 import { d, e, type Line, setUpLog, w } from "../../src/log/log.ts";
 import { containerOf } from "../../src/platform/container.ts";
 import { logMonitoring, type MonitoringService, monitoringOf } from "../../src/platform/monitoring.ts";
 import { wireBackground } from "../../src/wiring/background.ts";
 import { memoryExtension } from "../support/memory-extension.ts";
-import { recordLog } from "../support/recorded-log.ts";
+import { quietConsole, recordLog } from "../support/recorded-log.ts";
 
 const lines = recordLog();
 const subject = (...services: MonitoringService[]): Monitoring => monitoringOf(services);
@@ -84,7 +84,7 @@ it("the log writes from its level up", () => {
 });
 
 it("the log goes on when an output breaks", () => {
-	const shouted = vi.spyOn(console, "error").mockReturnValue(undefined);
+	const shouted = quietConsole();
 	const broken = () => {
 		throw new Error("full");
 	};

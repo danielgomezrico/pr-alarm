@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
 import { LAYOUTS } from "../../src/github/layout.ts";
+import { reactFacts } from "../../src/github/page-facts.ts";
 import { aPull } from "../support/mothers/pulls.ts";
 
-const subject = (payload: unknown) => LAYOUTS[0]?.facts(payload, aPull({ number: 7 }));
+const subject = (payload: unknown) => reactFacts(payload, aPull({ number: 7 }));
 const overview = { pullRequest: { number: 7, headSha: "aaa" } };
 const changes = {
 	pullRequest: { number: 7 },
@@ -31,4 +32,14 @@ it.each([undefined, null, "text", { pullRequestsChangesRoute: 1 }])("%j gives no
 it("a path with quotes makes a selector that is still valid", () => {
 	const rows = LAYOUTS.map(({ fileSelectors }) => fileSelectors('a"\\b.ts', "0f").at(-1));
 	expect(rows).toEqual(['[role="treeitem"][id="a\\"\\\\b.ts"]', "#file-tree-item-diff-0f"]);
+});
+
+it("a page of another pull request gives no commit of this one", () => {
+	const other = { pullRequest: { number: 8, headSha: "ccc" } };
+	expect(subject({ pullRequestsLayoutRoute: other })).toEqual({ head: null, expectedFiles: 0 });
+});
+
+it("a commit that is no text counts as unknown", () => {
+	const broken = { pullRequest: { number: 7, headSha: 12 } };
+	expect(subject({ pullRequestsLayoutRoute: broken })).toEqual({ head: null, expectedFiles: 0 });
 });
