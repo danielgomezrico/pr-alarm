@@ -1,0 +1,21 @@
+{
+  "sources": ["docs/specs", "docs/architecture", "docs/ai"],
+  "features": "docs/specs/features",
+  "gated": ["src/", "entrypoints/"],
+  "decision_required": [
+    "tools/ai/rules/*",
+    "tools/ai/layers.json",
+    "tools/ai/checks/*",
+    "biome.json",
+    "knip.json",
+    "tsconfig.json",
+    "stryker.config.json",
+    "wxt.config.ts"
+  ],
+  "base": "main",
+  "questions": {},
+  "rules": ["CLAUDE.md", "AGENTS.md"],
+  "runners": {
+    "\\bmake ([a-z][\\w-]*)": "sed -nE 's/^([a-z][a-z0-9_]*):.*/\\1/p' Makefile"
+  }
+}
