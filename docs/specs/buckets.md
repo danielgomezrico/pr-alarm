@@ -111,5 +111,5 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Who**: The author of an update.
 - **When**: 2026-12-28, accepted.
 - **Where**: `src/engine/dependencies.ts` (`readDependencies`).
-- **How**: In TOML a key such as `dev` says nothing alone, so the table around it decides.
-- **How much**: When the hunk does not show the section, a row of `overrides` can read as new: prdiff-rfu.
+- **How**: In TOML a key such as `dev` says nothing alone, so the table around it decides. In `package.json` a key that names a package below another, a glob or a range sits only in `overrides` or `resolutions`, so it tells the section of its neighbors.
+- **How much**: A pin whose hunk shows neither the section nor such a key still reads as new.

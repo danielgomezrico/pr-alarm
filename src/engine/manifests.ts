@@ -4,15 +4,24 @@ export interface Reader {
 	sections?: RegExp;
 	bare?: RegExp;
 	plain?: RegExp;
+	foreign?: RegExp;
 }
 
 const JSON_ROW =
 	/^\s*"(@?[\w.-]+(?:\/[\w.-]+)?)"\s*:\s*"(?:[\^~<>=*\d]|v\d|workspace:|npm:|jsr:|git|github:|https?:|file:|link:|catalog:|latest)/;
 const DEPENDENCY_SECTION = /depend|require|catalog|imports|^deps$/i;
 
+const OVERRIDE_ROW = /^\s*"(?:[^"@/]+\/|@[^"/]+\/[^"/]+\/|[^"]+[@>*]|\*)[^"]*"\s*:/;
+
 export const READERS: readonly Reader[] = [
 	{
-		file: /(^|\/)(package|composer|deno|elm|haxelib|dub|manifest)\.jsonc?$/,
+		file: /(^|\/)package\.jsonc?$/,
+		row: JSON_ROW,
+		sections: DEPENDENCY_SECTION,
+		foreign: OVERRIDE_ROW,
+	},
+	{
+		file: /(^|\/)(composer|deno|elm|haxelib|dub|manifest)\.jsonc?$/,
 		row: JSON_ROW,
 		sections: DEPENDENCY_SECTION,
 	},

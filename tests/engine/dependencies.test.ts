@@ -42,12 +42,22 @@ it.each([
 
 it.each([
 	["an override", "package.json", [' "resolutions": {', '+  "ws": "8.0.0",']],
+	["a pin in a hunk below its key", "package.json", ['+  "ws": "8.0.0",', ' "@acme/build/parser": "5.5.9",']],
+	["a pin next to a glob", "package.json", [' "**/parser": "5.5.9",', '+  "ws": "8.0.0",']],
 	["a lint rule", "pyproject.toml", [" [tool.ruff.lint]", '+  "E501",']],
 	["a build profile", "Cargo.toml", [" [profile.release]", '+opt-level = "3"']],
 	["a new constraint", "a.cabal", ["-    aeson,", "+    aeson < 3,"]],
 	["a second mention", "Gemfile", [' gem "json"', '+gem "json", "2.1"']],
 ])("does not call %s a new dependency", (_n, path, rows) => {
 	expect(ids(run(fileDiff(path, rows)))).not.toContain("new-dependency");
+});
+
+it.each([
+	["an exact version next to exact versions", [' "@acme/parser": "5.5.9",', '+  "ws": "8.0.0",']],
+	["a section after the pins", [' "**/parser": "5.5.9",', " },", ' "dependencies": {', '+  "ws": "8.0.0",']],
+	["a section that ends before the pins", ['+  "ws": "8.0.0",', " },", ' "**/parser": "5.5.9",']],
+])("still calls %s a new dependency", (_name, rows) => {
+	expect(ids(run(fileDiff("package.json", rows)))).toContain("new-dependency");
 });
 
 it("reads a submodule as a dependency", () => {

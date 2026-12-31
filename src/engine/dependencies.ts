@@ -34,7 +34,7 @@ export function readDependencies(file: DiffFile): DependencyRows {
 }
 
 function readHunk(hunk: Hunk, reader: Reader, isToml: boolean, rows: DependencyRows): void {
-	const place: Place = { table: "", section: sectionIn(hunk.section) };
+	const place: Place = { table: "", section: sectionIn(hunk.section) || foreignStart(hunk, reader) };
 	for (const line of hunk.lines) {
 		const start = sectionIn(line.text);
 		if (start && /^\s*\[/.test(line.text)) place.table = start;
@@ -42,6 +42,12 @@ function readHunk(hunk: Hunk, reader: Reader, isToml: boolean, rows: DependencyR
 		readRow(line, reader, isToml, place, rows);
 		if (!start && SECTION_END.test(line.text)) place.section = "";
 	}
+}
+
+function foreignStart({ lines }: Hunk, { foreign }: Reader): string {
+	const border = lines.findIndex(({ text }) => sectionIn(text) || SECTION_END.test(text));
+	const start = border < 0 ? lines : lines.slice(0, border);
+	return start.some(({ text }) => foreign?.test(text)) ? "overrides" : "";
 }
 
 function readRow(line: DiffLine, reader: Reader, isToml: boolean, place: Place, rows: DependencyRows): void {
