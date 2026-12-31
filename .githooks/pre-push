@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
+refs="$(cat)"
+only_deletes=1
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  [[ "$local_sha" =~ ^0*$ ]] || only_deletes=0
+done <<<"$refs"
+
+if ((!only_deletes)); then
+  make check || {
+    echo "The push stopped: make check is red. Fix the lines above, commit, and push again." >&2
+    exit 1
+  }
+fi
+.beads/hooks/pre-push "$@" <<<"$refs"

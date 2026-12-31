@@ -4,22 +4,30 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "wxt",
-		"build": "wxt build",
-		"zip": "wxt zip",
-		"postinstall": "wxt prepare",
-		"test": "vitest run",
-		"e2e": "node tests/e2e/run.ts",
-		"typecheck": "tsc --noEmit",
-		"lint": "biome check .",
-		"format": "biome check --write ."
+		"postinstall": "wxt prepare"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.12",
-		"@types/node": "^26.6.12",
-		"playwright-core": "^1.66.1",
-		"typescript": "^7.1.2",
-		"vitest": "^5.1.2",
-		"wxt": "^0.21.5"
+		"@biomejs/biome": "2.6.12",
+		"@playwright/test": "1.66.1",
+		"@stryker-mutator/core": "10.3.0",
+		"@stryker-mutator/vitest-runner": "10.3.0",
+		"@types/node": "26.6.12",
+		"dependency-cruiser": "18.9.1",
+		"fast-check": "5.0.1",
+		"knip": "6.59.0",
+		"typescript": "7.1.2",
+		"vitest": "5.1.2",
+		"wxt": "0.21.5"
+	},
+	"packageManager": "pnpm@11.1.2",
+	"devEngines": {
+		"runtime": {
+			"name": "node",
+			"version": "24.24.0",
+			"onFail": "download"
+		}
+	},
+	"dependencies": {
+		"ditox": "3.3.1"
 	}
 }

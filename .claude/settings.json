@@ -1,0 +1,34 @@
+{
+	"$schema": "https://json.schemastore.org/claude-code-settings.json",
+	"permissions": {
+		"deny": [
+			"Read(./**/.env)",
+			"Read(./**/.env.*)",
+			"Read(./**/*.pem)",
+			"Read(./**/*.key)",
+			"Read(./**/*.p12)",
+			"Read(./.beads/.beads-credential-key)"
+		]
+	},
+	"hooks": {
+		"SessionStart": [
+			{
+				"matcher": "",
+				"hooks": [{ "type": "command", "command": "bd prime --hook-json" }]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write|NotebookEdit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node",
+						"args": ["${CLAUDE_PROJECT_DIR}/scripts/hooks/after-edit.js"],
+						"timeout": 60
+					}
+				]
+			}
+		]
+	}
+}
