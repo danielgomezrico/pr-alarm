@@ -1,6 +1,6 @@
 # PR Alarm
 
-[![Chrome Web Store: in review](https://img.shields.io/badge/Chrome_Web_Store-in_review-orange?logo=chromewebstore&logoColor=white)](https://chromewebstore.google.com/detail/bkpeeoacojmplkhcglgkejfncgomigdj)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/bkpeeoacojmplkhcglgkejfncgomigdj)](https://chromewebstore.google.com/detail/pr-alarm/bkpeeoacojmplkhcglgkejfncgomigdj)
 
 Chrome extension that reads a GitHub pull request's diff, strips it down to real production code, and says whether a human should review it.
 
