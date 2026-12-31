@@ -35,7 +35,7 @@ function scenarios(backend) {
 		});
 		if (listed.status !== 0) return { code: 0, ran: false };
 	}
-	const built = start("wxt", ["build"]);
+	const built = process.env.E2E_EXTENSION ? 0 : start("wxt", ["build"]);
 	return { code: built || start("playwright", ["test", ...chosen], env), ran: true };
 }
 

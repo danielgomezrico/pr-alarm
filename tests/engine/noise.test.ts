@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyze } from "../../src/engine/analyze.ts";
-import { fileDiff } from "./diff-builder.ts";
+import { fileDiff } from "../support/mothers/diffs.ts";
 
 const run = (...parts: string[]) => analyze(parts.join(""));
 

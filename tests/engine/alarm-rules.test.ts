@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALARM_RULES, type AlarmId, type AlarmRule } from "../../src/engine/alarm-rules.ts";
 import { analyze } from "../../src/engine/analyze.ts";
-import { added, fileDiff } from "./diff-builder.ts";
+import { added, fileDiff } from "../support/mothers/diffs.ts";
 
 const rules = Object.entries(ALARM_RULES) as [AlarmId, AlarmRule][];
 const PLACES: Partial<Record<AlarmId, string>> = {

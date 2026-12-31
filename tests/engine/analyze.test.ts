@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyze, DEFAULT_SETTINGS } from "../../src/engine/analyze.ts";
 import type { Report } from "../../src/engine/types.ts";
-import { added, fileDiff } from "./diff-builder.ts";
+import { added, fileDiff } from "../support/mothers/diffs.ts";
 
 const run = (...parts: string[]) => analyze(parts.join(""));
 const ids = (r: Report) => r.alarms.map((a) => a.id);

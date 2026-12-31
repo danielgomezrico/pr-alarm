@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { analyze } from "../../src/engine/analyze.ts";
-import { added, fileDiff } from "./diff-builder.ts";
+import { added, fileDiff } from "../support/mothers/diffs.ts";
 
 // Loose on purpose: it catches quadratic behaviour, not a slow machine.
 it("stays linear on big diffs and very long lines", () => {

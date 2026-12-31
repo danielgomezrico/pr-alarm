@@ -13,3 +13,34 @@ Unit tests cover the rules and the service. Scenarios in a real Chromium cover t
 - **Where**: `tests/engine/speed.test.ts`.
 - **How**: One file with a very long line, and 60 files of 500 lines.
 - **How much**: 44 to 65 ms for each MB on real pull requests.
+
+### The same scenarios play on a fake GitHub and on the real one
+
+- **What**: `make test_e2e` plays every scenario on a fake GitHub, and `make test_e2e_real` plays the same files on github.com.
+- **Why**: The fake one needs no network and always answers the same. Only the real one shows a change of the markup.
+- **Who**: Whoever changes the badge or the settings; CI.
+- **When**: 2026-12-31, accepted.
+- **Where**: `tests/e2e/support/backend.ts` (`backendOf`), `tests/e2e/support/pulls.ts` (`PULLS`).
+- **How**: `E2E_BACKEND` is the switch. The fake one resolves no name, so nothing can leave the computer, and a request that it does not know fails the scenario.
+- **How much**: 11 scenarios. The real mode only reads public pull requests that are merged.
+
+### The new layout of GitHub is played by a page of ours in both modes
+
+- **What**: The scenario of the React layout, and the one of a refused download, use an answer that the test writes, also on the real GitHub.
+- **Why**: A visitor without an account gets the classic page of the files, and nobody can ask GitHub to refuse a request.
+- **Who**: Whoever reads a green run of the real mode.
+- **When**: 2026-12-31, accepted.
+- **Where**: `tests/e2e/robots/reviewer.ts` (`Reviewer`), `tests/e2e/support/github-pages.ts` (`newLayoutPage`).
+- **How**: The answer is set for one address only.
+- **How much**: A change of the React markup is not seen by any test. It is seen by a run with an account.
+
+### Each scenario has its own browser
+
+- **What**: A scenario starts a new Chromium with no window and an empty profile, and loads the built extension in it.
+- **Why**: The settings of one scenario would change the badge of another, and two runs at once would disturb each other.
+- **Who**: Whoever runs the scenarios.
+- **When**: 2026-12-31, accepted.
+- **Where**: `tests/e2e/support/installed-browser.ts` (`InstalledBrowser`), `playwright.config.ts`.
+- **How**: A persistent context with a temporary folder, because Chromium loads extensions only there.
+- **How much**: One start of the browser for each scenario, three at a time.
+- **Source**: [Playwright: Chrome extensions](https://playwright.dev/docs/chrome-extensions)

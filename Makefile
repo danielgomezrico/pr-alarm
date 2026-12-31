@@ -54,6 +54,9 @@ test_e2e: ## Play the scenarios headless on a fake GitHub; ONLY="<file or name>"
 test_e2e_real: ## Play the same scenarios on the real GitHub, read-only; ONLY="<file or name>"
 	@$(NODE) scripts/test/run.js real
 
+pictures: ## Take the pictures of the README and the store again, on the real GitHub
+	E2E_PICTURES=docs/pictures $(MAKE) test_e2e_real
+
 test_mutation: ## Break every rule on purpose and expect red tests
 	pnpm exec stryker run --incremental
 

@@ -3,7 +3,7 @@ import { pullRequestFrom } from "../../src/core/pull-request.ts";
 import { ReportService } from "../../src/core/report-service.ts";
 import { DEFAULT_SETTINGS } from "../../src/engine/analyze.ts";
 import type { Settings } from "../../src/engine/types.ts";
-import { fileDiff } from "../engine/diff-builder.ts";
+import { fileDiff } from "../support/mothers/diffs.ts";
 
 const pr = { owner: "o", repo: "r", number: 7 };
 const ask = (head: string | null = "abc", expectedFiles = 0) => ({
