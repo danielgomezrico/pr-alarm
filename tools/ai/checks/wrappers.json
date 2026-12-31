@@ -1,0 +1,23 @@
+{
+	"frameworks": [],
+	"packages": [
+		{ "name": "ditox", "files": ["src/platform/container.ts"] },
+		{ "name": "wxt/browser", "files": ["src/platform/browser.ts"] },
+		{ "name": "wxt/utils/define-background", "files": ["entrypoints/background.ts"] },
+		{ "name": "wxt/utils/define-content-script", "files": ["entrypoints/content.ts"] },
+		{ "name": "wxt", "files": ["wxt.config.ts"] },
+		{ "name": "@playwright/test", "files": ["playwright.config.ts", "tests/e2e/support/*.ts"] },
+		{ "name": "fast-check", "files": ["tests/support/property.ts"] },
+		{ "name": "vitest", "files": ["vitest.config.ts", "tests/**/*.test.ts", "tests/support/*.ts"] },
+		{ "name": "node:*", "files": ["tests/e2e/support/*.ts"] }
+	],
+	"globals": [
+		{ "names": ["fetch", "XMLHttpRequest", "WebSocket"], "files": ["src/platform/http.ts"] },
+		{ "names": ["localStorage", "sessionStorage", "indexedDB", "caches"], "files": [] },
+		{
+			"names": ["location", "history", "open"],
+			"files": ["src/platform/address-bar.ts", "tests/e2e/support/screen.ts"]
+		},
+		{ "names": ["console"], "files": ["src/log/log.ts", "tests/support/recorded-log.ts"] }
+	]
+}

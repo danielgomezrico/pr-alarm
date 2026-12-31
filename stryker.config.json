@@ -1,0 +1,22 @@
+{
+	"$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+	"packageManager": "pnpm",
+	"plugins": ["@stryker-mutator/vitest-runner"],
+	"testRunner": "vitest",
+	"vitest": { "configFile": "vitest.config.ts", "related": true },
+	"mutate": [
+		"src/engine/*.ts",
+		"src/core/*.ts",
+		"src/github/page-facts.ts",
+		"src/ui/text.ts",
+		"src/ui/settings/limit-text.ts"
+	],
+	"reporters": ["clear-text", "json"],
+	"clearTextReporter": { "allowColor": false, "logTests": false, "reportTests": false, "reportMutants": false },
+	"ignorePatterns": ["docs", ".claude", ".output", ".wxt", ".worktrees"],
+	"concurrency": 4,
+	"tempDirName": ".stryker-tmp",
+	"jsonReporter": { "fileName": ".stryker/report.json" },
+	"incrementalFile": ".stryker/incremental.json",
+	"thresholds": { "high": 90, "low": 80, "break": null }
+}

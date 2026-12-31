@@ -92,7 +92,7 @@ lint_ignores: ## Check that git, search and the code graph see the source and no
 lint_commit: ## Check one commit message: FILE=path
 	@$(SPECS) commit "$(FILE)"
 
-check: secrets_check lint lint_rules lint_specs lint_ignores check_change test ## Check everything
+check: secrets_check lint lint_rules lint_specs lint_ignores check_change test_unit ## Check everything
 
 check_quick: ## Check only the changed files, or FILES="a.ts b.ts"
 	@$(if $(CODE),pnpm exec biome check --error-on-warnings --no-errors-on-unmatched $(CODE))

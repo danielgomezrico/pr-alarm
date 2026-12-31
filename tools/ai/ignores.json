@@ -1,0 +1,56 @@
+{
+  "never_commit": [
+    ".env",
+    ".env.local",
+    "store.pem",
+    "store.key",
+    "service.p12",
+    ".beads/.beads-credential-key",
+    "node_modules/x.js",
+    ".claude/settings.local.json",
+    ".worktrees/x/README.md",
+    ".gitnexus/x",
+    ".output/chrome-mv3/manifest.json",
+    "build/manifest.json",
+    ".calibration/reverts.json",
+    ".stryker/report.json"
+  ],
+  "shared": [
+    ".claude/settings.json",
+    ".beads/issues.jsonl",
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".rgignore",
+    ".gitnexusignore",
+    "scripts/secrets/vault",
+    "scripts/secrets/store.env"
+  ],
+  "noise": [
+    "pnpm-lock.yaml",
+    "*.png"
+  ],
+  "readers": {
+    "search": {
+      "lists": "rg --files --hidden --glob '!.git'",
+      "may_miss": {},
+      "may_see": {
+        "*.png": "ripgrep skips the content of a binary file by itself"
+      }
+    },
+    "graph": {
+      "lists": "python3 tools/ai/graph_files.py",
+      "when": "python3 tools/ai/graph_files.py --current",
+      "only": [
+        "*.ts",
+        "*.js",
+        "*.mjs",
+        "*.py",
+        "*.md"
+      ],
+      "may_miss": {
+        ".beads/*": "files of the task tracker, not of the app"
+      },
+      "may_see": {}
+    }
+  }
+}

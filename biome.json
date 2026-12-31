@@ -160,5 +160,5 @@
 			}
 		}
 	],
-	"plugins": []
+	"plugins": [{ "path": "./tools/ai/lint/scenarios-speak-human.grit", "includes": ["tests/e2e/*.e2e.ts"] }]
 }

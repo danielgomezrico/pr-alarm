@@ -1,0 +1,11 @@
+[
+	{ "name": "log", "files": ["src/log/**"], "may_use": [], "seen_by_all": true },
+	{ "name": "engine", "files": ["src/engine/**"], "may_use": [] },
+	{ "name": "core", "files": ["src/core/**"], "may_use": ["engine"] },
+	{ "name": "github", "files": ["src/github/**"], "may_use": ["core"] },
+	{ "name": "platform", "files": ["src/platform/**"], "may_use": ["core"] },
+	{ "name": "ui", "files": ["src/ui/**"], "may_use": ["core"] },
+	{ "name": "wiring", "files": ["src/wiring/**"], "may_use": ["*"] },
+	{ "name": "entry", "files": ["entrypoints/**"], "may_use": ["wiring", "platform", "ui"] },
+	{ "name": "tooling", "files": ["*.config.ts"], "may_use": ["*"] }
+]

@@ -1,0 +1,84 @@
+{
+  "variables": {
+    "CHROME_EXTENSION_ID": {
+      "for": "The extension in the store",
+      "from": "vault proj-pr-alarm"
+    },
+    "CHROME_PUBLISHER_ID": {
+      "for": "The account that publishes the extension",
+      "from": "vault proj-pr-alarm"
+    },
+    "CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL": {
+      "for": "The machine account that talks to the store",
+      "from": "vault proj-pr-alarm"
+    },
+    "CHROME_SERVICE_ACCOUNT_PRIVATE_KEY": {
+      "for": "Signs the requests to the store",
+      "from": "vault proj-pr-alarm"
+    },
+    "CI": {
+      "for": "Installs the libraries of the browser, and skips what only a machine of the owner has",
+      "from": "set by GitHub"
+    },
+    "DRY_RUN": {
+      "for": "1 proves a deploy or a rollback and sends nothing",
+      "from": "optional, given to make deploy and make deploy_rollback"
+    },
+    "E2E_BACKEND": {
+      "for": "mocked or real: which GitHub the scenarios play against",
+      "from": "set by scripts/test/run.js"
+    },
+    "E2E_EXTENSION": {
+      "for": "Folder of a built extension to test, instead of a new build",
+      "from": "optional, set by scripts/store/deploy.sh"
+    },
+    "E2E_OUTPUT": {
+      "for": "Folder for the traces of one run, so that two runs do not mix",
+      "from": "set by playwright.config.ts"
+    },
+    "E2E_PICTURES": {
+      "for": "Folder where the scenarios put their pictures",
+      "from": "optional, set by make pictures"
+    },
+    "EXTENSION_ID": {
+      "for": "The extension that make deploy_setup saves in the vault",
+      "from": "given to make deploy_setup"
+    },
+    "KEY_FILE": {
+      "for": "File with the key that make deploy_setup saves in the vault",
+      "from": "given to make deploy_setup"
+    },
+    "ONLY": {
+      "for": "File or name of the tests to run",
+      "from": "optional, given to make test, test_unit and test_e2e"
+    },
+    "OP_SERVICE_ACCOUNT_TOKEN": {
+      "for": "Opens the vault of this project for a machine",
+      "from": "keychain of this machine, claude-op-service-account"
+    },
+    "OWN_TIMES": {
+      "for": "File where each test file writes its own time",
+      "from": "set by tools/ai/checks/unit-budget.mjs"
+    },
+    "PROPERTY_RUNS": {
+      "for": "How many inputs each property tries",
+      "from": "optional, 100"
+    },
+    "PROPERTY_SEED": {
+      "for": "Repeats a failed property with the same inputs",
+      "from": "optional, 1"
+    },
+    "PUBLISHER_ID": {
+      "for": "The account that make deploy_setup saves in the vault",
+      "from": "given to make deploy_setup"
+    },
+    "SAMPLES": {
+      "for": "Folder of the downloaded pull requests",
+      "from": "optional, .calibration"
+    },
+    "TEST_ORDER": {
+      "for": "Repeats the order of the tests that found a red one",
+      "from": "optional, printed by the check"
+    }
+  }
+}

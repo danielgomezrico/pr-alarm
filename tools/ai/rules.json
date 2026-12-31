@@ -1,0 +1,1972 @@
+{
+  "model": "claude-opus-5-6",
+  "review_days": 90,
+  "base": "main",
+  "exempt": {
+    "detachable-analytics": "The product promises in its privacy policy that it collects nothing, so there is no product event to send: docs/specs/privacy.md",
+    "announced-landing": "No public web page of this project is deployed. The page in the store belongs to Google: project.yaml"
+  },
+  "pending": {},
+  "retired": {},
+  "commands": {
+    "things": [
+      "samples",
+      "pictures"
+    ],
+    "allow_bare": {},
+    "skip": {}
+  },
+  "rules": [
+    {
+      "id": "format",
+      "requirement": "one-format",
+      "kind": "check",
+      "statement": "Write code as you like and run make format: one tool decides the shape of every file.",
+      "why": "A diff shows only what changed, and nobody spends output on the shape.",
+      "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
+      "finding": "^[×!i] (\\S+?): format: ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "biome.json"
+      ],
+      "quick": "./node_modules/.bin/biome format --no-errors-on-unmatched {files}",
+      "files": [
+        "**/*.ts",
+        "**/*.js",
+        "**/*.mjs",
+        "**/*.css",
+        "**/*.html",
+        "**/*.json"
+      ],
+      "tool": {
+        "name": "@biomejs/biome",
+        "version": "2.6.12",
+        "latest": "npm view @biomejs/biome version",
+        "installed": "node -p \"require('./node_modules/@biomejs/biome/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/draft-note.ts": "export const limits = { low:1,high:2 }\n"
+        },
+        "good": {
+          "src/core/draft-note.ts": "export const limits = { low: 1, high: 2 };\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "no-comments",
+      "requirement": "no-comments",
+      "kind": "check",
+      "statement": "Write no comment. Put a reason in a decision entry of docs/specs, a behavior in a test, and the rest in a name.",
+      "why": "A comment that no longer fits the code misleads. The reasons that the code had in comments are in docs/specs.",
+      "command": "node tools/ai/checks/no-comments.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ no-comment \\[(?!suppression)",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/no-comments.mjs",
+        "tools/ai/checks/source.mjs"
+      ],
+      "quick": "node tools/ai/checks/no-comments.mjs {files}",
+      "files": [
+        "**/*.ts",
+        "**/*.js",
+        "**/*.mjs",
+        "**/*.css",
+        "**/*.html",
+        "**/*.json"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/draft-note.ts": "// six was not tuned\nexport const LIMIT = 6;\n",
+          "entrypoints/options/draft-note.css": "/* old */\nbody {\n\tmargin: 0;\n}\n"
+        },
+        "good": {
+          "src/core/draft-note.ts": "export const LIMIT = 6;\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "types",
+      "requirement": "static-analysis",
+      "kind": "check",
+      "statement": "Fix every type error at its cause; never cast it away.",
+      "why": "The compiler tells an agent about its own mistake at once.",
+      "command": "./node_modules/.bin/tsc --noEmit --pretty false",
+      "finding": "^(\\S+?)\\(\\d+,\\d+\\): error TS",
+      "ok_codes": [
+        0,
+        2
+      ],
+      "uses": [
+        "tsconfig.json"
+      ],
+      "tool": {
+        "name": "typescript",
+        "version": "7.1.2",
+        "latest": "npm view typescript version",
+        "installed": "node -p \"require('./node_modules/typescript/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/draft-note.ts": "export const limit: number = \"six\";\n"
+        },
+        "good": {
+          "src/core/draft-note.ts": "export const limit: number = 6;\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "lint",
+      "requirement": "static-analysis",
+      "kind": "check",
+      "statement": "Follow the message of the linter. Do not suppress it.",
+      "why": "No rule of biome.json has a finding today, so each new one is yours.",
+      "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
+      "finding": "^[×!i] (\\S+?):\\d+:\\d+: (lint|assist|parse)",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "biome.json"
+      ],
+      "quick": "./node_modules/.bin/biome check --error-on-warnings --reporter=concise --max-diagnostics=none --no-errors-on-unmatched {files}",
+      "files": [
+        "**/*.ts",
+        "**/*.js",
+        "**/*.mjs",
+        "**/*.css",
+        "**/*.html",
+        "**/*.json"
+      ],
+      "tool": {
+        "name": "@biomejs/biome",
+        "version": "2.6.12",
+        "latest": "npm view @biomejs/biome version",
+        "installed": "node -p \"require('./node_modules/@biomejs/biome/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/draft-note.ts": "export const same = (a: number, b: number): boolean => a == b;\n"
+        },
+        "good": {
+          "src/core/draft-note.ts": "export const same = (a: number, b: number): boolean => a === b;\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "no-suppression",
+      "requirement": "static-analysis",
+      "kind": "check",
+      "statement": "Fix the code; do not switch a check off with biome-ignore, @ts-ignore, @ts-expect-error or @ts-nocheck.",
+      "why": "A suppression hides the next fault of the same line too.",
+      "command": "node tools/ai/checks/no-comments.mjs --suppressions",
+      "finding": "^(\\S+?):\\d+:\\d+ no-comment \\[suppression",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/no-comments.mjs",
+        "tools/ai/checks/source.mjs"
+      ],
+      "quick": "node tools/ai/checks/no-comments.mjs --suppressions {files}",
+      "files": [
+        "src/**/*.ts",
+        "entrypoints/**/*.ts"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/draft-note.ts": "// @ts-expect-error\nexport const limit: number = \"six\";\n"
+        },
+        "good": {
+          "src/core/draft-note.ts": "export const limit = 6;\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "dead-code",
+      "requirement": "static-analysis",
+      "kind": "check",
+      "statement": "Delete an export, a file or a package that nothing uses.",
+      "why": "An agent reads dead code and copies it.",
+      "command": "./node_modules/.bin/knip --reporter compact --no-progress",
+      "finding": "^(\\S+?\\.(?:ts|tsx|js|mjs|json|yml)): ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "knip.json",
+        "package.json"
+      ],
+      "tool": {
+        "name": "knip",
+        "version": "6.59.0",
+        "latest": "npm view knip version",
+        "installed": "node -p \"require('./node_modules/knip/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/draft-note.ts": "export const never = 1;\n"
+        },
+        "good": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\n\nit(\"is used by its runner\", () => {\n\texpect(1).toBe(1);\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "file-size",
+      "requirement": "small-changes",
+      "kind": "check",
+      "statement": "Keep a file under 400 lines. Split it where its parts change for different reasons.",
+      "why": "An agent reads a file of 400 lines in one go.",
+      "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
+      "finding": "^[×!i] (\\S+?):\\d+:\\d+: lint/style/noExcessiveLinesPerFile",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "biome.json"
+      ],
+      "tool": {
+        "name": "@biomejs/biome",
+        "version": "2.6.12",
+        "latest": "npm view @biomejs/biome version",
+        "installed": "node -p \"require('./node_modules/@biomejs/biome/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/long-note.ts": "export const step0 = 0;\nexport const step1 = 1;\nexport const step2 = 2;\nexport const step3 = 3;\nexport const step4 = 4;\nexport const step5 = 5;\nexport const step6 = 6;\nexport const step7 = 7;\nexport const step8 = 8;\nexport const step9 = 9;\nexport const step10 = 10;\nexport const step11 = 11;\nexport const step12 = 12;\nexport const step13 = 13;\nexport const step14 = 14;\nexport const step15 = 15;\nexport const step16 = 16;\nexport const step17 = 17;\nexport const step18 = 18;\nexport const step19 = 19;\nexport const step20 = 20;\nexport const step21 = 21;\nexport const step22 = 22;\nexport const step23 = 23;\nexport const step24 = 24;\nexport const step25 = 25;\nexport const step26 = 26;\nexport const step27 = 27;\nexport const step28 = 28;\nexport const step29 = 29;\nexport const step30 = 30;\nexport const step31 = 31;\nexport const step32 = 32;\nexport const step33 = 33;\nexport const step34 = 34;\nexport const step35 = 35;\nexport const step36 = 36;\nexport const step37 = 37;\nexport const step38 = 38;\nexport const step39 = 39;\nexport const step40 = 40;\nexport const step41 = 41;\nexport const step42 = 42;\nexport const step43 = 43;\nexport const step44 = 44;\nexport const step45 = 45;\nexport const step46 = 46;\nexport const step47 = 47;\nexport const step48 = 48;\nexport const step49 = 49;\nexport const step50 = 50;\nexport const step51 = 51;\nexport const step52 = 52;\nexport const step53 = 53;\nexport const step54 = 54;\nexport const step55 = 55;\nexport const step56 = 56;\nexport const step57 = 57;\nexport const step58 = 58;\nexport const step59 = 59;\nexport const step60 = 60;\nexport const step61 = 61;\nexport const step62 = 62;\nexport const step63 = 63;\nexport const step64 = 64;\nexport const step65 = 65;\nexport const step66 = 66;\nexport const step67 = 67;\nexport const step68 = 68;\nexport const step69 = 69;\nexport const step70 = 70;\nexport const step71 = 71;\nexport const step72 = 72;\nexport const step73 = 73;\nexport const step74 = 74;\nexport const step75 = 75;\nexport const step76 = 76;\nexport const step77 = 77;\nexport const step78 = 78;\nexport const step79 = 79;\nexport const step80 = 80;\nexport const step81 = 81;\nexport const step82 = 82;\nexport const step83 = 83;\nexport const step84 = 84;\nexport const step85 = 85;\nexport const step86 = 86;\nexport const step87 = 87;\nexport const step88 = 88;\nexport const step89 = 89;\nexport const step90 = 90;\nexport const step91 = 91;\nexport const step92 = 92;\nexport const step93 = 93;\nexport const step94 = 94;\nexport const step95 = 95;\nexport const step96 = 96;\nexport const step97 = 97;\nexport const step98 = 98;\nexport const step99 = 99;\nexport const step100 = 100;\nexport const step101 = 101;\nexport const step102 = 102;\nexport const step103 = 103;\nexport const step104 = 104;\nexport const step105 = 105;\nexport const step106 = 106;\nexport const step107 = 107;\nexport const step108 = 108;\nexport const step109 = 109;\nexport const step110 = 110;\nexport const step111 = 111;\nexport const step112 = 112;\nexport const step113 = 113;\nexport const step114 = 114;\nexport const step115 = 115;\nexport const step116 = 116;\nexport const step117 = 117;\nexport const step118 = 118;\nexport const step119 = 119;\nexport const step120 = 120;\nexport const step121 = 121;\nexport const step122 = 122;\nexport const step123 = 123;\nexport const step124 = 124;\nexport const step125 = 125;\nexport const step126 = 126;\nexport const step127 = 127;\nexport const step128 = 128;\nexport const step129 = 129;\nexport const step130 = 130;\nexport const step131 = 131;\nexport const step132 = 132;\nexport const step133 = 133;\nexport const step134 = 134;\nexport const step135 = 135;\nexport const step136 = 136;\nexport const step137 = 137;\nexport const step138 = 138;\nexport const step139 = 139;\nexport const step140 = 140;\nexport const step141 = 141;\nexport const step142 = 142;\nexport const step143 = 143;\nexport const step144 = 144;\nexport const step145 = 145;\nexport const step146 = 146;\nexport const step147 = 147;\nexport const step148 = 148;\nexport const step149 = 149;\nexport const step150 = 150;\nexport const step151 = 151;\nexport const step152 = 152;\nexport const step153 = 153;\nexport const step154 = 154;\nexport const step155 = 155;\nexport const step156 = 156;\nexport const step157 = 157;\nexport const step158 = 158;\nexport const step159 = 159;\nexport const step160 = 160;\nexport const step161 = 161;\nexport const step162 = 162;\nexport const step163 = 163;\nexport const step164 = 164;\nexport const step165 = 165;\nexport const step166 = 166;\nexport const step167 = 167;\nexport const step168 = 168;\nexport const step169 = 169;\nexport const step170 = 170;\nexport const step171 = 171;\nexport const step172 = 172;\nexport const step173 = 173;\nexport const step174 = 174;\nexport const step175 = 175;\nexport const step176 = 176;\nexport const step177 = 177;\nexport const step178 = 178;\nexport const step179 = 179;\nexport const step180 = 180;\nexport const step181 = 181;\nexport const step182 = 182;\nexport const step183 = 183;\nexport const step184 = 184;\nexport const step185 = 185;\nexport const step186 = 186;\nexport const step187 = 187;\nexport const step188 = 188;\nexport const step189 = 189;\nexport const step190 = 190;\nexport const step191 = 191;\nexport const step192 = 192;\nexport const step193 = 193;\nexport const step194 = 194;\nexport const step195 = 195;\nexport const step196 = 196;\nexport const step197 = 197;\nexport const step198 = 198;\nexport const step199 = 199;\nexport const step200 = 200;\nexport const step201 = 201;\nexport const step202 = 202;\nexport const step203 = 203;\nexport const step204 = 204;\nexport const step205 = 205;\nexport const step206 = 206;\nexport const step207 = 207;\nexport const step208 = 208;\nexport const step209 = 209;\nexport const step210 = 210;\nexport const step211 = 211;\nexport const step212 = 212;\nexport const step213 = 213;\nexport const step214 = 214;\nexport const step215 = 215;\nexport const step216 = 216;\nexport const step217 = 217;\nexport const step218 = 218;\nexport const step219 = 219;\nexport const step220 = 220;\nexport const step221 = 221;\nexport const step222 = 222;\nexport const step223 = 223;\nexport const step224 = 224;\nexport const step225 = 225;\nexport const step226 = 226;\nexport const step227 = 227;\nexport const step228 = 228;\nexport const step229 = 229;\nexport const step230 = 230;\nexport const step231 = 231;\nexport const step232 = 232;\nexport const step233 = 233;\nexport const step234 = 234;\nexport const step235 = 235;\nexport const step236 = 236;\nexport const step237 = 237;\nexport const step238 = 238;\nexport const step239 = 239;\nexport const step240 = 240;\nexport const step241 = 241;\nexport const step242 = 242;\nexport const step243 = 243;\nexport const step244 = 244;\nexport const step245 = 245;\nexport const step246 = 246;\nexport const step247 = 247;\nexport const step248 = 248;\nexport const step249 = 249;\nexport const step250 = 250;\nexport const step251 = 251;\nexport const step252 = 252;\nexport const step253 = 253;\nexport const step254 = 254;\nexport const step255 = 255;\nexport const step256 = 256;\nexport const step257 = 257;\nexport const step258 = 258;\nexport const step259 = 259;\nexport const step260 = 260;\nexport const step261 = 261;\nexport const step262 = 262;\nexport const step263 = 263;\nexport const step264 = 264;\nexport const step265 = 265;\nexport const step266 = 266;\nexport const step267 = 267;\nexport const step268 = 268;\nexport const step269 = 269;\nexport const step270 = 270;\nexport const step271 = 271;\nexport const step272 = 272;\nexport const step273 = 273;\nexport const step274 = 274;\nexport const step275 = 275;\nexport const step276 = 276;\nexport const step277 = 277;\nexport const step278 = 278;\nexport const step279 = 279;\nexport const step280 = 280;\nexport const step281 = 281;\nexport const step282 = 282;\nexport const step283 = 283;\nexport const step284 = 284;\nexport const step285 = 285;\nexport const step286 = 286;\nexport const step287 = 287;\nexport const step288 = 288;\nexport const step289 = 289;\nexport const step290 = 290;\nexport const step291 = 291;\nexport const step292 = 292;\nexport const step293 = 293;\nexport const step294 = 294;\nexport const step295 = 295;\nexport const step296 = 296;\nexport const step297 = 297;\nexport const step298 = 298;\nexport const step299 = 299;\nexport const step300 = 300;\nexport const step301 = 301;\nexport const step302 = 302;\nexport const step303 = 303;\nexport const step304 = 304;\nexport const step305 = 305;\nexport const step306 = 306;\nexport const step307 = 307;\nexport const step308 = 308;\nexport const step309 = 309;\nexport const step310 = 310;\nexport const step311 = 311;\nexport const step312 = 312;\nexport const step313 = 313;\nexport const step314 = 314;\nexport const step315 = 315;\nexport const step316 = 316;\nexport const step317 = 317;\nexport const step318 = 318;\nexport const step319 = 319;\nexport const step320 = 320;\nexport const step321 = 321;\nexport const step322 = 322;\nexport const step323 = 323;\nexport const step324 = 324;\nexport const step325 = 325;\nexport const step326 = 326;\nexport const step327 = 327;\nexport const step328 = 328;\nexport const step329 = 329;\nexport const step330 = 330;\nexport const step331 = 331;\nexport const step332 = 332;\nexport const step333 = 333;\nexport const step334 = 334;\nexport const step335 = 335;\nexport const step336 = 336;\nexport const step337 = 337;\nexport const step338 = 338;\nexport const step339 = 339;\nexport const step340 = 340;\nexport const step341 = 341;\nexport const step342 = 342;\nexport const step343 = 343;\nexport const step344 = 344;\nexport const step345 = 345;\nexport const step346 = 346;\nexport const step347 = 347;\nexport const step348 = 348;\nexport const step349 = 349;\nexport const step350 = 350;\nexport const step351 = 351;\nexport const step352 = 352;\nexport const step353 = 353;\nexport const step354 = 354;\nexport const step355 = 355;\nexport const step356 = 356;\nexport const step357 = 357;\nexport const step358 = 358;\nexport const step359 = 359;\nexport const step360 = 360;\nexport const step361 = 361;\nexport const step362 = 362;\nexport const step363 = 363;\nexport const step364 = 364;\nexport const step365 = 365;\nexport const step366 = 366;\nexport const step367 = 367;\nexport const step368 = 368;\nexport const step369 = 369;\nexport const step370 = 370;\nexport const step371 = 371;\nexport const step372 = 372;\nexport const step373 = 373;\nexport const step374 = 374;\nexport const step375 = 375;\nexport const step376 = 376;\nexport const step377 = 377;\nexport const step378 = 378;\nexport const step379 = 379;\nexport const step380 = 380;\nexport const step381 = 381;\nexport const step382 = 382;\nexport const step383 = 383;\nexport const step384 = 384;\nexport const step385 = 385;\nexport const step386 = 386;\nexport const step387 = 387;\nexport const step388 = 388;\nexport const step389 = 389;\nexport const step390 = 390;\nexport const step391 = 391;\nexport const step392 = 392;\nexport const step393 = 393;\nexport const step394 = 394;\nexport const step395 = 395;\nexport const step396 = 396;\nexport const step397 = 397;\nexport const step398 = 398;\nexport const step399 = 399;\nexport const step400 = 400;\n"
+        },
+        "good": {
+          "src/core/long-note.ts": "export const step0 = 0;\nexport const step1 = 1;\nexport const step2 = 2;\nexport const step3 = 3;\nexport const step4 = 4;\nexport const step5 = 5;\nexport const step6 = 6;\nexport const step7 = 7;\nexport const step8 = 8;\nexport const step9 = 9;\nexport const step10 = 10;\nexport const step11 = 11;\nexport const step12 = 12;\nexport const step13 = 13;\nexport const step14 = 14;\nexport const step15 = 15;\nexport const step16 = 16;\nexport const step17 = 17;\nexport const step18 = 18;\nexport const step19 = 19;\nexport const step20 = 20;\nexport const step21 = 21;\nexport const step22 = 22;\nexport const step23 = 23;\nexport const step24 = 24;\nexport const step25 = 25;\nexport const step26 = 26;\nexport const step27 = 27;\nexport const step28 = 28;\nexport const step29 = 29;\nexport const step30 = 30;\nexport const step31 = 31;\nexport const step32 = 32;\nexport const step33 = 33;\nexport const step34 = 34;\nexport const step35 = 35;\nexport const step36 = 36;\nexport const step37 = 37;\nexport const step38 = 38;\nexport const step39 = 39;\nexport const step40 = 40;\nexport const step41 = 41;\nexport const step42 = 42;\nexport const step43 = 43;\nexport const step44 = 44;\nexport const step45 = 45;\nexport const step46 = 46;\nexport const step47 = 47;\nexport const step48 = 48;\nexport const step49 = 49;\nexport const step50 = 50;\nexport const step51 = 51;\nexport const step52 = 52;\nexport const step53 = 53;\nexport const step54 = 54;\nexport const step55 = 55;\nexport const step56 = 56;\nexport const step57 = 57;\nexport const step58 = 58;\nexport const step59 = 59;\nexport const step60 = 60;\nexport const step61 = 61;\nexport const step62 = 62;\nexport const step63 = 63;\nexport const step64 = 64;\nexport const step65 = 65;\nexport const step66 = 66;\nexport const step67 = 67;\nexport const step68 = 68;\nexport const step69 = 69;\nexport const step70 = 70;\nexport const step71 = 71;\nexport const step72 = 72;\nexport const step73 = 73;\nexport const step74 = 74;\nexport const step75 = 75;\nexport const step76 = 76;\nexport const step77 = 77;\nexport const step78 = 78;\nexport const step79 = 79;\nexport const step80 = 80;\nexport const step81 = 81;\nexport const step82 = 82;\nexport const step83 = 83;\nexport const step84 = 84;\nexport const step85 = 85;\nexport const step86 = 86;\nexport const step87 = 87;\nexport const step88 = 88;\nexport const step89 = 89;\nexport const step90 = 90;\nexport const step91 = 91;\nexport const step92 = 92;\nexport const step93 = 93;\nexport const step94 = 94;\nexport const step95 = 95;\nexport const step96 = 96;\nexport const step97 = 97;\nexport const step98 = 98;\nexport const step99 = 99;\nexport const step100 = 100;\nexport const step101 = 101;\nexport const step102 = 102;\nexport const step103 = 103;\nexport const step104 = 104;\nexport const step105 = 105;\nexport const step106 = 106;\nexport const step107 = 107;\nexport const step108 = 108;\nexport const step109 = 109;\nexport const step110 = 110;\nexport const step111 = 111;\nexport const step112 = 112;\nexport const step113 = 113;\nexport const step114 = 114;\nexport const step115 = 115;\nexport const step116 = 116;\nexport const step117 = 117;\nexport const step118 = 118;\nexport const step119 = 119;\nexport const step120 = 120;\nexport const step121 = 121;\nexport const step122 = 122;\nexport const step123 = 123;\nexport const step124 = 124;\nexport const step125 = 125;\nexport const step126 = 126;\nexport const step127 = 127;\nexport const step128 = 128;\nexport const step129 = 129;\nexport const step130 = 130;\nexport const step131 = 131;\nexport const step132 = 132;\nexport const step133 = 133;\nexport const step134 = 134;\nexport const step135 = 135;\nexport const step136 = 136;\nexport const step137 = 137;\nexport const step138 = 138;\nexport const step139 = 139;\nexport const step140 = 140;\nexport const step141 = 141;\nexport const step142 = 142;\nexport const step143 = 143;\nexport const step144 = 144;\nexport const step145 = 145;\nexport const step146 = 146;\nexport const step147 = 147;\nexport const step148 = 148;\nexport const step149 = 149;\nexport const step150 = 150;\nexport const step151 = 151;\nexport const step152 = 152;\nexport const step153 = 153;\nexport const step154 = 154;\nexport const step155 = 155;\nexport const step156 = 156;\nexport const step157 = 157;\nexport const step158 = 158;\nexport const step159 = 159;\nexport const step160 = 160;\nexport const step161 = 161;\nexport const step162 = 162;\nexport const step163 = 163;\nexport const step164 = 164;\nexport const step165 = 165;\nexport const step166 = 166;\nexport const step167 = 167;\nexport const step168 = 168;\nexport const step169 = 169;\nexport const step170 = 170;\nexport const step171 = 171;\nexport const step172 = 172;\nexport const step173 = 173;\nexport const step174 = 174;\nexport const step175 = 175;\nexport const step176 = 176;\nexport const step177 = 177;\nexport const step178 = 178;\nexport const step179 = 179;\nexport const step180 = 180;\nexport const step181 = 181;\nexport const step182 = 182;\nexport const step183 = 183;\nexport const step184 = 184;\nexport const step185 = 185;\nexport const step186 = 186;\nexport const step187 = 187;\nexport const step188 = 188;\nexport const step189 = 189;\nexport const step190 = 190;\nexport const step191 = 191;\nexport const step192 = 192;\nexport const step193 = 193;\nexport const step194 = 194;\nexport const step195 = 195;\nexport const step196 = 196;\nexport const step197 = 197;\nexport const step198 = 198;\nexport const step199 = 199;\nexport const step200 = 200;\nexport const step201 = 201;\nexport const step202 = 202;\nexport const step203 = 203;\nexport const step204 = 204;\nexport const step205 = 205;\nexport const step206 = 206;\nexport const step207 = 207;\nexport const step208 = 208;\nexport const step209 = 209;\nexport const step210 = 210;\nexport const step211 = 211;\nexport const step212 = 212;\nexport const step213 = 213;\nexport const step214 = 214;\nexport const step215 = 215;\nexport const step216 = 216;\nexport const step217 = 217;\nexport const step218 = 218;\nexport const step219 = 219;\nexport const step220 = 220;\nexport const step221 = 221;\nexport const step222 = 222;\nexport const step223 = 223;\nexport const step224 = 224;\nexport const step225 = 225;\nexport const step226 = 226;\nexport const step227 = 227;\nexport const step228 = 228;\nexport const step229 = 229;\nexport const step230 = 230;\nexport const step231 = 231;\nexport const step232 = 232;\nexport const step233 = 233;\nexport const step234 = 234;\nexport const step235 = 235;\nexport const step236 = 236;\nexport const step237 = 237;\nexport const step238 = 238;\nexport const step239 = 239;\nexport const step240 = 240;\nexport const step241 = 241;\nexport const step242 = 242;\nexport const step243 = 243;\nexport const step244 = 244;\nexport const step245 = 245;\nexport const step246 = 246;\nexport const step247 = 247;\nexport const step248 = 248;\nexport const step249 = 249;\nexport const step250 = 250;\nexport const step251 = 251;\nexport const step252 = 252;\nexport const step253 = 253;\nexport const step254 = 254;\nexport const step255 = 255;\nexport const step256 = 256;\nexport const step257 = 257;\nexport const step258 = 258;\nexport const step259 = 259;\nexport const step260 = 260;\nexport const step261 = 261;\nexport const step262 = 262;\nexport const step263 = 263;\nexport const step264 = 264;\nexport const step265 = 265;\nexport const step266 = 266;\nexport const step267 = 267;\nexport const step268 = 268;\nexport const step269 = 269;\nexport const step270 = 270;\nexport const step271 = 271;\nexport const step272 = 272;\nexport const step273 = 273;\nexport const step274 = 274;\nexport const step275 = 275;\nexport const step276 = 276;\nexport const step277 = 277;\nexport const step278 = 278;\nexport const step279 = 279;\nexport const step280 = 280;\nexport const step281 = 281;\nexport const step282 = 282;\nexport const step283 = 283;\nexport const step284 = 284;\nexport const step285 = 285;\nexport const step286 = 286;\nexport const step287 = 287;\nexport const step288 = 288;\nexport const step289 = 289;\nexport const step290 = 290;\nexport const step291 = 291;\nexport const step292 = 292;\nexport const step293 = 293;\nexport const step294 = 294;\nexport const step295 = 295;\nexport const step296 = 296;\nexport const step297 = 297;\nexport const step298 = 298;\nexport const step299 = 299;\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "function-size",
+      "requirement": "small-changes",
+      "kind": "check",
+      "statement": "Keep a function under 80 lines.",
+      "why": "A long function hides which lines depend on each other.",
+      "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
+      "finding": "^[×!i] (\\S+?):\\d+:\\d+: lint/complexity/noExcessiveLinesPerFunction",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "biome.json"
+      ],
+      "tool": {
+        "name": "@biomejs/biome",
+        "version": "2.6.12",
+        "latest": "npm view @biomejs/biome version",
+        "installed": "node -p \"require('./node_modules/@biomejs/biome/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/tall-note.ts": "export function sum(n: number): number {\n\tlet total = 0;\n\ttotal += n * 1;\n\ttotal += n * 2;\n\ttotal += n * 3;\n\ttotal += n * 4;\n\ttotal += n * 5;\n\ttotal += n * 6;\n\ttotal += n * 7;\n\ttotal += n * 8;\n\ttotal += n * 9;\n\ttotal += n * 10;\n\ttotal += n * 11;\n\ttotal += n * 12;\n\ttotal += n * 13;\n\ttotal += n * 14;\n\ttotal += n * 15;\n\ttotal += n * 16;\n\ttotal += n * 17;\n\ttotal += n * 18;\n\ttotal += n * 19;\n\ttotal += n * 20;\n\ttotal += n * 21;\n\ttotal += n * 22;\n\ttotal += n * 23;\n\ttotal += n * 24;\n\ttotal += n * 25;\n\ttotal += n * 26;\n\ttotal += n * 27;\n\ttotal += n * 28;\n\ttotal += n * 29;\n\ttotal += n * 30;\n\ttotal += n * 31;\n\ttotal += n * 32;\n\ttotal += n * 33;\n\ttotal += n * 34;\n\ttotal += n * 35;\n\ttotal += n * 36;\n\ttotal += n * 37;\n\ttotal += n * 38;\n\ttotal += n * 39;\n\ttotal += n * 40;\n\ttotal += n * 41;\n\ttotal += n * 42;\n\ttotal += n * 43;\n\ttotal += n * 44;\n\ttotal += n * 45;\n\ttotal += n * 46;\n\ttotal += n * 47;\n\ttotal += n * 48;\n\ttotal += n * 49;\n\ttotal += n * 50;\n\ttotal += n * 51;\n\ttotal += n * 52;\n\ttotal += n * 53;\n\ttotal += n * 54;\n\ttotal += n * 55;\n\ttotal += n * 56;\n\ttotal += n * 57;\n\ttotal += n * 58;\n\ttotal += n * 59;\n\ttotal += n * 60;\n\ttotal += n * 61;\n\ttotal += n * 62;\n\ttotal += n * 63;\n\ttotal += n * 64;\n\ttotal += n * 65;\n\ttotal += n * 66;\n\ttotal += n * 67;\n\ttotal += n * 68;\n\ttotal += n * 69;\n\ttotal += n * 70;\n\ttotal += n * 71;\n\ttotal += n * 72;\n\ttotal += n * 73;\n\ttotal += n * 74;\n\ttotal += n * 75;\n\ttotal += n * 76;\n\ttotal += n * 77;\n\ttotal += n * 78;\n\ttotal += n * 79;\n\ttotal += n * 80;\n\ttotal += n * 81;\n\treturn total;\n}\n"
+        },
+        "good": {
+          "src/core/tall-note.ts": "export const sum = (list: number[]): number => list.reduce((total, n) => total + n, 0);\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "simple-functions",
+      "requirement": "small-changes",
+      "kind": "check",
+      "statement": "Keep the branches of a function few: return early, or give a part its own name.",
+      "why": "Over a cognitive complexity of 15 a reader loses the state.",
+      "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
+      "finding": "^[×!i] (\\S+?):\\d+:\\d+: lint/complexity/noExcessiveCognitiveComplexity",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "biome.json"
+      ],
+      "tool": {
+        "name": "@biomejs/biome",
+        "version": "2.6.12",
+        "latest": "npm view @biomejs/biome version",
+        "installed": "node -p \"require('./node_modules/@biomejs/biome/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/deep-note.ts": "export function deep(a: number[], b: number): number {\n\tlet n = 0;\n\tfor (const x of a) if (x > b) for (const y of a) if (y > x) n++;\n\tfor (const x of a) if (x > b) for (const y of a) if (y > x) n++;\n\tfor (const x of a) if (x > b) for (const y of a) if (y > x) n++;\n\tfor (const x of a) if (x > b) for (const y of a) if (y > x) n++;\n\treturn n;\n}\n"
+        },
+        "good": {
+          "src/core/deep-note.ts": "export const count = (list: number[], least: number): number => list.filter((n) => n > least).length;\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "layers",
+      "requirement": "strict-layers",
+      "kind": "check",
+      "statement": "Import only from the layers that tools/ai/layers.json allows: engine, then core, then github, platform and ui, which do not know each other. Pass the rest in from src/wiring.",
+      "why": "A screen that knows the markup of GitHub or the storage can not be changed alone.",
+      "command": "node tools/ai/checks/layers.mjs",
+      "finding": "^(\\S+?):?\\d*:?\\d* layer ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/layers.mjs",
+        "tools/ai/checks/source.mjs",
+        "tools/ai/layers.json"
+      ],
+      "tool": {
+        "name": "dependency-cruiser",
+        "version": "18.9.1",
+        "latest": "npm view dependency-cruiser version",
+        "installed": "node -p \"require('./node_modules/dependency-cruiser/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/ui/bell-note.ts": "import { systemClock } from \"../platform/clock.ts\";\n\nexport const hour = (): number => systemClock().now();\n"
+        },
+        "good": {
+          "src/ui/bell-note.ts": "import type { Clock } from \"../core/clock.ts\";\n\nexport const hour = (clock: Clock): number => clock.now();\n"
+        },
+        "fixed_names": true
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "wrapped",
+      "requirement": "wrapped-dependencies",
+      "kind": "check",
+      "statement": "Use the wrapper that tools/ai/checks/wrappers.json names, not the package or the browser global. Add what is missing to the wrapper, in our words.",
+      "why": "A test can replace a wrapper, and an update of a package edits one file.",
+      "command": "node tools/ai/checks/wrapped.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ wrapped \\[(?!global\\] console)",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/wrapped.mjs",
+        "tools/ai/checks/source.mjs",
+        "tools/ai/checks/wrappers.json"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/kept-note.ts": "export const kept = (): string | null => globalThis[\"localStorage\"].getItem(\"limit\");\n",
+          "tests/random-note.test.ts": "import * as fc from \"fast-check\";\nimport { expect, it } from \"vitest\";\n\nit(\"is random\", () => {\n\texpect(fc.nat()).toBeDefined();\n});\n"
+        },
+        "good": {
+          "src/core/kept-note.ts": "export const kept = (store: { read(key: string): string | null }): string | null => store.read(\"limit\");\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "wrapper-surface",
+      "requirement": "wrapped-dependencies",
+      "kind": "check",
+      "statement": "A wrapper exports our own names and types, never the types of the package.",
+      "why": "A foreign type in a signature ties every caller to the package.",
+      "command": "node tools/ai/checks/wrapper-surface.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ wrapper-surface ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/wrapper-surface.mjs",
+        "tools/ai/checks/source.mjs",
+        "tools/ai/checks/wrappers.json"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/platform/container.ts": {
+            "append": "\nexport { createContainer } from \"ditox\";\n"
+          }
+        },
+        "good": {
+          "src/platform/container.ts": {
+            "append": "\nexport const isName = (text: string): boolean => text.length > 0;\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "services",
+      "requirement": "dependency-injection",
+      "kind": "check",
+      "statement": "Take a service as a parameter. Only src/wiring and src/platform build one, and no module exports an instance.",
+      "why": "A test replaces any service with wireBackground({ http: github }).",
+      "command": "node tools/ai/checks/services.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ services ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/services.mjs",
+        "tools/ai/checks/source.mjs",
+        "src/wiring/background.ts",
+        "src/wiring/content.ts",
+        "src/wiring/settings.ts"
+      ],
+      "tool": {
+        "name": "ditox",
+        "version": "3.3.1",
+        "latest": "npm view ditox version",
+        "installed": "node -p \"require('./node_modules/ditox/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/ui/source-note.ts": "import { ReportService as Service } from \"../core/report-service.ts\";\n\nexport const service = (needs: ConstructorParameters<typeof Service>[0]): Service => new Service(needs);\n"
+        },
+        "good": {
+          "src/ui/source-note.ts": "import type { Reports } from \"../core/report.ts\";\n\nexport const reportsOf = (reports: Reports): Reports => reports;\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "bare-logger",
+      "requirement": "short-logger",
+      "kind": "check",
+      "statement": "Log with d(…), w(…) or e(…) from src/log/log.ts. Never use console.",
+      "why": "One place decides where a line goes, and what a release writes.",
+      "command": "node tools/ai/checks/wrapped.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ wrapped \\[global\\] console",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/wrapped.mjs",
+        "tools/ai/checks/source.mjs",
+        "tools/ai/checks/wrappers.json"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/said-note.ts": "export const said = (text: string): void => window.console.log(text);\n"
+        },
+        "good": {
+          "src/core/said-note.ts": "import { d } from \"../log/log.ts\";\n\nexport const said = (text: string): void => d(\"said\", { text });\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "log-by-name",
+      "requirement": "short-logger",
+      "kind": "check",
+      "statement": "Import d, w and e by their names; do not import the logger as one object or rename them.",
+      "why": "A call reads the same in every file.",
+      "command": "node tools/ai/checks/log-names.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ log-names ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/log-names.mjs",
+        "tools/ai/checks/source.mjs"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/said-note.ts": "import * as log from \"../log/log.ts\";\n\nexport const said = (text: string): void => log.d(text);\n"
+        },
+        "good": {
+          "src/core/said-note.ts": "import { d } from \"../log/log.ts\";\n\nexport const said = (text: string): void => d(text);\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "reported-failure",
+      "requirement": "detachable-monitoring",
+      "kind": "check",
+      "statement": "Send a failure to monitoring.failed(name, error), or log it with d(…) when it is expected. Never lose it in an empty catch.",
+      "why": "Eight failures left no trace here, and a badge that never comes explains nothing.",
+      "command": "node tools/ai/checks/lost-errors.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ lost-error ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/lost-errors.mjs",
+        "tools/ai/checks/source.mjs"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/lost-note.ts": "export const load = (ask: () => Promise<void>): Promise<void> => ask().catch(() => undefined);\n"
+        },
+        "good": {
+          "src/core/lost-note.ts": "import { d } from \"../log/log.ts\";\n\nexport const load = (ask: () => Promise<void>): Promise<void> =>\n\task().catch((error) => d(\"page.load\", { error }));\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "detachable-services",
+      "requirement": "detachable-monitoring",
+      "kind": "check",
+      "statement": "Keep the fan-out: a service that throws or rejects stops neither the caller nor the others.",
+      "why": "Monitoring must never be the reason of a fault.",
+      "command": "./node_modules/.bin/vitest run tests/platform/services.test.ts --reporter=dot",
+      "uses": [
+        "tests/platform/services.test.ts",
+        "src/platform/fan-out.ts"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/platform/fan-out.ts": {
+            "replace": [
+              "Promise.resolve(tell(service)).catch(failed);",
+              "tell(service);"
+            ]
+          }
+        },
+        "good": {
+          "src/platform/fan-out.ts": {
+            "append": "\nexport type Quiet = undefined;\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "page-needs",
+      "requirement": "typed-router",
+      "kind": "check",
+      "statement": "Go to a page with router.go({ name, … }) and all that the page needs. Add a page in src/core/pages.ts.",
+      "why": "The settings without their repository change the rules of all repositories.",
+      "command": "./node_modules/.bin/tsc --noEmit --pretty false",
+      "finding": "^(\\S+?)\\(\\d+,\\d+\\): error TS\\d+: .*(?:parameter of|required in) type 'Page'",
+      "ok_codes": [
+        0,
+        2
+      ],
+      "uses": [
+        "tsconfig.json",
+        "src/core/pages.ts"
+      ],
+      "tool": {
+        "name": "typescript",
+        "version": "7.1.2",
+        "latest": "npm view typescript version",
+        "installed": "node -p \"require('./node_modules/typescript/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/ui/page-note.ts": "import type { Router } from \"../core/pages.ts\";\n\nexport const rules = (router: Router): Promise<void> => router.go({ name: \"settings\" });\n"
+        },
+        "good": {
+          "src/ui/page-note.ts": "import type { Router } from \"../core/pages.ts\";\n\nexport const rules = (router: Router): Promise<void> => router.go({ name: \"settings\", repo: \"o/r\" });\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "page-address",
+      "requirement": "typed-router",
+      "kind": "check",
+      "statement": "Write no address of our pages by hand: router.go({ name, … }) goes there, and only src/core/pages.ts knows it.",
+      "why": "An address in two places is one broken link after a change.",
+      "command": "node tools/ai/checks/pages.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ pages ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/pages.mjs",
+        "tools/ai/checks/source.mjs",
+        "src/core/pages.ts"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/ui/link-note.ts": "export const rules = \"/options.html?repo=\";\n"
+        },
+        "good": {
+          "src/ui/link-note.ts": "import type { Router } from \"../core/pages.ts\";\n\nexport const rules = (router: Router): Promise<void> => router.go({ name: \"settings\", repo: \"\" });\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "commands",
+      "requirement": "one-makefile",
+      "kind": "check",
+      "statement": "Add a process as <thing>_<mode> with a help text in the Makefile.",
+      "why": "One door, with the same names in every project.",
+      "command": "python3 tools/ai/rules commands",
+      "finding": "^(Makefile\\S*):? ?",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "Makefile"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "Makefile": {
+            "append": "\ndoSomething:\n\techo hi\n"
+          }
+        },
+        "good": {
+          "Makefile": {
+            "append": "\nsamples_count: ## Count the downloaded pull requests\n\techo hi\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "processes-run-alone",
+      "requirement": "automated-processes",
+      "kind": "check",
+      "statement": "Name a make command in a document, never the steps behind it. A script takes its answers as variables and never asks.",
+      "why": "An agent can not answer a question of a script, and steps in a document get old.",
+      "command": "node tools/ai/checks/processes.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ processes ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/processes.mjs",
+        "tools/ai/checks/source.mjs"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "docs/probe-note.md": "# Probe\n\n```bash\npnpm exec wxt build\n```\n",
+          "scripts/probe-note.sh": "#!/usr/bin/env bash\nread -p 'Go on? ' answer\necho \"$answer\"\n"
+        },
+        "good": {
+          "docs/probe-note.md": "# Probe\n\n```bash\nmake build\n```\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "one-way-to-the-store",
+      "requirement": "deploy-through-make",
+      "kind": "check",
+      "statement": "Ship only with make deploy. CI, hooks and other scripts call it and no step of it.",
+      "why": "A step that only one place has is a step that the next deploy forgets.",
+      "command": "node tools/ai/checks/deploys.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ deploys ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/deploys.mjs",
+        "tools/ai/checks/source.mjs",
+        "scripts/store/*",
+        "Makefile"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          ".github/workflows/check.yml": {
+            "append": "      - run: scripts/store/chrome.sh submit build.zip\n"
+          }
+        },
+        "good": {
+          ".github/workflows/check.yml": {
+            "append": "      - run: make deploy DRY_RUN=1\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "outcome deploy-through-make of tools/ai/requirements.json, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "exact-versions",
+      "requirement": "fixed-versions",
+      "kind": "check",
+      "statement": "Write one exact version, and change it only with make deps_update.",
+      "why": "The same commit builds the same extension a year later.",
+      "command": "node tools/ai/checks/versions.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ versions \\[version\\]",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/versions.mjs",
+        "tools/ai/checks/source.mjs",
+        "package.json",
+        "pnpm-lock.yaml",
+        ".github/workflows/*"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "package.json": {
+            "replace": [
+              "\"ditox\": \"3.3.1\"",
+              "\"ditox\": \"^3.3.1\""
+            ]
+          },
+          ".github/workflows/check.yml": {
+            "append": "      - uses: actions/cache@v5\n"
+          }
+        },
+        "good": {
+          ".github/workflows/check.yml": {
+            "append": "      - run: make help\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "outcome fixed-versions of tools/ai/requirements.json, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "managed-node",
+      "requirement": "managed-toolchain",
+      "kind": "check",
+      "statement": "Run a tool through pnpm exec. package.json alone holds the versions of Node and pnpm.",
+      "why": "The Node of the machine may be another one.",
+      "command": "node tools/ai/checks/versions.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ versions \\[toolchain\\]",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/versions.mjs",
+        "tools/ai/checks/source.mjs",
+        "package.json",
+        "Makefile"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "Makefile": {
+            "append": "\nsamples_count: ## Count\n\tnode scripts/samples/fetch.ts\n"
+          },
+          ".nvmrc": "24\n"
+        },
+        "good": {
+          "Makefile": {
+            "append": "\nsamples_count: ## Count\n\tpnpm exec node scripts/samples/fetch.ts\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "outcome managed-toolchain of tools/ai/requirements.json, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "project-file",
+      "requirement": "project-says-what-it-is",
+      "kind": "check",
+      "statement": "Write the status, the platforms and the places where the extension runs only in project.yaml.",
+      "why": "The list of all projects reads that file, and a second copy gets old.",
+      "command": "node scripts/check/project.js",
+      "finding": "^(README\\.md|project\\.yaml): ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "scripts/check/project.js",
+        "project.yaml",
+        "README.md"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "README.md": {
+            "append": "\nStatus: published\n"
+          },
+          "project.yaml": {
+            "append": "\nstatus: almost\n"
+          }
+        },
+        "good": {
+          "README.md": {
+            "append": "\nThe badge works in both themes.\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "outcome project-says-what-it-is of tools/ai/requirements.json, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "connected",
+      "requirement": "fast-feedback",
+      "kind": "check",
+      "statement": "Keep the hooks, the CI jobs and the edit hook that run the checks.",
+      "why": "A check that runs only when somebody remembers it finds nothing.",
+      "command": "node tools/ai/checks/connected.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ connected ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/connected.mjs",
+        "tools/ai/checks/source.mjs",
+        ".githooks/*",
+        ".github/workflows/*",
+        ".claude/settings.json",
+        "scripts/hooks/after-edit.js",
+        "scripts/store/deploy.sh",
+        "Makefile"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          ".githooks/pre-push": {
+            "replace": [
+              "make check ||",
+              "make lint ||"
+            ]
+          }
+        },
+        "good": {
+          ".githooks/pre-push": {
+            "append": "\necho pushed\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "specs",
+      "requirement": "decisions-are-queryable",
+      "kind": "check",
+      "statement": "Give every decision its entry in docs/specs or docs/architecture, and keep the files, names and tests that it names true.",
+      "why": "make specs_why answers from these entries; one that is wrong misleads.",
+      "command": "python3 tools/ai/specs check",
+      "finding": "^(docs/\\S+?):\\d+: ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "docs/specs/specs.json",
+        "tools/ai/specs/*.py"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "docs/specs/probe-note.md": "# Probe\n\n## Decisions\n\n### A limit is six\n\n- **What**: Six.\n- **Why**: It was not tuned.\n- **Who**: Reviewers.\n- **When**: 2026-12-31, accepted.\n- **Where**: `src/engine/never.ts`.\n- **How**: A number.\n- **How much**: Nothing.\n"
+        },
+        "good": {
+          "docs/specs/probe-note.md": "# Probe\n\n## Decisions\n\n### A limit is six\n\n- **What**: Six.\n- **Why**: It was not tuned.\n- **Who**: Reviewers.\n- **When**: 2026-12-31, accepted.\n- **Where**: `src/engine/analyze.ts`.\n- **How**: A number.\n- **How much**: Nothing.\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "task-has-spec",
+      "requirement": "tasks-follow-specs",
+      "kind": "check",
+      "statement": "Give each open task the spec entry that it makes true, with bd update <id> --spec-id, then make tasks_save.",
+      "why": "A task without a spec can not say when it is done.",
+      "command": "python3 tools/ai/specs check",
+      "finding": "^\\.beads/issues\\.jsonl:\\d+: (?!.*(?:\\bplan\\b|title|scope|5W2H))",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "docs/specs/specs.json",
+        "tools/ai/specs/*.py"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          ".beads/issues.jsonl": {
+            "append": "{\"_type\": \"issue\", \"id\": \"prdiff-zzz\", \"title\": \"feat(badge): a bigger badge\", \"status\": \"open\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-31T00:00:00Z\", \"updated_at\": \"2026-12-31T00:00:00Z\", \"description\": \"- **What**: A bigger badge.\\n- **Why**: It is small.\\n- **Who**: Reviewers.\\n- **When**: Before the next version.\\n- **Where**: `src/ui/widget.ts`.\\n- **How**: One more size.\\n- **How much**: Nothing.\"}\n"
+          }
+        },
+        "good": {
+          ".beads/issues.jsonl": {
+            "append": "{\"_type\": \"issue\", \"id\": \"prdiff-zzz\", \"title\": \"feat(badge): a bigger badge\", \"status\": \"open\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-31T00:00:00Z\", \"updated_at\": \"2026-12-31T00:00:00Z\", \"description\": \"- **What**: A bigger badge.\\n- **Why**: It is small.\\n- **Who**: Reviewers.\\n- **When**: Before the next version.\\n- **Where**: `src/ui/widget.ts`.\\n- **How**: One more size.\\n- **How much**: Nothing.\", \"spec_id\": \"docs/specs/badge.md\"}\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "task-has-plan",
+      "requirement": "tasks-hold-their-plan",
+      "kind": "check",
+      "statement": "Write the plan of a ticket in its description as What, Why, Who, When, Where, How and How much, short. Then make tasks_save.",
+      "why": "The next agent reads what was followed, not what was meant.",
+      "command": "python3 tools/ai/specs check",
+      "finding": "^\\.beads/issues\\.jsonl:\\d+: .*(?:\\bplan\\b|5W2H)",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "docs/specs/specs.json",
+        "tools/ai/specs/*.py"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          ".beads/issues.jsonl": {
+            "append": "{\"_type\": \"issue\", \"id\": \"prdiff-zzz\", \"title\": \"feat(badge): a bigger badge\", \"status\": \"in_progress\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-31T00:00:00Z\", \"updated_at\": \"2026-12-31T00:00:00Z\", \"description\": \"Do it\", \"spec_id\": \"docs/specs/badge.md\"}\n"
+          }
+        },
+        "good": {
+          ".beads/issues.jsonl": {
+            "append": "{\"_type\": \"issue\", \"id\": \"prdiff-zzz\", \"title\": \"feat(badge): a bigger badge\", \"status\": \"in_progress\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-31T00:00:00Z\", \"updated_at\": \"2026-12-31T00:00:00Z\", \"description\": \"- **What**: A bigger badge.\\n- **Why**: It is small.\\n- **Who**: Reviewers.\\n- **When**: Before the next version.\\n- **Where**: `src/ui/widget.ts`.\\n- **How**: One more size.\\n- **How much**: Nothing.\", \"spec_id\": \"docs/specs/badge.md\"}\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "task-has-spec",
+      "requirement": "tasks-follow-specs",
+      "kind": "check",
+      "statement": "Give each open task the spec entry that it makes true, with bd update <id> --spec-id, then make tasks_save.",
+      "why": "A task without a spec can not say when it is done.",
+      "command": "python3 tools/ai/specs check",
+      "finding": "^\\.beads/issues\\.jsonl:\\d+: (?!.*\\bplan\\b)",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "docs/specs/specs.json",
+        "tools/ai/specs/*.py"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          ".beads/issues.jsonl": {
+            "append": "{\"_type\": \"issue\", \"id\": \"coffee-zzz\", \"title\": \"Bigger cup\", \"status\": \"open\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-30T00:00:00Z\", \"updated_at\": \"2026-12-30T00:00:00Z\"}\n"
+          }
+        },
+        "good": {
+          ".beads/issues.jsonl": {
+            "append": "{\"_type\": \"issue\", \"id\": \"coffee-zzz\", \"title\": \"Bigger cup\", \"status\": \"open\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-30T00:00:00Z\", \"updated_at\": \"2026-12-30T00:00:00Z\", \"spec_id\": \"docs/specs/ordering.md\"}\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "ticket-names-its-concept",
+      "requirement": "tickets-name-their-concept",
+      "kind": "check",
+      "statement": "Title a ticket `<type>(<scope>): <description>`, with the name of a file of docs/specs or docs/architecture as its scope.",
+      "why": "One command then lists all that happened to a concept.",
+      "command": "python3 tools/ai/specs check",
+      "finding": "^\\.beads/issues\\.jsonl:\\d+: .*(?:title|scope)",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "docs/specs/specs.json",
+        "tools/ai/specs/*.py"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          ".beads/issues.jsonl": {
+            "append": "{\"_type\": \"issue\", \"id\": \"prdiff-zzz\", \"title\": \"feat(frontend): a bigger badge\", \"status\": \"open\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-31T00:00:00Z\", \"updated_at\": \"2026-12-31T00:00:00Z\", \"description\": \"- **What**: A bigger badge.\\n- **Why**: It is small.\\n- **Who**: Reviewers.\\n- **When**: Before the next version.\\n- **Where**: `src/ui/widget.ts`.\\n- **How**: One more size.\\n- **How much**: Nothing.\", \"spec_id\": \"docs/specs/badge.md\"}\n"
+          }
+        },
+        "good": {
+          ".beads/issues.jsonl": {
+            "append": "{\"_type\": \"issue\", \"id\": \"prdiff-zzz\", \"title\": \"feat(badge): a bigger badge\", \"status\": \"open\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-31T00:00:00Z\", \"updated_at\": \"2026-12-31T00:00:00Z\", \"description\": \"- **What**: A bigger badge.\\n- **Why**: It is small.\\n- **Who**: Reviewers.\\n- **When**: Before the next version.\\n- **Where**: `src/ui/widget.ts`.\\n- **How**: One more size.\\n- **How much**: Nothing.\", \"spec_id\": \"docs/specs/badge.md\"}\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "outcome tickets-name-their-concept of tools/ai/requirements.json, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "commit-names-task",
+      "requirement": "commits-name-their-task",
+      "kind": "check",
+      "statement": "Write `<type>(<scope>): <description> (<task id>)` as the first line of a commit.",
+      "why": "From a line of code to the plan of its change in two commands.",
+      "command": "python3 tools/ai/specs commits --sample tools/ai/commit-sample.txt",
+      "finding": "^commit ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/specs/*.py",
+        ".githooks/commit-msg"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tools/ai/commit-sample.txt": "fix: make the badge bigger\n"
+        },
+        "good": {
+          "tools/ai/commit-sample.txt": "fix(badge): make the badge bigger (prdiff-9xx)\n"
+        },
+        "fixed_names": true
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "one-instruction-file",
+      "requirement": "one-instruction-file",
+      "kind": "check",
+      "statement": "Write a guideline for agents in CLAUDE.md. AGENTS.md only points to it.",
+      "why": "Two files of rules say different things after a month.",
+      "command": "python3 tools/ai/specs check",
+      "finding": "^AGENTS\\.md",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "docs/specs/specs.json",
+        "tools/ai/specs/*.py"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "AGENTS.md": {
+            "append": "\n- Run the tests twice.\n"
+          }
+        },
+        "good": {
+          "CLAUDE.md": {
+            "append": "\n- Run `make test_unit` twice.\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "true-instructions",
+      "requirement": "true-instructions",
+      "kind": "check",
+      "statement": "Name in CLAUDE.md only commands and files that exist.",
+      "why": "A stale instruction misleads more than none.",
+      "command": "python3 tools/ai/specs check",
+      "finding": "^CLAUDE\\.md",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "docs/specs/specs.json",
+        "tools/ai/specs/*.py"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "CLAUDE.md": {
+            "append": "\n- Run `make test_everything` before a push.\n"
+          }
+        },
+        "good": {
+          "CLAUDE.md": {
+            "append": "\n- Run `make test_unit` before a push.\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "no-keys-in-git",
+      "requirement": "managed-variables",
+      "kind": "check",
+      "statement": "Keep a key in the vault and its reference in a set of scripts/secrets; never write its value in a file.",
+      "why": "A key in the history must be rotated.",
+      "command": "node scripts/check/secrets.js",
+      "finding": "^(\\S+?):\\d+: ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "scripts/check/secrets.js"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/key-note.ts": {
+            "text": "AKIA",
+            "repeat": 5
+          }
+        },
+        "good": {
+          "src/core/key-note.ts": "export const keyOf = (keys: { store: string }): string => keys.store;\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "variables-are-listed",
+      "requirement": "managed-variables",
+      "kind": "check",
+      "statement": "Name each variable that the code reads in tools/ai/variables.json: what it is for and where it comes from. No file holds a value.",
+      "why": "A new machine knows what it needs before it fails.",
+      "command": "node tools/ai/checks/variables.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ variables \\[(?:unlisted|value)\\]",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/variables.mjs",
+        "tools/ai/checks/source.mjs",
+        "tools/ai/variables.json"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "scripts/region-note.sh": "#!/usr/bin/env bash\necho \"${STORE_REGION:?}\"\n",
+          "scripts/secrets/try.env": "STORE_TOKEN=invented-for-the-probe\n"
+        },
+        "good": {
+          "scripts/region-note.sh": "#!/usr/bin/env bash\necho \"${SAMPLES:?}\"\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "only-our-vault",
+      "requirement": "project-vault-only",
+      "kind": "check",
+      "statement": "Refer only to op:// and the vault of scripts/secrets/vault, and open it only through make secrets_run.",
+      "why": "The key of another project must not reach this one.",
+      "command": "node tools/ai/checks/variables.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ variables \\[(?:vault|door)\\]",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/variables.mjs",
+        "tools/ai/checks/source.mjs",
+        "scripts/secrets/*"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "scripts/vault-note.sh": "#!/usr/bin/env bash\nop read op://Private/bank/token\n"
+        },
+        "good": {
+          "scripts/vault-note.sh": "#!/usr/bin/env bash\nscripts/secrets/with_secrets.sh store -- make build\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "readers-see-the-source",
+      "requirement": "readers-see-source",
+      "kind": "check",
+      "statement": "Correct .gitignore, .rgignore or .gitnexusignore when a tool misses a source file or reads noise.",
+      "why": "An agent believes that what search does not show does not exist.",
+      "command": "python3 tools/ai/ignores.py check --all",
+      "finding": "^(?!Each reader|Not looked at)\\S.*: ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/ignores.py",
+        "tools/ai/ignores.json",
+        "tools/ai/graph_files.py",
+        ".gitignore",
+        ".rgignore",
+        ".gitnexusignore"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          ".rgignore": {
+            "append": "src/engine/\n"
+          }
+        },
+        "good": {
+          ".rgignore": {
+            "append": "no-such-folder/\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "object-mothers",
+      "requirement": "object-mothers",
+      "kind": "check",
+      "statement": "Build a domain object with its mother in tests/support/mothers and state only the values that the test asserts on.",
+      "why": "A new field changes one mother, not each test.",
+      "command": "node tools/ai/checks/lint-tests.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ object-mothers ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/lint-tests.mjs",
+        "tools/ai/checks/syntax.mjs"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\nimport type { PullRequest } from \"../src/core/pull-request.ts\";\n\nit(\"has a number\", () => {\n\tconst pr: PullRequest = { owner: \"o\", repo: \"r\", number: 7 };\n\texpect(pr.number).toBe(7);\n});\n"
+        },
+        "good": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\nimport { aPull } from \"./support/mothers/pulls.ts\";\n\nit(\"has a number\", () => {\n\texpect(aPull({ number: 7 }).number).toBe(7);\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "one-subject",
+      "requirement": "one-subject",
+      "kind": "check",
+      "statement": "Make the class under test only inside one function named subject in each test file.",
+      "why": "A new parameter of a constructor changes one line of the tests.",
+      "command": "node tools/ai/checks/lint-tests.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ one-subject ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/lint-tests.mjs",
+        "tools/ai/checks/syntax.mjs"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\nimport { GitHubDiffs } from \"../src/core/diff-source.ts\";\nimport { FakeGitHub } from \"./support/fake-github.ts\";\nimport { aPull } from \"./support/mothers/pulls.ts\";\n\nconst needs = { http: new FakeGitHub(), monitoring: { failed: () => undefined } };\n\nit(\"finds nothing\", async () => {\n\texpect(await new GitHubDiffs(needs).load(aPull())).toMatchObject({ ok: false });\n});\n"
+        },
+        "good": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\nimport { GitHubDiffs } from \"../src/core/diff-source.ts\";\nimport { FakeGitHub } from \"./support/fake-github.ts\";\nimport { aPull } from \"./support/mothers/pulls.ts\";\n\nconst needs = { http: new FakeGitHub(), monitoring: { failed: () => undefined } };\nconst subject = () => new GitHubDiffs(needs);\n\nit(\"finds nothing\", async () => {\n\texpect(await subject().load(aPull())).toMatchObject({ ok: false });\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "no-sleeps",
+      "requirement": "no-sleeps",
+      "kind": "check",
+      "statement": "Move time yourself: pass a clock or use vi.useFakeTimers.",
+      "why": "A wait on real time is slow on a good day and red on a bad one.",
+      "command": "node tools/ai/checks/lint-tests.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ no-sleeps ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/lint-tests.mjs",
+        "tools/ai/checks/syntax.mjs"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\n\nit(\"waits\", async () => {\n\tawait new Promise((done) => setTimeout(done, 50));\n\texpect(1).toBe(1);\n});\n"
+        },
+        "good": {
+          "tests/draft-note.test.ts": "import { expect, it, vi } from \"vitest\";\n\nit(\"waits\", async () => {\n\tvi.useFakeTimers();\n\tconst later = vi.fn();\n\tsetTimeout(later, 50);\n\tawait vi.advanceTimersByTimeAsync(50);\n\texpect(later).toHaveBeenCalled();\n\tvi.useRealTimers();\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "no-skips",
+      "requirement": "tests-catch-regressions",
+      "kind": "check",
+      "statement": "Fix a red test or say that it contradicts the spec. Do not skip it or run it alone.",
+      "why": "A skipped test hides the fault that it was written for.",
+      "command": "node tools/ai/checks/lint-tests.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ no-skips ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/lint-tests.mjs",
+        "tools/ai/checks/syntax.mjs"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\n\nit.skip(\"counts\", () => {\n\texpect(1).toBe(1);\n});\n"
+        },
+        "good": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\n\nit(\"counts\", () => {\n\texpect(1).toBe(1);\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "no-servers",
+      "requirement": "fast-unit-tests",
+      "kind": "check",
+      "statement": "Test a rule in this process. What needs a server or a browser is a scenario in tests/e2e.",
+      "why": "One started server costs more than the whole unit suite.",
+      "command": "node tools/ai/checks/lint-tests.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ no-servers ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/lint-tests.mjs",
+        "tools/ai/checks/syntax.mjs"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tests/draft-note.test.ts": "import { createServer } from \"node:http\";\nimport { expect, it } from \"vitest\";\n\nit(\"serves\", () => {\n\texpect(createServer().listening).toBe(false);\n});\n"
+        },
+        "good": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\nimport { FakeGitHub } from \"./support/fake-github.ts\";\n\nit(\"answers\", () => {\n\texpect(new FakeGitHub().asked).toEqual([]);\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "property-tests",
+      "requirement": "property-tests",
+      "kind": "check",
+      "statement": "Give a pure rule file a property test in tests/properties: one example, then what holds for any input.",
+      "why": "One example shows one diff; a property shows all of them.",
+      "command": "node tools/ai/checks/untested-rules.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ property-tests ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/untested-rules.mjs",
+        "tools/ai/checks/rule-files.mjs",
+        "tools/ai/checks/syntax.mjs",
+        "tools/ai/checks/source.mjs"
+      ],
+      "tool": {
+        "name": "fast-check",
+        "version": "5.0.1",
+        "latest": "npm view fast-check version",
+        "installed": "node -p \"require('./node_modules/fast-check/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/engine/toss-note.ts": "export const toss = (n: number): number => n % 2;\n"
+        },
+        "good": {
+          "src/engine/toss-note.ts": "export const toss = (n: number): number => n % 2;\n",
+          "tests/properties/toss-note.property.test.ts": "import { expect } from \"vitest\";\nimport { toss } from \"../../src/engine/toss-note.ts\";\nimport { gen, property } from \"../support/property.ts\";\n\nproperty(\"is heads or tails\", gen.int(0, 99), 4, (n) => {\n\texpect([0, 1]).toContain(toss(n));\n});\n"
+        },
+        "fixed_names": true
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "mutants-die",
+      "requirement": "tests-catch-regressions",
+      "kind": "check",
+      "statement": "Write the test that turns red when the line that you changed is broken on purpose.",
+      "why": "A rule that can be broken with all tests green will be.",
+      "command": "node tools/ai/checks/mutate-changed.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ no test fails with: ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/mutate-changed.mjs",
+        "tools/ai/checks/rule-files.mjs",
+        "tools/ai/checks/source.mjs",
+        "stryker.config.json",
+        "vitest.config.ts"
+      ],
+      "tool": {
+        "name": "@stryker-mutator/core",
+        "version": "10.3.0",
+        "latest": "npm view @stryker-mutator/core version",
+        "installed": "node -p \"require('./node_modules/@stryker-mutator/core/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/core/same.ts": {
+            "append": "\nexport const later = (a: number, b: number): number => a - b;\n"
+          }
+        },
+        "good": {
+          "src/core/same.ts": {
+            "append": "\nexport const NOTHING = undefined;\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "unit-budget",
+      "requirement": "fast-unit-tests",
+      "kind": "check",
+      "statement": "Keep a test file under 2 seconds of its own time and the suite under 15 seconds, in any order.",
+      "why": "Agents run the tests after each step.",
+      "command": "node tools/ai/checks/unit-budget.mjs",
+      "finding": "^(tests\\S*?):\\d+:\\d+ unit-budget ",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/unit-budget.mjs",
+        "tools/ai/checks/source.mjs",
+        "tools/ai/checks/unit-budget.config.js",
+        "tools/ai/checks/own-time.mjs",
+        "vitest.config.ts"
+      ],
+      "budget": true,
+      "tool": {
+        "name": "vitest",
+        "version": "5.1.2",
+        "latest": "npm view vitest version",
+        "installed": "node -p \"require('./node_modules/vitest/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\n\nit(\"burns time\", () => {\n\tconst from = process.threadCpuUsage();\n\tlet n = 0;\n\twhile (process.threadCpuUsage(from).user < 2_500_000) for (let i = 0; i < 1_000_000; i++) n++;\n\texpect(n).toBeGreaterThan(0);\n});\n"
+        },
+        "good": {
+          "tests/draft-note.test.ts": "import { expect, it } from \"vitest\";\n\nit(\"is quick\", () => {\n\texpect(1).toBe(1);\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "robots",
+      "requirement": "ui-robots",
+      "kind": "check",
+      "statement": "Say in a scenario what the reviewer does. Put selectors and driver calls in a robot of tests/e2e/robots.",
+      "why": "A changed screen edits one robot.",
+      "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
+      "finding": "^[×!i] (tests/e2e/\\S+?):\\d+:\\d+: plugin",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "biome.json",
+        "tools/ai/lint/scenarios-speak-human.grit"
+      ],
+      "tool": {
+        "name": "@biomejs/biome",
+        "version": "2.6.12",
+        "latest": "npm view @biomejs/biome version",
+        "installed": "node -p \"require('./node_modules/@biomejs/biome/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tests/e2e/draft-note.e2e.ts": "import { scenario } from \"./support/scenario.ts\";\n\nscenario(\"a reviewer looks\", async ({ page }) => {\n\tawait page.locator(\".badge\").click();\n});\n"
+        },
+        "good": {
+          "tests/e2e/draft-note.e2e.ts": "import { scenario } from \"./support/scenario.ts\";\n\nscenario(\"a reviewer looks\", async ({ reviewer }) => {\n\tawait reviewer.opens(\"small\");\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "scenarios",
+      "requirement": "two-e2e-modes",
+      "kind": "check",
+      "statement": "Keep every scenario green on the fake GitHub, where no request leaves the machine, and on the real one with make test_e2e_real.",
+      "why": "The fake shows a fault of ours at once. The real one shows a change of GitHub, each week and before each deploy; an outage there must not stop a push.",
+      "command": "node tools/ai/checks/scenarios.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ scenarios \\[(?:mocked|real)\\]",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/scenarios.mjs",
+        "tools/ai/checks/source.mjs",
+        "playwright.config.ts",
+        "tests/e2e/support/*.ts"
+      ],
+      "tool": {
+        "name": "@playwright/test",
+        "version": "1.66.1",
+        "latest": "npm view @playwright/test version",
+        "installed": "node -p \"require('./node_modules/@playwright/test/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "tests/e2e/draft-note.e2e.ts": "import { scenario } from \"./support/scenario.ts\";\n\nscenario(\"a small pull request is risky\", async ({ reviewer }) => {\n\tconst pull = await reviewer.opens(\"small\");\n\tawait pull.says(\"Human review advised\");\n});\n"
+        },
+        "good": {
+          "tests/e2e/draft-note.e2e.ts": "import { scenario } from \"./support/scenario.ts\";\n\nscenario(\"a small pull request is quiet\", async ({ reviewer }) => {\n\tconst pull = await reviewer.opens(\"small\");\n\tawait pull.says(\"No alarm\");\n});\n"
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "no-window",
+      "requirement": "light-e2e",
+      "kind": "check",
+      "statement": "Keep the browser headless and give each run its own folder, so that two runs at once do not meet.",
+      "why": "Several agents play on one machine.",
+      "command": "node tools/ai/checks/scenarios.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ scenarios \\[light\\]",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/scenarios.mjs",
+        "tools/ai/checks/source.mjs",
+        "playwright.config.ts",
+        "tests/e2e/support/*.ts"
+      ],
+      "tool": {
+        "name": "@playwright/test",
+        "version": "1.66.1",
+        "latest": "npm view @playwright/test version",
+        "installed": "node -p \"require('./node_modules/@playwright/test/package.json').version\""
+      },
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "playwright.config.ts": {
+            "replace": [
+              "headless: true",
+              "headless: false"
+            ]
+          }
+        },
+        "good": {
+          "playwright.config.ts": {
+            "replace": [
+              "width: 1280",
+              "width: 1281"
+            ]
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "small-wire",
+      "requirement": "efficient-wire",
+      "kind": "check",
+      "statement": "Add a field to a report or a message, do not rename one. Keep the budgets of tests/contract/wire.test.ts.",
+      "why": "The settings of an earlier version stay on the machine of the user, and each download counts against the limit of GitHub.",
+      "command": "./node_modules/.bin/vitest run tests/contract --reporter=dot",
+      "uses": [
+        "tests/contract/wire.test.ts",
+        "tests/contract/shipped.json",
+        "vitest.config.ts"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/platform/settings-store.ts": {
+            "replace": [
+              "const KEY = \"settings\"",
+              "const KEY = \"rules\""
+            ]
+          }
+        },
+        "good": {
+          "src/platform/settings-store.ts": {
+            "append": "\nexport type Quiet = undefined;\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "outcome efficient-wire of tools/ai/requirements.json, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    },
+    {
+      "id": "light-page",
+      "requirement": "efficient-wire",
+      "kind": "check",
+      "statement": "Keep the script that each page of GitHub loads under 40 kB.",
+      "why": "Everybody who opens GitHub pays for it.",
+      "command": "node tools/ai/checks/scenarios.mjs",
+      "finding": "^(\\S+?):\\d+:\\d+ scenarios \\[weight\\]",
+      "ok_codes": [
+        0,
+        1
+      ],
+      "uses": [
+        "tools/ai/checks/scenarios.mjs",
+        "tools/ai/checks/source.mjs",
+        "wxt.config.ts"
+      ],
+      "limit": 0,
+      "probe": {
+        "bad": {
+          "src/wiring/content.ts": {
+            "replace": [
+              "const makers: Makers<ContentServices> = {\n\tcontroller: (services) => new PageController(services),",
+              "import { wireBackground } from \"./background.ts\";\n\nconst makers: Makers<ContentServices> = {\n\tcontroller: (services) => new PageController({ ...services, ...wireBackground() }),"
+            ]
+          }
+        },
+        "good": {
+          "src/wiring/content.ts": {
+            "append": "\nexport type Quiet = undefined;\n"
+          }
+        }
+      },
+      "sources": [
+        {
+          "from": "outcome efficient-wire of tools/ai/requirements.json, and make rules_prove here",
+          "read": "2026-12-31"
+        }
+      ],
+      "reviewed": "2026-12-31"
+    }
+  ]
+}

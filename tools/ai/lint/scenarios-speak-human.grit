@@ -1,0 +1,12 @@
+language js
+
+or {
+	`$tool.$method($args)` where {
+		$method <: r"locator|getBy.*|waitFor.*|evaluate|goto|frameLocator",
+		register_diagnostic(span=$method, message="Scenarios speak the language of the reviewer. Move this to a robot in tests/e2e/robots.", severity="error")
+	},
+	JsImport() as $import where {
+		$import <: not contains r".*support/scenario.*",
+		register_diagnostic(span=$import, message="A scenario imports only support/scenario.ts.", severity="error")
+	}
+}

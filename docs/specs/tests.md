@@ -44,3 +44,14 @@ Unit tests cover the rules and the service. Scenarios in a real Chromium cover t
 - **How**: A persistent context with a temporary folder, because Chromium loads extensions only there.
 - **How much**: One start of the browser for each scenario, three at a time.
 - **Source**: [Playwright: Chrome extensions](https://playwright.dev/docs/chrome-extensions)
+
+### Every pattern is broken on purpose
+
+- **What**: Stryker breaks each condition, text and regular expression of the rules, and a test must fail each time.
+- **Why**: The product is a list of patterns. A pattern that no test needs can be changed by mistake, and the badge then says something else with all tests green.
+- **Who**: Whoever adds or changes a pattern.
+- **When**: 2026-12-31, accepted.
+- **Where**: `stryker.config.json`, `tools/ai/checks/mutate-changed.mjs`, `tools/ai/checks/rule-files.mjs`.
+- **How**: `make check` breaks only the lines that changed since main, and remembers the results of the last run. `make test_mutation` breaks all.
+- **How much**: Names and colors of buckets, selectors of GitHub and the code that touches the browser are not broken: a copy of them in a test proves nothing, and the scenarios see them.
+- **Source**: [Stryker: incremental](https://stryker-mutator.io/docs/stryker-js/incremental/)

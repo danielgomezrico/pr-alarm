@@ -13,3 +13,33 @@
 - **Where**: `scripts/tasks/save.js`, `.beads/issues.jsonl`.
 - **How**: A list of allowed fields, and a refusal when a mail address or a home folder is still in the text.
 - **How much**: A new clone gets the tickets without their notes.
+
+### A rule that no tool has is a small script of ours
+
+- **What**: Format, lint and simple functions are checked by Biome, layers by dependency-cruiser, and unused code by knip. What none of them can say is a script in `tools/ai/checks/`.
+- **Why**: Comments, places of the logger, services, pages and wrapped packages are agreements of this project, and a rule in prose is forgotten.
+- **Who**: Whoever adds a rule.
+- **When**: 2026-12-31, accepted.
+- **Where**: `tools/ai/checks/`, `biome.json`, `knip.json`, `tools/ai/rules.json`.
+- **How**: Each script prints `file:line:column rule text`, and code 2 means that the script itself failed. Those that read code use the tree that TypeScript makes, so text inside a string is no finding.
+- **How much**: Each rule has a planted violation and a correct sample. A rule that does not see its violation fails `make rules_prove`.
+
+### The rules look at the built extension and at a running scenario too
+
+- **What**: `make check` plays the scenarios on the fake GitHub twice at once, and weighs the script that each page of GitHub loads: 40 kB at most.
+- **Why**: Two runs that share a port, a folder or a profile disturb each other, and only two runs at once show it. The weight is paid by everybody who opens GitHub.
+- **Who**: Whoever changes the badge, the build or the scenarios.
+- **When**: 2026-12-31, accepted.
+- **Where**: `tools/ai/checks/scenarios.mjs`, `tools/ai/rules.json`.
+- **How**: The scenarios on the real GitHub are not part of it, because GitHub belongs to somebody else and can fail with no change here. `make deploy` and CI play them.
+- **How much**: 34.9 kB on the day of the decision.
+
+### Agents do not search what nobody reads
+
+- **What**: Git, search and the code graph each have a list of files that they skip, and one file says which.
+- **Why**: The lock file and the export of the tickets answer every search with noise.
+- **Who**: Agents that search.
+- **When**: 2026-12-31, accepted.
+- **Where**: `tools/ai/ignores.json`, `.gitnexusignore`.
+- **How**: `make lint_ignores` compares the lists with the files.
+- **How much**: A new kind of generated file needs one line in each list.
