@@ -21,7 +21,6 @@ export type LineKind = "add" | "del" | "ctx";
 export interface DiffLine {
 	kind: LineKind;
 	text: string;
-	/** Line number in the new file for add/ctx, in the old file for del. */
 	line: number;
 }
 
@@ -42,7 +41,6 @@ export interface DiffFile {
 
 export interface ParsedDiff {
 	files: DiffFile[];
-	/** Reason the diff cannot be trusted as complete, or null. */
 	problem: string | null;
 }
 
@@ -63,10 +61,8 @@ export interface Evidence {
 export interface Alarm {
 	id: string;
 	title: string;
-	/** "hard" forces a human review; a number adds to the soft score. */
 	weight: "hard" | number;
 	evidence: Evidence[];
-	/** Total matches, which can exceed the evidence kept. */
 	matches: number;
 }
 
@@ -75,7 +71,6 @@ export interface FileReport {
 	status: FileStatus;
 	bucket: Bucket;
 	counts: Count;
-	/** Production lines left after noise is removed. */
 	effective: number;
 }
 
@@ -102,4 +97,16 @@ export interface Settings {
 	threshold: number;
 	paths: PathOverride[];
 	mutedAlarms: string[];
+}
+
+export interface Line extends DiffLine {
+	bucket: Bucket;
+	noise: Noise | null;
+}
+
+export interface FileView {
+	file: DiffFile;
+	bucket: Bucket;
+	selfDeclared: boolean;
+	hunks: Line[][];
 }

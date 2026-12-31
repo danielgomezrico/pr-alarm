@@ -10,7 +10,7 @@ The settings hold the limit of points, the rules that are turned off and the pat
 - **Why**: People expect the rules of `.gitignore` here.
 - **Who**: Whoever writes a path rule.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`globProblem`).
+- **Where**: `src/engine/globs.ts` (`globProblem`).
 - **How**: The message holds the corrected pattern.
 - **How much**: The pattern is saved anyway.
 

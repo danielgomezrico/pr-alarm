@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALARM_RULES, type AlarmId, type AlarmRule } from "../../src/engine/alarms.ts";
+import { ALARM_RULES, type AlarmId, type AlarmRule } from "../../src/engine/alarm-rules.ts";
 import { analyze } from "../../src/engine/analyze.ts";
 import { added, fileDiff } from "./diff-builder.ts";
 

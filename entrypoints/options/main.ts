@@ -1,8 +1,8 @@
 import { same } from "../../src/core/same.ts";
 import { settingsFor } from "../../src/core/settings.ts";
-import { ALARM_RULES, type AlarmRule } from "../../src/engine/alarms.ts";
+import { ALARM_RULES, type AlarmRule } from "../../src/engine/alarm-rules.ts";
 import { UNMUTABLE } from "../../src/engine/analyze.ts";
-import { globProblem } from "../../src/engine/classify.ts";
+import { globProblem } from "../../src/engine/globs.ts";
 import { BUCKETS, type Bucket, type Settings } from "../../src/engine/types.ts";
 import { onSettingsChanged, readSettings, writeSettings } from "../../src/platform/browser.ts";
 import { h, ICONS, icon } from "../../src/ui/dom.ts";

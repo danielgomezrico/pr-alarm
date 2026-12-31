@@ -42,7 +42,7 @@ How the rules were measured: `docs/calibration.md` and `docs/languages.md`.
 - **Why**: An edited row that had the same problem before does not add one.
 - **Who**: The author of the change.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/alarms.ts` (`NET_NEW`).
+- **Where**: `src/engine/alarm-patterns.ts` (`NET_NEW`), `src/engine/row-alarms.ts`.
 - **How**: Each removed match cancels one added match.
 - **How much**: Per file, not per pull request.
 
@@ -52,7 +52,7 @@ How the rules were measured: `docs/calibration.md` and `docs/languages.md`.
 - **Why**: The test stays alive on the other platforms.
 - **Who**: The author of a test for several platforms.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/alarms.ts` (`SKIPPED_TEST`), `docs/languages.md`.
+- **Where**: `src/engine/alarm-patterns.ts` (`SKIPPED_TEST`), `docs/languages.md`.
 - **How**: The pattern refuses a skip whose first argument starts with a name or with `!`.
 - **How much**: Seen as a false alarm in the check across languages.
 
@@ -62,7 +62,7 @@ How the rules were measured: `docs/calibration.md` and `docs/languages.md`.
 - **Why**: Words of the content would alarm more ordinary pull requests, and that was not measured yet.
 - **Who**: The reviewer of a security fix in a file with an ordinary name.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/alarms.ts` (`sensitiveTopic`), `docs/languages.md`.
+- **Where**: `src/engine/sensitive-topics.ts` (`sensitiveTopic`), `docs/languages.md`.
 - **How**: The path is cut into words, camel case included. Style files are left out.
 - **How much**: Three real security fixes were seen without an alarm.
 
@@ -72,7 +72,7 @@ How the rules were measured: `docs/calibration.md` and `docs/languages.md`.
 - **Why**: The binary compatibility validator of Kotlin writes one row for each public declaration, so a removed row is a removed declaration.
 - **Who**: The user of a Kotlin library.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/alarms.ts` (`API_DUMP`).
+- **Where**: `src/engine/alarm-patterns.ts` (`API_DUMP`), `src/engine/alarms.ts` (`scanApiDump`).
 - **How**: A row that comes back in the same file does not count.
 - **How much**: Only that format.
 

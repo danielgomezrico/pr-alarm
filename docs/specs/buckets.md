@@ -10,7 +10,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: A file in the wrong bucket disappears from the count that the reviewer trusts, so the error must be on the side that shows more.
 - **Who**: The reviewer of a repository with unusual folders.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`classifyPath`).
+- **Where**: `src/engine/classify.ts` (`pathClassifier`).
 - **How**: The settings hold path rules for the rest, and the first match wins.
 - **How much**: Checked on 1,494 pull requests in 88 languages, `docs/languages.md`.
 
@@ -20,7 +20,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: Those entries would hide production code.
 - **Who**: Whoever adds a pattern.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`GENERATED`), `README.md`.
+- **Where**: `src/engine/path-patterns.ts` (`GENERATED`), `README.md`.
 - **How**: The README names the source and its license.
 - **How much**: No cost.
 
@@ -30,7 +30,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: Some projects develop their product there, such as aptos-core and three.js, and it was hidden inside other buckets.
 - **Who**: The reviewer of such a repository.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`THIRD_PARTY`, `EXAMPLES`), `src/engine/types.ts` (`BUCKETS`).
+- **Where**: `src/engine/path-patterns.ts` (`THIRD_PARTY`, `EXAMPLES`), `src/engine/types.ts` (`BUCKETS`).
 - **How**: A path rule in the settings makes them production.
 - **How much**: `com/example` is a placeholder of package names in JVM code and does not count as an example.
 
@@ -40,7 +40,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: `Latest.java` and `ABTest.kt` are no tests, `src/security.ts` is no document, `Build.hs` is code. `ConnectionSpec.kt` is a specification and `ParserSpec.scala` is a test.
 - **Who**: Whoever adds a pattern.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`TEST_CLASS`, `DOC_FILE`, `BAZEL`).
+- **Where**: `src/engine/path-patterns.ts` (`TEST_CLASS`, `DOC_FILE`, `BAZEL`).
 - **How**: These patterns have no `i` flag, the others do.
 - **How much**: No cost.
 
@@ -50,7 +50,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: dbt and sqlc keep queries there, which do not change a table. A codemod rewrites source code once, not a database.
 - **Who**: The reviewer of a data project.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`SQL_CODE`, `CODEMOD`).
+- **Where**: `src/engine/path-patterns.ts` (`SQL_CODE`, `CODEMOD`).
 - **How**: Both are asked together with the schema patterns.
 - **How much**: Files named `schema` stay schema.
 
@@ -60,7 +60,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: Nothing in them builds or ships.
 - **Who**: The author of a housekeeping change.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`REPO_BOTS`).
+- **Where**: `src/engine/path-patterns.ts` (`REPO_BOTS`).
 - **How**: Asked before the rest of `.github/`.
 - **How much**: One point instead of an advised review.
 
@@ -80,7 +80,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: Generators write it there.
 - **Who**: The reviewer of a generator.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`hasGeneratedMarker`).
+- **Where**: `src/engine/marks.ts` (`hasGeneratedMarker`).
 - **How**: Such a file is `generated`, and its lines still raise alarms, because only the change itself says it: `selfDeclared`.
 - **How much**: 10 lines.
 
@@ -90,7 +90,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: It is a pinned version of another repository, not a file.
 - **Who**: The reviewer of a new submodule.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/classify.ts` (`isSubmodule`), `src/engine/alarms.ts` (`raiseAlarms`).
+- **Where**: `src/engine/marks.ts` (`isSubmodule`), `src/engine/alarms.ts` (`scanManifest`).
 - **How**: Its diff has only rows `Subproject commit <sha>`.
 - **How much**: A new one raises `new-dependency`.
 
@@ -100,7 +100,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: A hunk can start inside a block comment, so the start is not there to prove it.
 - **Who**: The reviewer who reads the count of production lines.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/noise.ts` (`closesComment`).
+- **Where**: `src/engine/comments.ts` (`closesComment`).
 - **How**: In doubt the row is code.
 - **How much**: Rows that a tool reads as instructions, such as `@ts-ignore`, are never noise.
 

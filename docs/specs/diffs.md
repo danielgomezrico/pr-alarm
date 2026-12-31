@@ -50,7 +50,7 @@ The extension reads the diff of a pull request from GitHub, in the service worke
 - **Why**: Without a rename both halves are the same path, so the middle is right even with spaces.
 - **Who**: Whoever changes the parser.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/parse.ts` (`fileFromGitHeader`).
+- **Where**: `src/engine/git-paths.ts` (`pathsInGitHeader`).
 - **How**: When the halves differ, the last ` b/` splits it, and the rows `rename from` and `+++` correct the rest.
 - **How much**: No cost.
 

@@ -5,7 +5,7 @@
 - **Id**: `diffs.report`
 - **What**: The extension downloads the diff of the open pull request once and keeps its report.
 - **State**: ready
-- **Where**: `src/core/diff-source.ts`, `src/core/pull-request.ts`, `src/core/report-service.ts`, `src/engine/parse.ts`, `src/platform/browser.ts`, `src/platform/http.ts`, `entrypoints/background.ts`
+- **Where**: `src/core/diff-source.ts`, `src/core/pull-request.ts`, `src/core/report-service.ts`, `src/engine/parse.ts`, `src/engine/git-paths.ts`, `src/platform/browser.ts`, `src/platform/http.ts`, `entrypoints/background.ts`
 - **Tests**: `tests/core/report-service.test.ts` "downloads once per head commit", `tests/engine/parse.test.ts` "reads paths, status and line numbers"
 - **Spec**: [Diffs](../diffs.md)
 

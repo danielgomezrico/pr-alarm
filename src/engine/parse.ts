@@ -1,7 +1,44 @@
+import { FILE_START, headerPath, pathsInGitHeader, unquote } from "./git-paths.ts";
 import type { DiffFile, DiffLine, Hunk, ParsedDiff } from "./types.ts";
 
 const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@ ?(.*)$/;
-const FILE_START = "diff --git ";
+
+interface Header {
+	file: DiffFile;
+	hasContentRows: boolean;
+	hasIndexRow: boolean;
+	changesModeOrName: boolean;
+}
+
+const HEADER_ROWS: readonly (readonly [start: string, read: (header: Header, rest: string) => void])[] = [
+	["index ", (header) => set(header, { hasIndexRow: true })],
+	["new file mode", ({ file }) => set(file, { status: "added" })],
+	["deleted file mode", ({ file }) => set(file, { status: "deleted" })],
+	["rename from ", ({ file }, rest) => set(file, { oldPath: unquote(rest), status: "renamed" })],
+	[
+		"rename to ",
+		(header, rest) => {
+			header.file.path = unquote(rest);
+			header.changesModeOrName = true;
+		},
+	],
+	["new mode ", (header) => set(header, { changesModeOrName: true })],
+	["copy to ", (header) => set(header, { changesModeOrName: true })],
+	["Binary files ", ({ file }) => set(file, { binary: true })],
+	["GIT binary patch", ({ file }) => set(file, { binary: true })],
+	[
+		"--- ",
+		(header, rest) => {
+			header.hasContentRows = true;
+			header.file.oldPath = headerPath(rest, "a/") || header.file.oldPath;
+		},
+	],
+	["+++ ", ({ file }, rest) => set(file, { path: headerPath(rest, "b/") || file.path })],
+];
+
+function set<T extends object>(target: T, values: Partial<T>): void {
+	Object.assign(target, values);
+}
 
 export function parseDiff(text: string): ParsedDiff {
 	if (!text.trim()) return { files: [], problem: "The diff is empty" };
@@ -11,147 +48,96 @@ export function parseDiff(text: string): ParsedDiff {
 	if (rows.at(-1) === "") rows.pop();
 
 	const files: DiffFile[] = [];
-	let i = 0;
-	while (i < rows.length) {
-		const row = rows[i] ?? "";
-		if (!row.startsWith(FILE_START)) return { files, problem: `Unexpected content at diff line ${i + 1}` };
-		const file = fileFromGitHeader(row);
+	let at = 0;
+	while (at < rows.length) {
+		if (!rows[at]?.startsWith(FILE_START)) return { files, problem: `Unexpected content at diff line ${at + 1}` };
+		const { file, next } = readFile(rows, at);
 		files.push(file);
-		i++;
-
-		let sawContentHeader = false;
-		let modeOrRename = false;
-		let sawIndex = false;
-		for (; i < rows.length; i++) {
-			const h = rows[i] ?? "";
-			if (h.startsWith(FILE_START) || h.startsWith("@@ ")) break;
-			if (h.startsWith("index ")) sawIndex = true;
-			else if (h.startsWith("new file mode")) file.status = "added";
-			else if (h.startsWith("deleted file mode")) file.status = "deleted";
-			else if (h.startsWith("rename from ")) {
-				file.oldPath = unquote(h.slice(12));
-				file.status = "renamed";
-			} else if (h.startsWith("rename to ")) {
-				file.path = unquote(h.slice(10));
-				modeOrRename = true;
-			} else if (h.startsWith("new mode ") || h.startsWith("copy to ")) modeOrRename = true;
-			else if (h.startsWith("Binary files ") || h === "GIT binary patch") file.binary = true;
-			else if (h.startsWith("--- ")) {
-				sawContentHeader = true;
-				const p = headerPath(h.slice(4), "a/");
-				if (p) file.oldPath = p;
-			} else if (h.startsWith("+++ ")) {
-				const p = headerPath(h.slice(4), "b/");
-				if (p) file.path = p;
-			}
-		}
-
-		while (rows[i]?.startsWith("@@ ")) {
-			const read = readHunk(rows, i);
-			if (!read) return { files, problem: `The diff is cut off in ${file.path}` };
-			file.hunks.push(read.hunk);
-			i = read.next;
-		}
-
-		const contentExpected = sawContentHeader || (sawIndex && !modeOrRename && file.status === "modified");
-		if (contentExpected && !file.binary && file.hunks.length === 0)
-			return { files, problem: `The diff is cut off in ${file.path}` };
+		if (next === null) return { files, problem: `The diff is cut off in ${file.path}` };
+		at = next;
 	}
 	return { files, problem: null };
 }
 
-/** Row counts come from the hunk header, so content that looks like a header stays content. */
+function readFile(rows: string[], start: number): { file: DiffFile; next: number | null } {
+	const { header, next } = readHeader(rows, start);
+	const { file } = header;
+	let at = next;
+	while (rows[at]?.startsWith("@@ ")) {
+		const read = readHunk(rows, at);
+		if (!read) return { file, next: null };
+		file.hunks.push(read.hunk);
+		at = read.next;
+	}
+	const isCutOff = expectsHunks(header) && !file.binary && file.hunks.length === 0;
+	return { file, next: isCutOff ? null : at };
+}
+
+const expectsHunks = ({ file, hasContentRows, hasIndexRow, changesModeOrName }: Header): boolean =>
+	hasContentRows || (hasIndexRow && !changesModeOrName && file.status === "modified");
+
+function readHeader(rows: string[], start: number): { header: Header; next: number } {
+	const paths = pathsInGitHeader(rows[start] ?? "");
+	const header: Header = {
+		file: { ...paths, status: "modified", binary: false, hunks: [] },
+		hasContentRows: false,
+		hasIndexRow: false,
+		changesModeOrName: false,
+	};
+	let at = start + 1;
+	for (; at < rows.length; at++) {
+		const row = rows[at] ?? "";
+		if (row.startsWith(FILE_START) || row.startsWith("@@ ")) break;
+		const known = HEADER_ROWS.find(([begin]) => row.startsWith(begin));
+		if (known) known[1](header, row.slice(known[0].length));
+	}
+	return { header, next: at };
+}
+
+interface RowsLeft {
+	oldLine: number;
+	oldLeft: number;
+	newLine: number;
+	newLeft: number;
+}
+
 function readHunk(rows: string[], start: number): { hunk: Hunk; next: number } | null {
-	const m = HUNK.exec(rows[start] ?? "");
-	if (!m) return null;
-	let oldLine = Number(m[1]);
-	let oldLeft = m[2] === undefined ? 1 : Number(m[2]);
-	let newLine = Number(m[3]);
-	let newLeft = m[4] === undefined ? 1 : Number(m[4]);
+	const found = HUNK.exec(rows[start] ?? "");
+	if (!found) return null;
+	const left: RowsLeft = {
+		oldLine: Number(found[1]),
+		oldLeft: Number(found[2] ?? 1),
+		newLine: Number(found[3]),
+		newLeft: Number(found[4] ?? 1),
+	};
 	const lines: DiffLine[] = [];
-	let i = start + 1;
-	while (oldLeft > 0 || newLeft > 0) {
-		const row = rows[i];
+	let at = start + 1;
+	for (; left.oldLeft > 0 || left.newLeft > 0; at++) {
+		const row = rows[at];
 		if (row === undefined) return null;
-		const text = row.endsWith("\r") ? row.slice(1, -1) : row.slice(1);
-		const mark = row[0];
-		if (mark === "+") {
-			lines.push({ kind: "add", text, line: newLine++ });
-			newLeft--;
-		} else if (mark === "-") {
-			lines.push({ kind: "del", text, line: oldLine++ });
-			oldLeft--;
-		} else if (mark === " " || mark === undefined || mark === "\r") {
-			lines.push({ kind: "ctx", text, line: newLine++ });
-			oldLine++;
-			oldLeft--;
-			newLeft--;
-		} else if (mark !== "\\") return null;
-		i++;
+		if (row[0] === "\\") continue;
+		const line = readRow(row, left);
+		if (!line) return null;
+		lines.push(line);
 	}
-	while (rows[i]?.startsWith("\\")) i++;
-	return { hunk: { section: m[5] ?? "", lines }, next: i };
+	while (rows[at]?.startsWith("\\")) at++;
+	return { hunk: { section: found[5] ?? "", lines }, next: at };
 }
 
-function fileFromGitHeader(row: string): DiffFile {
-	const rest = row.slice(FILE_START.length);
-	let oldPath: string;
-	let path: string;
-	const quoted = /^("(?:\\.|[^"\\])*"|\S+) ("(?:\\.|[^"\\])*")$/.exec(rest);
-	if (quoted) {
-		oldPath = unquote(quoted[1] ?? "").slice(2);
-		path = unquote(quoted[2] ?? "").slice(2);
-	} else {
-		// Without a rename both halves are the same path, so the middle splits it even with spaces.
-		const half = (rest.length - 1) / 2;
-		oldPath = rest.slice(2, half);
-		path = rest.slice(half + 3);
-		if (oldPath !== path) {
-			const at = rest.lastIndexOf(" b/");
-			oldPath = rest.slice(2, at);
-			path = rest.slice(at + 3);
-		}
+function readRow(row: string, left: RowsLeft): DiffLine | null {
+	const text = row.endsWith("\r") ? row.slice(1, -1) : row.slice(1);
+	const mark = row[0] ?? " ";
+	if (mark === "+") {
+		left.newLeft--;
+		return { kind: "add", text, line: left.newLine++ };
 	}
-	return { path, oldPath, status: "modified", binary: false, hunks: [] };
-}
-
-function headerPath(raw: string, prefix: string): string | null {
-	const p = unquote(raw.replace(/[\t\r]+$/, ""));
-	return p === "/dev/null" ? null : p.startsWith(prefix) ? p.slice(2) : p;
-}
-
-const ESCAPES: Record<string, number> = {
-	n: 10,
-	t: 9,
-	r: 13,
-	'"': 34,
-	"\\": 92,
-	a: 7,
-	b: 8,
-	f: 12,
-	v: 11,
-};
-
-function unquote(raw: string): string {
-	if (!raw.startsWith('"')) return raw;
-	const encoder = new TextEncoder();
-	const bytes: number[] = [];
-	const body = raw.slice(1, -1);
-	for (let i = 0; i < body.length; i++) {
-		if (body[i] !== "\\") {
-			const cp = String.fromCodePoint(body.codePointAt(i) ?? 0);
-			bytes.push(...encoder.encode(cp));
-			i += cp.length - 1;
-			continue;
-		}
-		const octal = /^[0-7]{3}/.exec(body.slice(i + 1));
-		if (octal) {
-			bytes.push(Number.parseInt(octal[0], 8));
-			i += 3;
-		} else {
-			bytes.push(ESCAPES[body[i + 1] ?? ""] ?? 63);
-			i++;
-		}
+	if (mark === "-") {
+		left.oldLeft--;
+		return { kind: "del", text, line: left.oldLine++ };
 	}
-	return new TextDecoder().decode(new Uint8Array(bytes));
+	if (mark !== " " && mark !== "\r") return null;
+	left.oldLine++;
+	left.oldLeft--;
+	left.newLeft--;
+	return { kind: "ctx", text, line: left.newLine++ };
 }
