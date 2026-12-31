@@ -4,11 +4,6 @@
 
 Chrome extension that reads a GitHub pull request's diff, strips it down to real production code, and says whether a human should review it.
 
-## Status
-
-- **Stage:** WIP
-- **Deployed:** nowhere yet; in review at the [Chrome Web Store](https://chromewebstore.google.com/detail/bkpeeoacojmplkhcglgkejfncgomigdj)
-
 ## Privacy
 
 Nothing you view leaves your browser. No server, analytics, account, token or LLM.
