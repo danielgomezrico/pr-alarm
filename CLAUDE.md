@@ -1,79 +1,33 @@
-# Project Instructions for AI Agents
+# PR Alarm
 
-This file provides instructions and context for AI coding agents working on this project.
+A Chrome extension that says whether a person should review a pull request. The repository is public: no private name, address, path or repository goes into a file, a ticket or a commit.
 
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:cdcea925 -->
-## Beads Issue Tracker
+## Commands
 
-This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
+- Every command goes through `make`, in CI and scripts too; `make help` lists them. `make setup` prepares a new machine or worktree. `make run` starts a browser with the extension, `make test ONLY="…"` runs some tests, `make install` puts the release build in `build/`.
+- After an edit: `make check_quick FILES="…"`. Done means `make check` passes (lints, rules, `make check_change`, and tests). It says `NOT PROVEN` after you changed a rule, its config or a file in its `uses`: commit, `make rules_prove`, commit `tools/ai/proofs.json`.
+- Rules with their reasons, wrong and right samples: `docs/ai/rules.md`, from `tools/ai/rules.json`. Change a rule only with the skill `ai-architecture:evolve-ai-rules`.
+- Do not weaken a test, a rule or a limit. When a test contradicts the spec, stop and say so.
+- Versions are exact and change only with `make deps_update`.
+- Only a person starts `make deploy`: it sends a version to all users. `make deploy DRY_RUN=1` sends nothing.
+- `project.yaml` holds status, platforms and deployments, and nothing else does. Change it in the commit that deploys, moves or retires something.
+- Variables and keys come from 1Password via `make secrets_run SET=… CMD="…"` (backed by `scripts/secrets/with_secrets.sh`), and only from the vault `proj-pr-alarm`. Never open another vault, never print a value, never write a `.env` file. One is missing: say its name and stop.
 
-### Quick Reference
+## Why is the code like this?
 
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>         # Complete work
-```
+- Ask before you read code or guess: `make specs_ask Q="…"` (ranked spec sections) and `make specs_why FILE=<path>` (decisions that govern a file).
+- Code has no comments. A reason that the code cannot show is a decision entry in the spec of its area (`docs/specs/README.md`).
+- A change that makes an entry wrong edits the entry in the same commit. `make check_change` checks the change.
 
-### Rules
+## Tickets
 
-- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
-- Run `bd prime` for detailed command reference and session close protocol
-- Use `bd remember` for durable project facts — not per-tool memory files, which fragment across accounts; keep per-operator preferences in your harness's own memory
+- They live in beads (`bd`), never in a Markdown list. Before you plan, file, start or close one, read `.claude/skills/track-work/SKILL.md`. What is done and missing: `make tasks_list SPEC=<file>`.
+- Start: `bd ready`, write the plan (5W2H, short) in the description, `bd update <id> --claim`. End: correct the plan to what was done, `bd close <id> --reason "…"`, `make tasks_save`, and the export goes in the same commit as the work.
+- Commits: `<type>(<scope>): <description> (<ticket id>)`, such as `fix(buckets): count a Rust module as tests only once (prdiff-x1y)`. Always the scope, one ticket for each commit. The scope is the name of a spec. `make tasks_show T=<id>` gives the plan and the commits of a ticket.
 
-**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
+## Surprises
 
-## Agent Context Profiles
-
-The managed Beads block is task-tracking guidance, not permission to override repository, user, or orchestrator instructions.
-
-- **Conservative (default)**: Use `bd` for task tracking. Do not run git commits, git pushes, or Dolt remote sync unless explicitly asked. At handoff, report changed files, validation, and suggested next commands.
-- **Minimal**: Keep tool instruction files as pointers to `bd prime`; use the same conservative git policy unless active instructions say otherwise.
-- **Team-maintainer**: Only when the repository explicitly opts in, agents may close beads, run quality gates, commit, and push as part of session close. A current "do not commit" or "do not push" instruction still wins.
-
-## Session Completion
-
-This protocol applies when ending a Beads implementation workflow. It is subordinate to explicit user, repository, and orchestrator instructions.
-
-1. **File issues for remaining work** - Create beads for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **Handle git/sync by active profile**:
-
-   ```bash
-   # Conservative/minimal/default: report status and proposed commands; wait for approval.
-   git status
-
-   # Team-maintainer opt-in only, unless current instructions forbid it:
-   git pull --rebase
-   git push
-   git status
-   ```
-5. **Hand off** - Summarize changes, validation, issue status, and any blocked sync/commit/push step
-
-**Critical rules:**
-
-- Explicit user or orchestrator instructions override this Beads block.
-- Do not commit or push without clear authority from the active profile or the current user request.
-- If a required sync or push is blocked, stop and report the exact command and error.
-<!-- END BEADS INTEGRATION -->
-
-
-## Build & Test
-
-_Add your build and test commands here_
-
-```bash
-# Example:
-# npm install
-# npm test
-```
-
-## Architecture Overview
-
-_Add a brief overview of your project architecture_
-
-## Conventions & Patterns
-
-_Add your project-specific conventions here_
+- A new pattern for a bucket or an alarm changes the result of pull requests that you did not think of. `make samples_fetch SET=…` downloads real ones, and `make samples_score SET=… SHOW="alarm:<id>"` shows what the pattern does to them.
+- `.calibration/` holds code of other people. Never commit it, and never copy it into a test.
+- The ids of alarms and buckets are in the settings that users saved. Never rename one.
+- `make test_e2e` cannot see that GitHub changed its page. `make test_e2e_real` can, and it only reads public pull requests.
