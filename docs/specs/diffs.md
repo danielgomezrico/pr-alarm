@@ -63,3 +63,13 @@ The extension reads the diff of a pull request from GitHub, in the service worke
 - **Where**: `scripts/samples/choose.ts`, `scripts/samples/github.ts`.
 - **How**: `gh` is signed in as the person who runs it.
 - **How much**: Pull requests with more than 300 files are missing in the samples.
+
+### Reports travel as plain objects
+
+- **What**: The background sends the page a report as the browser copies it, with no format of its own. One report costs one download, and one that is known costs none.
+- **Why**: A message never leaves the machine. Over 1806 real diffs the middle report is 1 kB and one of a hundred passes 15 kB, where the diff has 236 kB.
+- **Who**: Whoever adds a field to a report or a message.
+- **When**: 2026-12-31, accepted.
+- **Where**: `src/core/messages.ts` (`readMessage`), `src/platform/messenger.ts` (`remoteReports`), `tests/contract/wire.test.ts`.
+- **How**: Add a field, do not rename one. `tests/contract/shipped.json` has the settings of version 0.1.0, because they stay on the machine of the user after an update.
+- **How much**: Up to 300 bytes for each file, and 40 kB for the script that each page of GitHub loads.

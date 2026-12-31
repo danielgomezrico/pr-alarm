@@ -1,0 +1,126 @@
+{
+	"version": "0.1.0",
+	"settings": {
+		"everywhere": {
+			"threshold": 4,
+			"paths": [
+				{
+					"glob": "production/**",
+					"bucket": "production"
+				},
+				{
+					"glob": "tests/**",
+					"bucket": "tests"
+				},
+				{
+					"glob": "examples/**",
+					"bucket": "examples"
+				},
+				{
+					"glob": "docs/**",
+					"bucket": "docs"
+				},
+				{
+					"glob": "specs/**",
+					"bucket": "specs"
+				},
+				{
+					"glob": "generated/**",
+					"bucket": "generated"
+				},
+				{
+					"glob": "third-party/**",
+					"bucket": "third-party"
+				},
+				{
+					"glob": "dependencies/**",
+					"bucket": "dependencies"
+				},
+				{
+					"glob": "infra/**",
+					"bucket": "infra"
+				},
+				{
+					"glob": "schema/**",
+					"bucket": "schema"
+				},
+				{
+					"glob": "config/**",
+					"bucket": "config"
+				},
+				{
+					"glob": "agents/**",
+					"bucket": "agents"
+				},
+				{
+					"glob": "assets/**",
+					"bucket": "assets"
+				}
+			],
+			"mutedAlarms": []
+		},
+		"repos": {
+			"o/r": {
+				"threshold": 9,
+				"paths": [],
+				"mutedAlarms": [
+					"auth",
+					"crypto",
+					"payments",
+					"schema",
+					"infra",
+					"agents",
+					"new-dependency",
+					"install-script",
+					"public-api",
+					"destructive-sql",
+					"security-disabled",
+					"permissions",
+					"opaque-binary",
+					"code-injection",
+					"access-check",
+					"error-handling",
+					"concurrency",
+					"tests-weakened",
+					"no-tests",
+					"size",
+					"spread",
+					"vendored",
+					"exports-removed",
+					"config",
+					"lockfile-only",
+					"suppression"
+				]
+			}
+		}
+	},
+	"rules": [
+		"auth",
+		"crypto",
+		"payments",
+		"schema",
+		"infra",
+		"agents",
+		"new-dependency",
+		"install-script",
+		"public-api",
+		"destructive-sql",
+		"security-disabled",
+		"permissions",
+		"opaque-binary",
+		"secret",
+		"code-injection",
+		"access-check",
+		"error-handling",
+		"concurrency",
+		"tests-weakened",
+		"no-tests",
+		"size",
+		"spread",
+		"vendored",
+		"exports-removed",
+		"config",
+		"lockfile-only",
+		"suppression"
+	]
+}
