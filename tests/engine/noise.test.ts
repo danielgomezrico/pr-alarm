@@ -120,4 +120,13 @@ describe("production noise", () => {
 		expect(r.effective.added).toBe(2);
 		expect(r.buckets.tests.added).toBe(5);
 	});
+
+	it("counts a Rust module at the top of a hunk as tests only by its name", () => {
+		const r = run(
+			fileDiff("src/a.rs", [" pub mod parser {", "+    fn real() {}"]),
+			fileDiff("src/b.rs", [" pub mod tests {", "+    fn t() {}"]),
+		);
+		expect(r.effective.added).toBe(1);
+		expect(r.buckets.tests.added).toBe(1);
+	});
 });
