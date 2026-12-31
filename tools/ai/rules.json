@@ -1104,7 +1104,7 @@
       "requirement": "tasks-hold-their-plan",
       "kind": "check",
       "statement": "Write the plan of a ticket in its description as What, Why, Who, When, Where, How and How much, short. Then make tasks_save.",
-      "why": "The next agent reads what was followed, not what was meant.",
+      "why": "The next agent starts cold from the ticket, and reads what was followed and not what was meant.",
       "command": "python3 tools/ai/specs check",
       "finding": "^\\.beads/issues\\.jsonl:\\d+: .*(?:\\bplan\\b|5W2H)",
       "ok_codes": [
@@ -1125,43 +1125,6 @@
         "good": {
           ".beads/issues.jsonl": {
             "append": "{\"_type\": \"issue\", \"id\": \"prdiff-zzz\", \"title\": \"feat(badge): a bigger badge\", \"status\": \"in_progress\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-31T00:00:00Z\", \"updated_at\": \"2026-12-31T00:00:00Z\", \"description\": \"- **What**: A bigger badge.\\n- **Why**: It is small.\\n- **Who**: Reviewers.\\n- **When**: Before the next version.\\n- **Where**: `src/ui/widget.ts`.\\n- **How**: One more size.\\n- **How much**: Nothing.\", \"spec_id\": \"docs/specs/badge.md\"}\n"
-          }
-        }
-      },
-      "sources": [
-        {
-          "from": "rule files of the owner's project coffee-local, where the same check runs, and make rules_prove here",
-          "read": "2026-12-31"
-        }
-      ],
-      "reviewed": "2026-12-31"
-    },
-    {
-      "id": "task-has-spec",
-      "requirement": "tasks-follow-specs",
-      "kind": "check",
-      "statement": "Give each open task the spec entry that it makes true, with bd update <id> --spec-id, then make tasks_save.",
-      "why": "A task without a spec can not say when it is done.",
-      "command": "python3 tools/ai/specs check",
-      "finding": "^\\.beads/issues\\.jsonl:\\d+: (?!.*\\bplan\\b)",
-      "ok_codes": [
-        0,
-        1
-      ],
-      "uses": [
-        "docs/specs/specs.json",
-        "tools/ai/specs/*.py"
-      ],
-      "limit": 0,
-      "probe": {
-        "bad": {
-          ".beads/issues.jsonl": {
-            "append": "{\"_type\": \"issue\", \"id\": \"coffee-zzz\", \"title\": \"Bigger cup\", \"status\": \"open\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-30T00:00:00Z\", \"updated_at\": \"2026-12-30T00:00:00Z\"}\n"
-          }
-        },
-        "good": {
-          ".beads/issues.jsonl": {
-            "append": "{\"_type\": \"issue\", \"id\": \"coffee-zzz\", \"title\": \"Bigger cup\", \"status\": \"open\", \"priority\": 2, \"issue_type\": \"task\", \"created_at\": \"2026-12-30T00:00:00Z\", \"updated_at\": \"2026-12-30T00:00:00Z\", \"spec_id\": \"docs/specs/ordering.md\"}\n"
           }
         }
       },

@@ -7,5 +7,6 @@
 	{ "name": "ui", "files": ["src/ui/**"], "may_use": ["core"] },
 	{ "name": "wiring", "files": ["src/wiring/**"], "may_use": ["*"] },
 	{ "name": "entry", "files": ["entrypoints/**"], "may_use": ["wiring", "platform", "ui"] },
-	{ "name": "tooling", "files": ["*.config.ts"], "may_use": ["*"] }
+	{ "name": "tooling", "files": ["*.config.ts", "scripts/**"], "may_use": ["*"] },
+	{ "name": "tests", "files": ["tests/**"], "may_use": ["*"] }
 ]

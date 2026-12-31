@@ -50,13 +50,11 @@ Work is tracked in beads in the root of the repository, and its export is commit
 
 - **task-has-spec** (checked by a tool): Give each open task the spec entry that it makes true, with bd update <id> --spec-id, then make tasks_save. Why: A task without a spec can not say when it is done.
 
-- **task-has-spec** (checked by a tool): Give each open task the spec entry that it makes true, with bd update <id> --spec-id, then make tasks_save. Why: A task without a spec can not say when it is done.
-
 ## tasks-hold-their-plan
 
 Each ticket, epic and milestone holds its plan in 5W2H, all seven labels, from the moment it is filed. It is short, and it is corrected when the work went another way.
 
-- **task-has-plan** (checked by a tool): Write the plan of a ticket in its description as What, Why, Who, When, Where, How and How much, short. Then make tasks_save. Why: The next agent reads what was followed, not what was meant.
+- **task-has-plan** (checked by a tool): Write the plan of a ticket in its description as What, Why, Who, When, Where, How and How much, short. Then make tasks_save. Why: The next agent starts cold from the ticket, and reads what was followed and not what was meant.
 
 ## tickets-name-their-concept
 

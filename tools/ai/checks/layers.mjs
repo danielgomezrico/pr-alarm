@@ -4,7 +4,13 @@ import { cruise } from "dependency-cruiser";
 import { finish, listFiles, positionOf, run } from "./source.mjs";
 
 const TABLE = new URL("../layers.json", import.meta.url);
-const SOURCES = ["src/**/*.ts", "entrypoints/**/*.{ts,css,html}", "*.config.ts"];
+const SOURCES = [
+	"src/**/*.ts",
+	"entrypoints/**/*.{ts,css,html}",
+	"*.config.ts",
+	"scripts/**/*.{ts,js}",
+	"tests/**/*.ts",
+];
 const CODE = /\.tsx?$/;
 
 const layers = JSON.parse(readFileSync(TABLE, "utf8"));
