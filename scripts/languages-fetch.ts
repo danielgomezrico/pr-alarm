@@ -62,8 +62,7 @@ const REPOS: Record<string, string> = {
 	odin: "odin-lang/Odin",
 	solidity: "OpenZeppelin/openzeppelin-contracts Uniswap/v4-core",
 	move: "aptos-labs/aptos-core",
-	terraform:
-		"terraform-aws-modules/terraform-aws-eks cloudposse/terraform-aws-components",
+	terraform: "terraform-aws-modules/terraform-aws-eks cloudposse/terraform-aws-components",
 	nix: "NixOS/nixpkgs nix-community/home-manager",
 	puppet: "puppetlabs/puppetlabs-stdlib",
 	ansible: "ansible/ansible geerlingguy/ansible-role-docker",
@@ -119,23 +118,14 @@ interface Pr {
 	author: { __typename: string } | null;
 }
 
-export const fileFor = (s: LanguageSample) =>
-	`${DIR}/${s.repo.replace("/", "_")}_${s.number}.diff`;
+export const fileFor = (s: LanguageSample) => `${DIR}/${s.repo.replace("/", "_")}_${s.number}.diff`;
 
 async function sample(language: string, repo: string) {
 	const [owner, name] = repo.split("/");
 	const query = `{repository(owner:"${owner}",name:"${name}"){pullRequests(states:MERGED,first:${SKIP + CANDIDATES},orderBy:{field:CREATED_AT,direction:DESC}){nodes{number title changedFiles author{__typename}}}}}`;
-	const { stdout } = await run("gh", [
-		"api",
-		"graphql",
-		"-f",
-		`query=${query}`,
-	]);
-	const nodes: Pr[] =
-		JSON.parse(stdout).data.repository.pullRequests.nodes.slice(SKIP);
-	const people = nodes.filter(
-		(p) => p.author?.__typename === "User" && p.changedFiles <= MAX_FILES,
-	);
+	const { stdout } = await run("gh", ["api", "graphql", "-f", `query=${query}`]);
+	const nodes: Pr[] = JSON.parse(stdout).data.repository.pullRequests.nodes.slice(SKIP);
+	const people = nodes.filter((p) => p.author?.__typename === "User" && p.changedFiles <= MAX_FILES);
 	const stride = Math.max(1, Math.floor(people.length / PER_REPO));
 	return people
 		.filter((_, i) => i % stride === 0)
@@ -151,25 +141,18 @@ async function sample(language: string, repo: string) {
 		);
 }
 
-async function pool<T>(
-	items: T[],
-	size: number,
-	work: (t: T) => Promise<void>,
-) {
+async function pool<T>(items: T[], size: number, work: (t: T) => Promise<void>) {
 	const queue = [...items];
 	await Promise.all(
 		Array.from({ length: size }, async () => {
-			for (let t = queue.shift(); t !== undefined; t = queue.shift())
-				await work(t);
+			for (let t = queue.shift(); t !== undefined; t = queue.shift()) await work(t);
 		}),
 	);
 }
 
 mkdirSync(DIR, { recursive: true });
 const samples: LanguageSample[] = [];
-const pairs = Object.entries(REPOS).flatMap(([l, rs]) =>
-	rs.split(" ").map((r) => [l, r] as const),
-);
+const pairs = Object.entries(REPOS).flatMap(([l, rs]) => rs.split(" ").map((r) => [l, r] as const));
 await pool(pairs, PARALLEL, async ([language, repo]) => {
 	try {
 		const found = await sample(language, repo);
@@ -179,9 +162,7 @@ await pool(pairs, PARALLEL, async ([language, repo]) => {
 		console.error(`${repo}: ${String(e).slice(0, 160)}`);
 	}
 });
-samples.sort((a, b) =>
-	`${a.language}${a.repo}`.localeCompare(`${b.language}${b.repo}`),
-);
+samples.sort((a, b) => `${a.language}${a.repo}`.localeCompare(`${b.language}${b.repo}`));
 writeFileSync(`${DIR}/samples.json`, JSON.stringify(samples, null, 1));
 
 let failed = 0;
@@ -191,16 +172,10 @@ await pool(
 	async (s) => {
 		const diff = await run(
 			"gh",
-			[
-				"api",
-				`repos/${s.repo}/pulls/${s.number}`,
-				"-H",
-				"Accept: application/vnd.github.diff",
-			],
+			["api", `repos/${s.repo}/pulls/${s.number}`, "-H", "Accept: application/vnd.github.diff"],
 			{ maxBuffer: 1e8, timeout: 30_000 },
 		).catch(() => null);
-		if (diff?.stdout.startsWith("diff --git"))
-			writeFileSync(fileFor(s), diff.stdout);
+		if (diff?.stdout.startsWith("diff --git")) writeFileSync(fileFor(s), diff.stdout);
 		else {
 			failed++;
 			console.error(`${s.repo}#${s.number}: no diff`);

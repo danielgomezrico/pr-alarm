@@ -50,12 +50,7 @@ describe("parseDiff", () => {
 		expect(problem).toBeNull();
 		expect(files).toHaveLength(1);
 		expect(files[0]?.path).toBe("q.sql");
-		expect(files[0]?.hunks[0]?.lines.map((l) => l.text)).toEqual([
-			"-- a/comment",
-			"x",
-			"++ b/other",
-			"y",
-		]);
+		expect(files[0]?.hunks[0]?.lines.map((l) => l.text)).toEqual(["-- a/comment", "x", "++ b/other", "y"]);
 	});
 
 	it("handles added, deleted, renamed, mode-only and binary files", () => {
@@ -118,9 +113,7 @@ describe("parseDiff", () => {
 	});
 
 	it("handles CRLF content", () => {
-		const { files, problem } = parseDiff(
-			"diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-a\r\n+b\r\n",
-		);
+		const { files, problem } = parseDiff("diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-a\r\n+b\r\n");
 		expect(problem).toBeNull();
 		expect(files[0]?.hunks[0]?.lines[1]?.text).toBe("b");
 	});
@@ -128,27 +121,14 @@ describe("parseDiff", () => {
 	it.each([
 		["empty", ""],
 		["not a diff", "<html>Sign in</html>"],
-		[
-			"cut mid-hunk",
-			"diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1,3 +1,3 @@\n a\n-b\n",
-		],
-		[
-			"cut before the hunk",
-			"diff --git a/a.ts b/a.ts\nindex 1..2 100644\n--- a/a.ts\n",
-		],
-		[
-			"cut inside the file header",
-			"diff --git a/a.ts b/a.ts\nindex 1111111..2222222 100644\n",
-		],
+		["cut mid-hunk", "diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1,3 +1,3 @@\n a\n-b\n"],
+		["cut before the hunk", "diff --git a/a.ts b/a.ts\nindex 1..2 100644\n--- a/a.ts\n"],
+		["cut inside the file header", "diff --git a/a.ts b/a.ts\nindex 1111111..2222222 100644\n"],
 	])("reports a problem when the diff is %s", (_name, text) => {
 		expect(parseDiff(text).problem).not.toBeNull();
 	});
 
 	it("accepts an added empty file", () => {
-		expect(
-			parseDiff(
-				"diff --git a/e.txt b/e.txt\nnew file mode 100644\nindex 000..e69\n",
-			).problem,
-		).toBeNull();
+		expect(parseDiff("diff --git a/e.txt b/e.txt\nnew file mode 100644\nindex 000..e69\n").problem).toBeNull();
 	});
 });

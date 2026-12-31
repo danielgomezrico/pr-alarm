@@ -4,20 +4,14 @@ import { ALARM_RULES, type AlarmRule } from "../../src/engine/alarms.ts";
 import { UNMUTABLE } from "../../src/engine/analyze.ts";
 import { globProblem } from "../../src/engine/classify.ts";
 import { BUCKETS, type Bucket, type Settings } from "../../src/engine/types.ts";
-import {
-	onSettingsChanged,
-	readSettings,
-	writeSettings,
-} from "../../src/platform/browser.ts";
+import { onSettingsChanged, readSettings, writeSettings } from "../../src/platform/browser.ts";
 import { h, ICONS, icon } from "../../src/ui/dom.ts";
 import { BUCKET_COLORS, BUCKET_LABELS } from "../../src/ui/text.ts";
 
 const MAX_LIMIT = 50;
 const RULES: [id: string, rule: AlarmRule][] = Object.entries(ALARM_RULES);
 const ALWAYS = RULES.filter(([, r]) => r.weight === "hard");
-const ADDING = RULES.filter(([, r]) => r.weight !== "hard").sort(
-	([, a], [, b]) => most(b) - most(a),
-);
+const ADDING = RULES.filter(([, r]) => r.weight !== "hard").sort(([, a], [, b]) => most(b) - most(a));
 
 const app = document.getElementById("app") as HTMLElement;
 const toast = document.getElementById("toast") as HTMLElement;
@@ -34,9 +28,7 @@ function most({ weight }: AlarmRule): number {
 
 function pointsText({ weight }: AlarmRule): string {
 	if (weight === "hard") return "";
-	return typeof weight === "number"
-		? `+${weight}`
-		: `+${weight[0]} to ${weight[1]}`;
+	return typeof weight === "number" ? `+${weight}` : `+${weight[0]} to ${weight[1]}`;
 }
 
 function say(text: string, undo?: () => void): void {
@@ -49,10 +41,7 @@ function say(text: string, undo?: () => void): void {
 		toast.querySelector("button")?.remove();
 	};
 	clearTimeout(toastTimer);
-	toast.replaceChildren(
-		h("span", {}, text),
-		undo ? h("button", { type: "button", click: undo }, "Undo") : "",
-	);
+	toast.replaceChildren(h("span", {}, text), undo ? h("button", { type: "button", click: undo }, "Undo") : "");
 	toast.classList.add("shown");
 	toastTimer = window.setTimeout(hide, undo ? 8000 : 2500);
 }
@@ -94,9 +83,7 @@ async function useSharedRules(): Promise<void> {
 }
 
 function scopePicker(): HTMLElement {
-	const names = [
-		...new Set([...Object.keys(all.repos), repo, scope].filter(Boolean)),
-	].sort();
+	const names = [...new Set([...Object.keys(all.repos), repo, scope].filter(Boolean))].sort();
 	const select = h(
 		"select",
 		{ id: "scope" },
@@ -112,42 +99,24 @@ function scopePicker(): HTMLElement {
 }
 
 function scopeNote(): HTMLElement {
-	if (!scope)
-		return h("p", {}, "Used by every repository without rules of its own.");
+	if (!scope) return h("p", {}, "Used by every repository without rules of its own.");
 	if (!all.repos[scope])
-		return h(
-			"p",
-			{},
-			`${scope} uses the shared rules. Your first change here gives it its own copy.`,
-		);
+		return h("p", {}, `${scope} uses the shared rules. Your first change here gives it its own copy.`);
 	return h(
 		"p",
 		{},
 		`${scope} has its own rules. `,
-		h(
-			"button",
-			{ class: "link", type: "button", click: useSharedRules },
-			"Use the shared rules",
-		),
+		h("button", { class: "link", type: "button", click: useSharedRules }, "Use the shared rules"),
 	);
 }
 
 function example(text: string): HTMLElement {
 	const sign = text[0] === "+" ? "add" : text[0] === "-" ? "del" : "";
-	if (sign)
-		return h(
-			"code",
-			{ class: sign },
-			`${sign === "add" ? "+" : "−"} ${text.slice(1)}`,
-		);
+	if (sign) return h("code", { class: sign }, `${sign === "add" ? "+" : "−"} ${text.slice(1)}`);
 	return h(text.includes(" ") ? "small" : "code", {}, text);
 }
 
-function ruleRow(
-	[id, rule]: [string, AlarmRule],
-	settings: Settings,
-	changed: () => void,
-): HTMLElement {
+function ruleRow([id, rule]: [string, AlarmRule], settings: Settings, changed: () => void): HTMLElement {
 	const locked = UNMUTABLE.has(id);
 	const box = h("input", { type: "checkbox", id: `rule-${id}` });
 	box.checked = locked || !settings.mutedAlarms.includes(id);
@@ -166,12 +135,7 @@ function ruleRow(
 			"label",
 			{ class: "rule" },
 			box,
-			h(
-				"span",
-				{ class: "what" },
-				h("span", { class: "title" }, rule.title),
-				example(rule.example),
-			),
+			h("span", { class: "what" }, h("span", { class: "title" }, rule.title), example(rule.example)),
 			h(
 				"span",
 				{ class: "points", "data-most": String(most(rule)) },
@@ -185,8 +149,7 @@ function limitText(settings: Settings): string {
 	const on = ADDING.filter(([id]) => !settings.mutedAlarms.includes(id));
 	const limit = settings.threshold;
 	const sum = on.reduce((n, [, r]) => n + most(r), 0);
-	if (sum < limit)
-		return `The rules turned on add up to ${sum} at most, so points alone never reach ${limit}.`;
+	if (sum < limit) return `The rules turned on add up to ${sum} at most, so points alone never reach ${limit}.`;
 	const alone = on.filter(([, r]) => most(r) >= limit).length;
 	if (!alone) return `Each rule counts once. No rule reaches ${limit} alone.`;
 	return `Each rule counts once. The ${alone === 1 ? "highlighted one" : `${alone} highlighted ones`} can reach ${limit} alone.`;
@@ -211,16 +174,8 @@ function limitPicker(settings: Settings, changed: () => void): HTMLElement {
 		set(Math.min(MAX_LIMIT, Math.max(1, settings.threshold + by)));
 		changed();
 	};
-	const less = h(
-		"button",
-		{ type: "button", "aria-label": "Lower the limit", click: nudge(-1) },
-		icon(ICONS.minus),
-	);
-	const more = h(
-		"button",
-		{ type: "button", "aria-label": "Raise the limit", click: nudge(1) },
-		icon(ICONS.plus),
-	);
+	const less = h("button", { type: "button", "aria-label": "Lower the limit", click: nudge(-1) }, icon(ICONS.minus));
+	const more = h("button", { type: "button", "aria-label": "Raise the limit", click: nudge(1) }, icon(ICONS.plus));
 	input.addEventListener("change", () => {
 		if (!input.reportValidity() || !input.value) return;
 		set(Number(input.value));
@@ -230,11 +185,7 @@ function limitPicker(settings: Settings, changed: () => void): HTMLElement {
 	return h("span", { class: "stepper" }, less, input, more);
 }
 
-function pathRow(
-	settings: Settings,
-	index: number,
-	changed: () => void,
-): HTMLElement {
+function pathRow(settings: Settings, index: number, changed: () => void): HTMLElement {
 	const rule = settings.paths[index] ?? { glob: "", bucket: "production" };
 	const glob = h("input", {
 		type: "text",
@@ -268,11 +219,7 @@ function pathRow(
 	};
 	glob.addEventListener("change", update);
 	bucket.addEventListener("change", update);
-	const remove = h(
-		"button",
-		{ class: "icon", type: "button", "aria-label": "Remove this path" },
-		icon(ICONS.cross),
-	);
+	const remove = h("button", { class: "icon", type: "button", "aria-label": "Remove this path" }, icon(ICONS.cross));
 	remove.addEventListener("click", async () => {
 		const [gone] = settings.paths.splice(index, 1);
 		if (gone?.glob) await save(settings, `Removed ${gone.glob}`);
@@ -280,20 +227,10 @@ function pathRow(
 		document.getElementById("add-path")?.focus();
 	});
 	show();
-	return h(
-		"li",
-		{ class: "path" },
-		glob,
-		icon(ICONS.arrow),
-		swatch,
-		remove,
-		problem,
-	);
+	return h("li", { class: "path" }, glob, icon(ICONS.arrow), swatch, remove, problem);
 }
 
-function render(
-	settings: Settings = structuredClone(settingsFor(all, scope)),
-): void {
+function render(settings: Settings = structuredClone(settingsFor(all, scope))): void {
 	const focused = document.activeElement?.id;
 	const note = h("div", { class: "note" });
 	const limit = h("p", { "aria-live": "polite" });
@@ -301,10 +238,7 @@ function render(
 		note.replaceChildren(scopeNote());
 		limit.textContent = limitText(settings);
 		for (const el of app.querySelectorAll<HTMLElement>(".adding .points"))
-			el.classList.toggle(
-				"alone",
-				Number(el.dataset.most) >= settings.threshold,
-			);
+			el.classList.toggle("alone", Number(el.dataset.most) >= settings.threshold);
 	};
 	const changed = () => {
 		const saved = save(settings);
@@ -312,12 +246,7 @@ function render(
 		return saved;
 	};
 
-	const add = h(
-		"button",
-		{ type: "button", id: "add-path" },
-		icon(ICONS.plus),
-		"Add a path",
-	);
+	const add = h("button", { type: "button", id: "add-path" }, icon(ICONS.plus), "Add a path");
 	add.addEventListener("click", () => {
 		settings.paths.push({ glob: "", bucket: "production" });
 		render(settings);
@@ -327,18 +256,8 @@ function render(
 	});
 
 	app.replaceChildren(
-		h(
-			"header",
-			{},
-			h("span", { class: "name" }, "PR Alarm settings"),
-			scopePicker(),
-		),
-		h(
-			"h1",
-			{},
-			h("span", { class: "badge" }, icon(ICONS.eye), "Human review advised"),
-			" when",
-		),
+		h("header", {}, h("span", { class: "name" }, "PR Alarm settings"), scopePicker()),
+		h("h1", {}, h("span", { class: "badge" }, icon(ICONS.eye), "Human review advised"), " when"),
 		note,
 		h(
 			"div",
@@ -358,12 +277,7 @@ function render(
 			h(
 				"section",
 				{ class: "card adding" },
-				h(
-					"div",
-					{ class: "head" },
-					h("h2", {}, "Points reach ", limitPicker(settings, changed)),
-					limit,
-				),
+				h("div", { class: "head" }, h("h2", {}, "Points reach ", limitPicker(settings, changed)), limit),
 				h("ul", {}, ...ADDING.map((r) => ruleRow(r, settings, changed))),
 			),
 		),
@@ -381,11 +295,7 @@ function render(
 				),
 			),
 			settings.paths.length > 0 &&
-				h(
-					"ul",
-					{ class: "paths" },
-					...settings.paths.map((_, i) => pathRow(settings, i, changed)),
-				),
+				h("ul", { class: "paths" }, ...settings.paths.map((_, i) => pathRow(settings, i, changed))),
 			h(
 				"div",
 				{ class: "foot" },

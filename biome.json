@@ -6,37 +6,159 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"ignoreUnknown": false,
 		"includes": [
-			"src/**",
-			"tests/**",
-			"scripts/**",
-			"entrypoints/**",
-			"*.json",
-			"*.ts"
+			"**",
+			"!!**/.claude",
+			"!!**/.beads",
+			"!!**/.output",
+			"!!**/.wxt",
+			"!!build",
+			"!!pnpm-lock.yaml",
+			"!!tools/ai/rules",
+			"!!tools/ai/specs",
+			"!!docs/ai",
+			"!!tools/ai/*.json"
 		]
 	},
 	"formatter": {
-		"enabled": true,
-		"indentStyle": "tab"
-	},
-	"linter": {
-		"enabled": true,
-		"rules": {
-			"preset": "recommended"
-		}
+		"indentStyle": "tab",
+		"lineWidth": 120
 	},
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "double"
 		}
 	},
-	"assist": {
-		"enabled": true,
-		"actions": {
-			"source": {
-				"organizeImports": "on"
+	"html": {
+		"formatter": {
+			"enabled": true
+		}
+	},
+	"linter": {
+		"domains": {
+			"project": "recommended",
+			"types": "recommended",
+			"test": "recommended"
+		},
+		"rules": {
+			"preset": "recommended",
+			"complexity": {
+				"noExcessiveCognitiveComplexity": {
+					"level": "error",
+					"options": {
+						"maxAllowedComplexity": 15
+					}
+				},
+				"noExcessiveLinesPerFunction": {
+					"level": "error",
+					"options": {
+						"maxLines": 80,
+						"skipBlankLines": true
+					}
+				}
+			},
+			"correctness": {
+				"noUndeclaredVariables": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnusedImports": "error",
+				"noUnusedInstantiation": "error",
+				"noUnusedPrivateClassMembers": "error",
+				"noUnusedVariables": "error",
+				"useJsonImportAttributes": "error"
+			},
+			"nursery": {
+				"noExcessiveNestedBlocks": "error",
+				"noFloatingPromises": "error",
+				"noMisusedPromises": "error",
+				"noUselessAssignment": "error",
+				"useAwaitThenable": "error",
+				"useExhaustiveSwitchCases": "error"
+			},
+			"performance": {
+				"noBarrelFile": "error",
+				"noReExportAll": "error"
+			},
+			"style": {
+				"noDefaultExport": "error",
+				"noDescendingSpecificity": "off",
+				"noExcessiveLinesPerFile": {
+					"level": "error",
+					"options": {
+						"maxLines": 400,
+						"skipBlankLines": true
+					}
+				},
+				"noNestedTernary": "error",
+				"noNonNullAssertion": "error",
+				"noParameterAssign": "error",
+				"noProcessEnv": "error",
+				"useThrowOnlyError": "error"
+			},
+			"suspicious": {
+				"noConsole": "error",
+				"noDuplicateSelectors": "error",
+				"noEmptyBlockStatements": "error",
+				"noEvolvingTypes": "error",
+				"noExplicitAny": "error",
+				"noImportCycles": {
+					"level": "error",
+					"options": {
+						"ignoreTypes": false
+					}
+				},
+				"noShadow": "error",
+				"noUnusedExpressions": "error",
+				"noApproximativeNumericConstant": "off"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["*.config.ts", "entrypoints/**", "tools/ai/checks/*.config.js"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noDefaultExport": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["scripts/**", "tools/**", "playwright.config.ts", "tests/support/**", "tests/e2e/support/**"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noConsole": "off"
+					},
+					"style": {
+						"noProcessEnv": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["tools/ai/checks/**"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveCognitiveComplexity": "off"
+					},
+					"nursery": {
+						"noExcessiveNestedBlocks": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/log/log.ts"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noConsole": "off"
+					}
+				}
+			}
+		}
+	],
+	"plugins": []
 }

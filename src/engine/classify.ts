@@ -4,10 +4,7 @@ const PROSE =
 	/\.(md|mdx|markdown|rst|adoc|asciidoc|textile|org|pod|rdoc|rd|texi|texinfo|scrbl|rmd|qmd)(\.tpl|\.gotmpl|\.tmpl|\.j2|\.erb)?$/i;
 
 const any = (...parts: (string | RegExp)[]) =>
-	new RegExp(
-		parts.map((p) => (typeof p === "string" ? p : p.source)).join("|"),
-		"i",
-	);
+	new RegExp(parts.map((p) => (typeof p === "string" ? p : p.source)).join("|"), "i");
 
 const AGENTS = any(
 	/(^|\/)(CLAUDE|AGENTS|GEMINI|SKILL)(\.local)?\.md$/,
@@ -91,8 +88,7 @@ const SPEC_DOC = any(
 const PROMPTS = /(^|\/)prompts?\//i;
 
 /** SQL that reads data (dbt, sqlc) is code, not a change to the tables. */
-const SQL_CODE =
-	/(^|\/)(models|macros|analyses|queries)\/([^/]+\/)*(?!schema)[^/]+\.sql$/i;
+const SQL_CODE = /(^|\/)(models|macros|analyses|queries)\/([^/]+\/)*(?!schema)[^/]+\.sql$/i;
 /** A one-off rewrite of source code, not of a database. */
 const CODEMOD = /(^|\/)codemods?\//i;
 const SCHEMA = any(
@@ -169,15 +165,7 @@ export function globToRegExp(glob: string): RegExp {
 	let re = compiled.get(glob);
 	if (!re) {
 		const source = glob.replace(/\*\*\/|\*\*|\*|\?|[.+^${}()|[\]\\]/g, (t) =>
-			t === "**/"
-				? "(?:.*/)?"
-				: t === "**"
-					? ".*"
-					: t === "*"
-						? "[^/]*"
-						: t === "?"
-							? "[^/]"
-							: `\\${t}`,
+			t === "**/" ? "(?:.*/)?" : t === "**" ? ".*" : t === "*" ? "[^/]*" : t === "?" ? "[^/]" : `\\${t}`,
 		);
 		re = new RegExp(`^${source}$`);
 		compiled.set(glob, re);
@@ -189,25 +177,18 @@ export function globToRegExp(glob: string): RegExp {
 export function globProblem(glob: string): string {
 	if (/^\.?\//.test(glob))
 		return `Paths start at the repository root, so this never matches. Use ${glob.replace(/^\.?\/+/, "") || "**"}`;
-	if (glob.endsWith("/"))
-		return `This never matches a file. Use ${glob}** for the whole folder`;
+	if (glob.endsWith("/")) return `This never matches a file. Use ${glob}** for the whole folder`;
 	return "";
 }
 
 /** Tests and examples can hold whole projects, with manifests and lockfiles of their own. */
-export const isSideProject = (path: string) =>
-	TESTS.test(path) || EXAMPLES.test(path);
+export const isSideProject = (path: string) => TESTS.test(path) || EXAMPLES.test(path);
 
-export function classifyPath(
-	path: string,
-	overrides: PathOverride[] = [],
-): Bucket {
-	for (const o of overrides)
-		if (globToRegExp(o.glob).test(path)) return o.bucket;
+export function classifyPath(path: string, overrides: PathOverride[] = []): Bucket {
+	for (const o of overrides) if (globToRegExp(o.glob).test(path)) return o.bucket;
 
 	if (AGENTS.test(path)) return "agents";
-	if (path.startsWith(".github/workflows/") && !PROSE.test(path))
-		return TESTS.test(path) ? "tests" : "infra";
+	if (path.startsWith(".github/workflows/") && !PROSE.test(path)) return TESTS.test(path) ? "tests" : "infra";
 	if (THIRD_PARTY.test(path)) return "third-party";
 	if (GENERATED.test(path)) return "generated";
 
@@ -255,9 +236,5 @@ const SUBMODULE_ROW = /^Subproject commit [0-9a-f]{40}/;
 /** A submodule is a pinned version of another repository, not a file. */
 export function isSubmodule(file: DiffFile): boolean {
 	const rows = file.hunks[0]?.lines ?? [];
-	return (
-		rows.length > 0 &&
-		rows.length <= 2 &&
-		rows.every((l) => SUBMODULE_ROW.test(l.text))
-	);
+	return rows.length > 0 && rows.length <= 2 && rows.every((l) => SUBMODULE_ROW.test(l.text));
 }

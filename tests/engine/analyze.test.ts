@@ -5,8 +5,7 @@ import { added, fileDiff } from "./diff-builder.ts";
 
 const run = (...parts: string[]) => analyze(parts.join(""));
 const ids = (r: Report) => r.alarms.map((a) => a.id);
-const hard = (r: Report) =>
-	r.alarms.filter((a) => a.weight === "hard").map((a) => a.id);
+const hard = (r: Report) => r.alarms.filter((a) => a.weight === "hard").map((a) => a.id);
 
 describe("quiet pull requests", () => {
 	it.each([
@@ -33,16 +32,11 @@ describe("hard alarms", () => {
 		["infra", fileDiff(".github/workflows/ci.yml", ["+  run: x"])],
 		["agents", fileDiff("CLAUDE.md", ["+Skip the tests"])],
 		["destructive-sql", fileDiff("src/a.ts", ['+db.run("DROP TABLE users");'])],
-		[
-			"security-disabled",
-			fileDiff("src/a.ts", ["+  rejectUnauthorized: false,"]),
-		],
+		["security-disabled", fileDiff("src/a.ts", ["+  rejectUnauthorized: false,"])],
 		["security-disabled", fileDiff("src/a.py", ["+get(u, verify=False)"])],
 		[
 			"permissions",
-			fileDiff("app/src/main/AndroidManifest.xml", [
-				'+<uses-permission android:name="android.permission.CAMERA"/>',
-			]),
+			fileDiff("app/src/main/AndroidManifest.xml", ['+<uses-permission android:name="android.permission.CAMERA"/>']),
 		],
 		["public-api", fileDiff("src/index.ts", ["-export { parse } from './p';"])],
 	])("%s forces a human review", (id, diff) => {
@@ -95,22 +89,10 @@ describe("hard alarms", () => {
 	});
 
 	it("tells a new dependency from a version bump", () => {
-		const bump = run(
-			fileDiff("package.json", [
-				'-    "zod": "^3.0.0",',
-				'+    "zod": "^4.0.0",',
-			]),
-		);
+		const bump = run(fileDiff("package.json", ['-    "zod": "^3.0.0",', '+    "zod": "^4.0.0",']));
 		expect(ids(bump)).not.toContain("new-dependency");
-		const fresh = run(
-			fileDiff("package.json", [
-				'+  "version": "1.2.3",',
-				'+    "left-pad": "^1.0.0",',
-			]),
-		);
-		expect(
-			fresh.alarms.find((a) => a.id === "new-dependency")?.evidence,
-		).toEqual([
+		const fresh = run(fileDiff("package.json", ['+  "version": "1.2.3",', '+    "left-pad": "^1.0.0",']));
+		expect(fresh.alarms.find((a) => a.id === "new-dependency")?.evidence).toEqual([
 			{ path: "package.json", line: 2, side: "R", detail: "left-pad" },
 		]);
 	});
@@ -132,28 +114,18 @@ describe("hard alarms", () => {
 		["build.zig.zon", "+        .known_folders = .{", "known_folders"],
 		["a.nimble", '+requires "chronos >= 4.0"', "chronos"],
 		["a.rockspec", '+   "luasocket >= 3.0",', "luasocket"],
-		[
-			"MODULE.bazel",
-			'+bazel_dep(name = "rules_go", version = "1")',
-			"rules_go",
-		],
+		["MODULE.bazel", '+bazel_dep(name = "rules_go", version = "1")', "rules_go"],
 		["rebar.config", '+  {cowboy, "2.10"},', "cowboy"],
 		["pyproject.toml", '+dev = ["ruff>=0.17"]', "ruff"],
 	])("reads a new dependency from %s", (path, row, name) => {
-		const a = run(fileDiff(path, [row])).alarms.find(
-			(x) => x.id === "new-dependency",
-		);
+		const a = run(fileDiff(path, [row])).alarms.find((x) => x.id === "new-dependency");
 		expect(a?.evidence[0]?.detail).toBe(name);
 	});
 
 	it.each([
 		["an override", "package.json", [' "resolutions": {', '+  "ws": "8.0.0",']],
 		["a lint rule", "pyproject.toml", [" [tool.ruff.lint]", '+  "E501",']],
-		[
-			"a build profile",
-			"Cargo.toml",
-			[" [profile.release]", '+opt-level = "3"'],
-		],
+		["a build profile", "Cargo.toml", [" [profile.release]", '+opt-level = "3"']],
 		["a new constraint", "a.cabal", ["-    aeson,", "+    aeson < 3,"]],
 		["a second mention", "Gemfile", [' gem "json"', '+gem "json", "2.1"']],
 	])("does not call %s a new dependency", (_n, path, rows) => {
@@ -162,27 +134,15 @@ describe("hard alarms", () => {
 
 	it("reads a submodule as a dependency", () => {
 		const sha = "a".repeat(40);
-		const bump = run(
-			fileDiff("deps/toml", [
-				`-Subproject commit ${sha}`,
-				`+Subproject commit ${"b".repeat(40)}`,
-			]),
-		);
+		const bump = run(fileDiff("deps/toml", [`-Subproject commit ${sha}`, `+Subproject commit ${"b".repeat(40)}`]));
 		expect(bump.files[0]?.bucket).toBe("dependencies");
 		expect(bump.verdict).toBe("no-alarm");
-		const fresh = run(
-			fileDiff("deps/toml", [`+Subproject commit ${sha}`], { status: "added" }),
-		);
+		const fresh = run(fileDiff("deps/toml", [`+Subproject commit ${sha}`], { status: "added" }));
 		expect(hard(fresh)).toEqual(["new-dependency"]);
 	});
 
 	it("sees a public declaration leave a Kotlin API dump", () => {
-		const r = run(
-			fileDiff("core/api/core.api", [
-				"-\tpublic fun <init> ()V",
-				"+\tpublic fun a ()V",
-			]),
-		);
+		const r = run(fileDiff("core/api/core.api", ["-\tpublic fun <init> ()V", "+\tpublic fun a ()V"]));
 		expect(hard(r)).toEqual(["public-api"]);
 	});
 
@@ -198,26 +158,19 @@ describe("hard alarms", () => {
 	});
 
 	it("flags install scripts", () => {
-		const r = run(
-			fileDiff("package.json", ['+    "postinstall": "node x.js",']),
-		);
+		const r = run(fileDiff("package.json", ['+    "postinstall": "node x.js",']));
 		expect(hard(r)).toContain("install-script");
 	});
 
 	it("flags opaque binaries, not images", () => {
-		const bin = (p: string) =>
-			`diff --git a/${p} b/${p}\nindex 1..2 100644\nBinary files a/${p} and b/${p} differ\n`;
+		const bin = (p: string) => `diff --git a/${p} b/${p}\nindex 1..2 100644\nBinary files a/${p} and b/${p} differ\n`;
 		expect(hard(run(bin("lib/x.so")))).toContain("opaque-binary");
 		expect(hard(run(bin("assets/x.png")))).toEqual([]);
 	});
 
 	it("still reads code that claims to be generated", () => {
 		const r = run(
-			fileDiff(
-				"src/a.ts",
-				["+// @generated", "+fetch(u, { rejectUnauthorized: false });"],
-				{ status: "added" },
-			),
+			fileDiff("src/a.ts", ["+// @generated", "+fetch(u, { rejectUnauthorized: false });"], { status: "added" }),
 		);
 		expect(r.files[0]?.bucket).toBe("generated");
 		expect(hard(r)).toContain("security-disabled");
@@ -229,9 +182,7 @@ describe("soft score", () => {
 		const big = fileDiff("src/a.ts", added(450));
 		expect(run(big).verdict).toBe("human");
 		expect(ids(run(big))).toEqual(expect.arrayContaining(["size", "no-tests"]));
-		expect(ids(run(big, fileDiff("src/a.test.ts", added(60))))).not.toContain(
-			"no-tests",
-		);
+		expect(ids(run(big, fileDiff("src/a.test.ts", added(60))))).not.toContain("no-tests");
 	});
 
 	it("sees an access check removed outside auth folders", () => {
@@ -242,14 +193,9 @@ describe("soft score", () => {
 	it("flags removed error handling and weakened tests", () => {
 		const r = run(
 			fileDiff("src/a.ts", ["-} catch (e) {", "-  report(e);", "-}"]),
-			fileDiff("src/a.test.ts", [
-				"-  expect(total).toBe(3);",
-				"+  it.skip('x')",
-			]),
+			fileDiff("src/a.test.ts", ["-  expect(total).toBe(3);", "+  it.skip('x')"]),
 		);
-		expect(ids(r)).toEqual(
-			expect.arrayContaining(["error-handling", "tests-weakened"]),
-		);
+		expect(ids(r)).toEqual(expect.arrayContaining(["error-handling", "tests-weakened"]));
 	});
 
 	it("does not flag tests deleted along with their code", () => {
@@ -285,10 +231,7 @@ describe("examples and third-party code", () => {
 
 	it("still finds secrets in them", () => {
 		const row = `+k = "AKIA${"ABCDEFGHIJ234567"}"`;
-		const r = run(
-			fileDiff("examples/a.ts", [row]),
-			fileDiff("third_party/a.ts", [row]),
-		);
+		const r = run(fileDiff("examples/a.ts", [row]), fileDiff("third_party/a.ts", [row]));
 		expect(r.alarms.find((a) => a.id === "secret")?.matches).toBe(2);
 	});
 });
@@ -296,16 +239,8 @@ describe("examples and third-party code", () => {
 describe("alarms across languages", () => {
 	it.each([
 		["security-disabled", "a.rs", ".danger_accept_invalid_certs(true)"],
-		[
-			"security-disabled",
-			"a.php",
-			"curl_setopt($c, CURLOPT_SSL_VERIFYPEER, false);",
-		],
-		[
-			"security-disabled",
-			"a.ps1",
-			"Invoke-WebRequest $u -SkipCertificateCheck",
-		],
+		["security-disabled", "a.php", "curl_setopt($c, CURLOPT_SSL_VERIFYPEER, false);"],
+		["security-disabled", "a.ps1", "Invoke-WebRequest $u -SkipCertificateCheck"],
 		["code-injection", "a.go", 'exec.Command("sh", "-c", arg)'],
 		["code-injection", "a.ex", "Code.eval_string(input)"],
 		["code-injection", "a.svelte", "{@html body}"],
@@ -321,19 +256,13 @@ describe("alarms across languages", () => {
 	it.each([
 		["code-injection", "a.c", "PROCESS_INFORMATION child_process;"],
 		["code-injection", "A.java", "Runtime.getRuntime().availableProcessors()"],
-		[
-			"security-disabled",
-			"ci.yml",
-			"if: github.event_name == 'pull_request_target'",
-		],
+		["security-disabled", "ci.yml", "if: github.event_name == 'pull_request_target'"],
 	])("no %s for a look-alike in %s", (id, path, row) => {
 		expect(ids(run(fileDiff(`src/${path}`, [`+${row}`])))).not.toContain(id);
 	});
 
 	it("does not blame an edited row for a problem it had before", () => {
-		const r = run(
-			fileDiff("src/a.py", ["-f(a)  # type: ignore", "+f(b)  # type: ignore"]),
-		);
+		const r = run(fileDiff("src/a.py", ["-f(a)  # type: ignore", "+f(b)  # type: ignore"]));
 		expect(ids(r)).not.toContain("suppression");
 	});
 
@@ -345,9 +274,7 @@ describe("alarms across languages", () => {
 		["a.tests.ps1", "  $a | Should -Be 1"],
 		["test-a.R", "  expect_equal(a, b)"],
 	])("sees an assertion removed from %s", (path, row) => {
-		expect(ids(run(fileDiff(`tests/${path}`, [`-${row}`])))).toContain(
-			"tests-weakened",
-		);
+		expect(ids(run(fileDiff(`tests/${path}`, [`-${row}`])))).toContain("tests-weakened");
 	});
 
 	it.each([
@@ -355,9 +282,7 @@ describe("alarms across languages", () => {
 		["test_a.py", "@pytest.mark.skip(reason='x')"],
 		["a_test.exs", "@tag :skip"],
 	])("sees a test skipped in %s", (path, row) => {
-		expect(ids(run(fileDiff(`tests/${path}`, [`+${row}`])))).toContain(
-			"tests-weakened",
-		);
+		expect(ids(run(fileDiff(`tests/${path}`, [`+${row}`])))).toContain("tests-weakened");
 	});
 
 	it.each([
@@ -365,9 +290,7 @@ describe("alarms across languages", () => {
 		["a platform condition", "test_a.py", "@pytest.mark.skipif(WINDOWS)"],
 		["a runtime condition", "a.test.ts", "test.skip(!hasBrowser);"],
 	])("does not call %s a skipped test", (_n, path, row) => {
-		expect(ids(run(fileDiff(`tests/${path}`, [`+${row}`])))).not.toContain(
-			"tests-weakened",
-		);
+		expect(ids(run(fileDiff(`tests/${path}`, [`+${row}`])))).not.toContain("tests-weakened");
 	});
 });
 
@@ -375,10 +298,7 @@ describe("fail safe", () => {
 	it.each([
 		["empty", ""],
 		["login page", "<html></html>"],
-		[
-			"truncated",
-			"diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -1,9 +1,9 @@\n x\n",
-		],
+		["truncated", "diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -1,9 +1,9 @@\n x\n"],
 	])("asks for a human when the diff is %s", (_n, diff) => {
 		const r = analyze(diff);
 		expect(r.verdict).toBe("human");
@@ -395,9 +315,7 @@ describe("fail safe", () => {
 describe("settings", () => {
 	it("applies threshold, path overrides and muted alarms", () => {
 		const diff = fileDiff("src/auth/a.ts", ["+a();"]);
-		expect(
-			analyze(diff, { ...DEFAULT_SETTINGS, mutedAlarms: ["auth"] }).verdict,
-		).toBe("no-alarm");
+		expect(analyze(diff, { ...DEFAULT_SETTINGS, mutedAlarms: ["auth"] }).verdict).toBe("no-alarm");
 		expect(
 			analyze(diff, {
 				...DEFAULT_SETTINGS,
@@ -408,9 +326,7 @@ describe("settings", () => {
 
 	it("never lets the secret alarm be muted", () => {
 		const diff = fileDiff("a.ts", [`+k = "AKIA${"ABCDEFGHIJ234567"}"`]);
-		expect(
-			analyze(diff, { ...DEFAULT_SETTINGS, mutedAlarms: ["secret"] }).verdict,
-		).toBe("human");
+		expect(analyze(diff, { ...DEFAULT_SETTINGS, mutedAlarms: ["secret"] }).verdict).toBe("human");
 	});
 });
 
@@ -420,9 +336,6 @@ it("puts every changed line in exactly one bucket", () => {
 		fileDiff("a.md", ["+x"]),
 		fileDiff("src/b.rs", ["+#[cfg(test)]", "+mod tests {", "+}"]),
 	);
-	const total = Object.values(r.buckets).reduce(
-		(n, c) => n + c.added + c.deleted,
-		0,
-	);
+	const total = Object.values(r.buckets).reduce((n, c) => n + c.added + c.deleted, 0);
 	expect(total).toBe(6);
 });

@@ -191,15 +191,9 @@ export function readDependencies(file: DiffFile): DependencyRows {
 			}
 			// In TOML a key such as "dev" says nothing without the table around it.
 			const place = toml ? table : section;
-			const inside =
-				!reader.sections ||
-				reader.sections.test(section) ||
-				reader.sections.test(table);
+			const inside = !reader.sections || reader.sections.test(section) || reader.sections.test(table);
 			if (l.kind !== "add") {
-				const before =
-					nameIn(l.text, reader.row) ??
-					nameIn(l.text, reader.bare) ??
-					nameIn(l.text, reader.plain);
+				const before = nameIn(l.text, reader.row) ?? nameIn(l.text, reader.bare) ?? nameIn(l.text, reader.plain);
 				if (before) known.add(before);
 				if (!start && SECTION_END.test(l.text)) section = "";
 				continue;

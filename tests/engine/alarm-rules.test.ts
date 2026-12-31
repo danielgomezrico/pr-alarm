@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	ALARM_RULES,
-	type AlarmId,
-	type AlarmRule,
-} from "../../src/engine/alarms.ts";
+import { ALARM_RULES, type AlarmId, type AlarmRule } from "../../src/engine/alarms.ts";
 import { analyze } from "../../src/engine/analyze.ts";
 import { added, fileDiff } from "./diff-builder.ts";
 
@@ -15,12 +11,9 @@ const PLACES: Partial<Record<AlarmId, string>> = {
 	permissions: "app/AndroidManifest.xml",
 	"tests-weakened": "src/app.test.ts",
 };
-const alarm = (diff: string, id: AlarmId) =>
-	analyze(diff).alarms.find((a) => a.id === id);
+const alarm = (diff: string, id: AlarmId) => analyze(diff).alarms.find((a) => a.id === id);
 const files = (n: number, folders: number) =>
-	Array.from({ length: n }, (_, i) =>
-		fileDiff(`src/f${i % folders}/a${i}.ts`, ["+run();"]),
-	).join("");
+	Array.from({ length: n }, (_, i) => fileDiff(`src/f${i % folders}/a${i}.ts`, ["+run();"])).join("");
 
 describe("examples on the settings page raise their own alarm", () => {
 	it.each(rules.filter(([, r]) => !Array.isArray(r.weight)))("%s", (id, r) => {
@@ -34,18 +27,8 @@ describe("examples on the settings page raise their own alarm", () => {
 	});
 
 	it.each<[AlarmId, string, string, string]>([
-		[
-			"no-tests",
-			fileDiff("src/a.ts", added(19)),
-			fileDiff("src/a.ts", added(20)),
-			fileDiff("src/a.ts", added(900)),
-		],
-		[
-			"size",
-			fileDiff("src/a.ts", added(49)),
-			fileDiff("src/a.ts", added(50)),
-			fileDiff("src/a.ts", added(900)),
-		],
+		["no-tests", fileDiff("src/a.ts", added(19)), fileDiff("src/a.ts", added(20)), fileDiff("src/a.ts", added(900))],
+		["size", fileDiff("src/a.ts", added(49)), fileDiff("src/a.ts", added(50)), fileDiff("src/a.ts", added(900))],
 		["spread", files(9, 4), files(10, 4), files(25, 5)],
 		["spread", files(4, 4), files(5, 5), files(25, 5)],
 	])("%s: below, at the start and at the top", (id, below, start, top) => {

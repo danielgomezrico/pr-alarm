@@ -19,21 +19,17 @@ const TUNE = new Set([
 	"angular/angular",
 ]);
 const split = process.argv[2] ?? "all";
-const samples: Sample[] = JSON.parse(
-	readFileSync(".calibration/samples.json", "utf8"),
-);
+const samples: Sample[] = JSON.parse(readFileSync(".calibration/samples.json", "utf8"));
 const scored: { s: Sample; r: Report }[] = [];
 for (const s of samples) {
 	if (split !== "all" && TUNE.has(s.repo) !== (split === "tune")) continue;
 	const file = `.calibration/${s.repo.replace("/", "_")}_${s.number}.diff`;
-	if (existsSync(file))
-		scored.push({ s, r: analyze(readFileSync(file, "utf8")) });
+	if (existsSync(file)) scored.push({ s, r: analyze(readFileSync(file, "utf8")) });
 }
 const bad = scored.filter((x) => x.s.reverted);
 const ok = scored.filter((x) => !x.s.reverted);
 const pct = (n: number, d: number) => `${((100 * n) / d).toFixed(0)}%`;
-const isHard = (r: Report) =>
-	r.problem !== null || r.alarms.some((a) => a.weight === "hard");
+const isHard = (r: Report) => r.problem !== null || r.alarms.some((a) => a.weight === "hard");
 
 console.log(`${split}: ${bad.length} reverted, ${ok.length} ordinary`);
 for (const t of [3, 4, 5, 6, 7, 8, 10]) {
@@ -47,8 +43,7 @@ console.log(
 );
 
 const lines = (r: Report) => r.effective.added + r.effective.deleted;
-const raw = (r: Report) =>
-	Object.values(r.buckets).reduce((n, c) => n + c.added + c.deleted, 0);
+const raw = (r: Report) => Object.values(r.buckets).reduce((n, c) => n + c.added + c.deleted, 0);
 const SIGNALS: Record<string, (r: Report) => number> = {
 	"raw lines": raw,
 	"production lines": lines,
@@ -68,16 +63,13 @@ for (const [name, value] of Object.entries(SIGNALS)) {
 		}
 	console.log(`${name.padEnd(18)}${(wins / pairs).toFixed(2)}`);
 }
-const shares = scored
-	.map((x) => lines(x.r) / (raw(x.r) || 1))
-	.sort((a, b) => a - b);
+const shares = scored.map((x) => lines(x.r) / (raw(x.r) || 1)).sort((a, b) => a - b);
 console.log(
 	`\nproduction share of a PR, median ${pct(shares[shares.length >> 1] ?? 0, 1)}; without production changes ${scored.filter((x) => !lines(x.r)).length} of ${scored.length}`,
 );
 
 const ids = new Set(scored.flatMap((x) => x.r.alarms.map((a) => a.id)));
-const rate = (xs: typeof scored, id: string) =>
-	xs.filter((x) => x.r.alarms.some((a) => a.id === id)).length;
+const rate = (xs: typeof scored, id: string) => xs.filter((x) => x.r.alarms.some((a) => a.id === id)).length;
 console.log("\nalarm              reverted  ordinary");
 for (const id of [...ids].sort((a, b) => rate(ok, b) - rate(ok, a)))
 	console.log(
@@ -94,10 +86,7 @@ if (process.argv.includes("--false"))
 		console.log(
 			`${s.repo}#${s.number} ${r.alarms
 				.filter((a) => a.weight === "hard")
-				.map(
-					(a) =>
-						`${a.id}:${a.evidence[0]?.path}:${a.evidence[0]?.detail ?? ""}`,
-				)
+				.map((a) => `${a.id}:${a.evidence[0]?.path}:${a.evidence[0]?.detail ?? ""}`)
 				.join(" | ")
 				.slice(0, 200)}`,
 		);

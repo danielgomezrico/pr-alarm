@@ -1,39 +1,138 @@
 <!doctype html>
-<meta charset="utf-8">
-<!-- Source of the store pictures: open with ?n=1..5 at 1280x800, or ?n=tile at 440x280. -->
-<style>
-	* { box-sizing: border-box; margin: 0; }
-	body { width: 100vw; height: 100vh; overflow: hidden; position: relative; color: #1f2328; background: linear-gradient(135deg, #fff8f2, #ffe3cc); font-family: -apple-system, "Segoe UI", sans-serif; }
-	.words { position: absolute; left: 64px; top: 0; bottom: 0; width: 400px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
-	.words img { width: 80px; margin-left: -10px; }
-	h1 { font-size: 50px; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
-	p { font-size: 23px; line-height: 1.42; color: #59636e; text-wrap: pretty; }
-	.view { position: absolute; background-repeat: no-repeat; background-color: #fff; border: 1px solid #d1d9e0; border-radius: 16px; box-shadow: 0 24px 60px #7a320033; }
-	.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-	.tile img { width: 128px; }
-	.tile h1 { font-size: 40px; }
-	.tile p { font-size: 19px; margin-top: 6px; color: #1f2328; }
-</style>
-<body><script>
-	const SHOTS = {
-		1: ["Know which PRs need your eyes", "Says when a human review is advised, and links to the lines that caused it.", "human-review", 60, 204, 964, 1016],
-		2: ["See the real size of a diff", "Tests, docs, generated files, moved lines and formatting don't count.", "no-alarm", 60, 204, 964, 590],
-		3: ["Every reason, spelled out", "Rules and points you can read. No AI guessing.", "points", 60, 204, 964, 833],
-		4: ["Hide everything but production", "One click in Files changed leaves only the code that ships.", "production-only", 40, 190, 1130, 880],
-		5: ["Your rules, your limit", "Set paths and alarms everywhere or per repository.", "rules", 184, 142, 2164, 1996],
-	};
-	const n = new URLSearchParams(location.search).get("n");
-	if (n === "tile") {
-		document.body.className = "tile";
-		document.body.innerHTML = '<img src="icon.svg"><h1>PR Alarm</h1><p>Know which PRs need your eyes</p>';
-	} else {
-		const [title, text, picture, x, y, w, h] = SHOTS[n];
-		const width = 720, scale = width / w, height = h * scale, top = Math.max(56, (800 - height) / 2);
-		document.body.innerHTML = `<div class="words"><img src="icon.svg"><h1>${title}</h1><p>${text}</p></div><div class="view"></div>`;
-		Object.assign(document.querySelector(".view").style, {
-			left: "512px", top: `${top}px`, width: `${width}px`, height: `${height}px`,
-			backgroundImage: `url(../pictures/${picture}.png)`,
-			backgroundSize: `${2520 * scale}px auto`, backgroundPosition: `${-x * scale}px ${-y * scale}px`,
-		});
-	}
-</script>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<title>Pictures of the store</title>
+		<style>
+		* {
+			box-sizing: border-box;
+			margin: 0;
+		}
+		body {
+			width: 100vw;
+			height: 100vh;
+			overflow: hidden;
+			position: relative;
+			color: #1f2328;
+			background: linear-gradient(135deg, #fff8f2, #ffe3cc);
+			font-family: -apple-system, "Segoe UI", sans-serif;
+		}
+		.words {
+			position: absolute;
+			left: 64px;
+			top: 0;
+			bottom: 0;
+			width: 400px;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			gap: 20px;
+		}
+		.words img {
+			width: 80px;
+			margin-left: -10px;
+		}
+		h1 {
+			font-size: 50px;
+			line-height: 1.08;
+			letter-spacing: -0.025em;
+			text-wrap: balance;
+		}
+		p {
+			font-size: 23px;
+			line-height: 1.42;
+			color: #59636e;
+			text-wrap: pretty;
+		}
+		.view {
+			position: absolute;
+			background-repeat: no-repeat;
+			background-color: #fff;
+			border: 1px solid #d1d9e0;
+			border-radius: 16px;
+			box-shadow: 0 24px 60px #7a320033;
+		}
+		.tile {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+		}
+		.tile img {
+			width: 128px;
+		}
+		.tile h1 {
+			font-size: 40px;
+		}
+		.tile p {
+			font-size: 19px;
+			margin-top: 6px;
+			color: #1f2328;
+		}
+		</style>
+	</head>
+	<body>
+		<script>
+		const SHOTS = {
+			1: [
+				"Know which PRs need your eyes",
+				"Says when a human review is advised, and links to the lines that caused it.",
+				"human-review",
+				60,
+				204,
+				964,
+				1016,
+			],
+			2: [
+				"See the real size of a diff",
+				"Tests, docs, generated files, moved lines and formatting don't count.",
+				"no-alarm",
+				60,
+				204,
+				964,
+				590,
+			],
+			3: ["Every reason, spelled out", "Rules and points you can read. No AI guessing.", "points", 60, 204, 964, 833],
+			4: [
+				"Hide everything but production",
+				"One click in Files changed leaves only the code that ships.",
+				"production-only",
+				40,
+				190,
+				1130,
+				880,
+			],
+			5: [
+				"Your rules, your limit",
+				"Set paths and alarms everywhere or per repository.",
+				"rules",
+				184,
+				142,
+				2164,
+				1996,
+			],
+		};
+		const n = new URLSearchParams(location.search).get("n");
+		if (n === "tile") {
+			document.body.className = "tile";
+			document.body.innerHTML = '<img src="icon.svg"><h1>PR Alarm</h1><p>Know which PRs need your eyes</p>';
+		} else {
+			const [title, text, picture, x, y, w, h] = SHOTS[n];
+			const width = 720,
+				scale = width / w,
+				height = h * scale,
+				top = Math.max(56, (800 - height) / 2);
+			document.body.innerHTML = `<div class="words"><img src="icon.svg"><h1>${title}</h1><p>${text}</p></div><div class="view"></div>`;
+			Object.assign(document.querySelector(".view").style, {
+				left: "512px",
+				top: `${top}px`,
+				width: `${width}px`,
+				height: `${height}px`,
+				backgroundImage: `url(../pictures/${picture}.png)`,
+				backgroundSize: `${2520 * scale}px auto`,
+				backgroundPosition: `${-x * scale}px ${-y * scale}px`,
+			});
+		}
+		</script>
+	</body>
+</html>

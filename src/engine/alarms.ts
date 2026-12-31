@@ -184,8 +184,7 @@ function range(steps: Steps, extra = 0): Range {
 	return [Math.min(...points), Math.max(...points) + extra];
 }
 
-const step = (n: number, steps: Steps) =>
-	steps.find(([min]) => n >= min)?.[1] ?? 0;
+const step = (n: number, steps: Steps) => steps.find(([min]) => n >= min)?.[1] ?? 0;
 
 const MAX_EVIDENCE = 3;
 
@@ -203,11 +202,7 @@ class Collector {
 		if (a.evidence.length < MAX_EVIDENCE) a.evidence.push(evidence);
 	}
 
-	measure(
-		id: MeasuredId,
-		points: number,
-		title: string = ALARM_RULES[id].title,
-	): void {
+	measure(id: MeasuredId, points: number, title: string = ALARM_RULES[id].title): void {
 		if (points)
 			this.alarms.set(id, {
 				id,
@@ -246,9 +241,7 @@ const SENSITIVE: [id: FixedId, words: Set<string>][] = [
 	[
 		"payments",
 		new Set(
-			"payment payments billing invoice invoices stripe paypal refund refunds payout payouts wallet pricing".split(
-				" ",
-			),
+			"payment payments billing invoice invoices stripe paypal refund refunds payout payouts wallet pricing".split(" "),
 		),
 	],
 ];
@@ -259,8 +252,7 @@ function sensitiveTopic(path: string): FixedId | null {
 	if (ACCESS_RULES.test(path)) return "auth";
 	if (STYLE.test(path)) return null;
 	const parts = path.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+\d*|\d+/g) ?? [];
-	for (const [id, set] of SENSITIVE)
-		if (parts.some((p) => set.has(p.toLowerCase()))) return id;
+	for (const [id, set] of SENSITIVE) if (parts.some((p) => set.has(p.toLowerCase()))) return id;
 	return null;
 }
 
@@ -311,8 +303,7 @@ const ADDED: PatternRule[] = [
 	},
 	{
 		id: "error-handling",
-		pattern:
-			/\bcatch\s*(\([^)]*\))?\s*\{\s*\}|\bexcept\b[^:]*:\s*pass\b|\brescue\s+nil\b|\bcatch\s*\{\s*\}/,
+		pattern: /\bcatch\s*(\([^)]*\))?\s*\{\s*\}|\bexcept\b[^:]*:\s*pass\b|\brescue\s+nil\b|\bcatch\s*\{\s*\}/,
 	},
 	{
 		id: "concurrency",
@@ -328,8 +319,7 @@ const ADDED: PatternRule[] = [
 
 const ACCESS_CHECK =
 	/\b(is_?authenticated|is_?authorized|authenticate|authorize|requires?_?(auth|login|admin|owner|role|permission)\w*|(has|check|verify)_?(permission|access|role|token|signature)s?|login_required|permission_classes|preauthorize|rolesallowed|allowanonymous)\b/i;
-const CATCH =
-	/\bcatch\b\s*[({]|\.catch\(|\bexcept\b.*:|\brescue\b|\bif err != nil\b|\bon \w+ catch\b/;
+const CATCH = /\bcatch\b\s*[({]|\.catch\(|\bexcept\b.*:|\brescue\b|\bif err != nil\b|\bon \w+ catch\b/;
 const ASSERTION =
 	/\b(expect(_[a-z_]+)?|assert\w*!?|refute\w*|should|verify|require\.\w+|XCT(Assert\w*|Unwrap|Fail)|(EXPECT|ASSERT)_[A-Z_]+|REQUIRE\w*|CHECK\w*|Assert|doAssert\w*|is_deeply|cmp_ok)\s*[.(]|\b(assert|refute|doAssert|Should)\s|\bshould(Be|Not|Throw|Equal)\w*\b|\.(must|wont)_\w+|\b(Assert|Should)-\w+|@test(_throws)?\s|\(is\s+\(|\bt\.(Error|Fatal)f?\(/;
 /** Skips that depend on the platform ("skipif", "test.skip(!cond)") keep the test alive elsewhere. */
@@ -345,21 +335,13 @@ const ENTRYPOINT =
 /** Written by Kotlin's binary compatibility validator: one row per public declaration. */
 const API_DUMP = /(^|\/)api\/.+(?<!\.klib)\.api$/;
 /** An edited row that had the same problem before does not add one. */
-const NET_NEW: ReadonlySet<FixedId> = new Set([
-	"error-handling",
-	"suppression",
-]);
+const NET_NEW: ReadonlySet<FixedId> = new Set(["error-handling", "suppression"]);
 
 const EXPORT_HINT = /\bexport\b|^pub\s|^(func|type) |^\s*(public|open)\s/;
 
 function exportedNames(row: string): string[] {
 	const list = /^\s*(?:export|pub use)\b[^{]*\{([^}]*)\}/.exec(row);
-	if (
-		list &&
-		!/^\s*export\s+(default\s+)?(const|function|class|interface|enum|async|abstract)/.test(
-			row,
-		)
-	)
+	if (list && !/^\s*export\s+(default\s+)?(const|function|class|interface|enum|async|abstract)/.test(row))
 		return (list[1] ?? "")
 			.split(",")
 			.map(
@@ -379,9 +361,7 @@ function exportedNames(row: string): string[] {
 		/^\s*export\s+(?:declare\s+)?(?:default\s+)?(?:async\s+)?(?:abstract\s+)?(?:const|let|var|function\*?|class|interface|type|enum|namespace)\s+([\w$]+)/.exec(
 			row,
 		) ??
-		/^pub\s+(?:async\s+)?(?:unsafe\s+)?(?:fn|struct|enum|trait|const|type|mod)\s+(\w+)/.exec(
-			row,
-		) ??
+		/^pub\s+(?:async\s+)?(?:unsafe\s+)?(?:fn|struct|enum|trait|const|type|mod)\s+(\w+)/.exec(row) ??
 		/^\s*(?:public|open)\s+(?:(?:final|static|class|indirect|abstract|sealed|data|suspend|inline|override)\s+)*(?:func|fun|struct|enum|protocol|actor|interface|object|typealias)\s+(\w+)/.exec(
 			row,
 		) ??
@@ -389,11 +369,7 @@ function exportedNames(row: string): string[] {
 	return one?.[1] ? [one[1]] : [];
 }
 
-export function raiseAlarms(
-	views: FileView[],
-	effective: Count,
-	testsAdded: number,
-): Alarm[] {
+export function raiseAlarms(views: FileView[], effective: Count, testsAdded: number): Alarm[] {
 	const c = new Collector();
 	const knownDeps = new Set<string>();
 	const addedDeps: [FileView, DiffLine, string][] = [];
@@ -416,39 +392,27 @@ export function raiseAlarms(
 			const { added, known } = readDependencies(v.file);
 			for (const name of known) knownDeps.add(name);
 			for (const [l, name] of added) addedDeps.push([v, l, name]);
-			if (status === "added" && isSubmodule(v.file))
-				c.add("new-dependency", { path, detail: path });
+			if (status === "added" && isSubmodule(v.file)) c.add("new-dependency", { path, detail: path });
 		}
 		if (API_DUMP.test(path)) {
 			const kept = new Set<string>();
 			const rows = v.hunks.flat();
 			for (const l of rows) if (l.kind === "add") kept.add(l.text.trim());
 			for (const l of rows)
-				if (
-					l.kind === "del" &&
-					/^\s*public\s/.test(l.text) &&
-					!kept.has(l.text.trim())
-				)
-					c.add("public-api", at(v, l));
+				if (l.kind === "del" && /^\s*public\s/.test(l.text) && !kept.has(l.text.trim())) c.add("public-api", at(v, l));
 		}
 		if (v.bucket === "third-party") c.add("vendored", { path });
 		if (v.bucket === "generated") {
 			if (LOCKFILE.test(path) && !isSideProject(path)) lockfiles.push(v);
 		}
-		if (
-			(binary || !v.hunks.length) &&
-			OPAQUE_BINARY.test(path) &&
-			status !== "deleted"
-		)
+		if ((binary || !v.hunks.length) && OPAQUE_BINARY.test(path) && status !== "deleted")
 			c.add("opaque-binary", { path });
-		if (status === "deleted" && v.bucket === "production")
-			productionDeleted = true;
+		if (status === "deleted" && v.bucket === "production") productionDeleted = true;
 
 		const code = v.bucket === "production" || v.selfDeclared;
 		const topic = code ? sensitiveTopic(path) : null;
 		const whole = WHOLE_BUCKET[v.bucket];
-		const scan =
-			code || ["config", "infra", "schema", "dependencies"].includes(v.bucket);
+		const scan = code || ["config", "infra", "schema", "dependencies"].includes(v.bucket);
 		let first: Line | null = null;
 		let live = false;
 		const had = new Map<FixedId, number>();
@@ -458,13 +422,7 @@ export function raiseAlarms(
 			for (const l of hunk) {
 				const { text } = l;
 				const add = l.kind === "add";
-				if (
-					add &&
-					text.length >= 20 &&
-					SECRETS.test(text) &&
-					!/EXAMPLE/.test(text)
-				)
-					c.add("secret", at(v, l));
+				if (add && text.length >= 20 && SECRETS.test(text) && !/EXAMPLE/.test(text)) c.add("secret", at(v, l));
 
 				if (l.bucket === "tests") {
 					if (ASSERTION.test(text)) {
@@ -479,12 +437,7 @@ export function raiseAlarms(
 				if (l.noise === "moved") continue;
 				live = true;
 
-				if (
-					add &&
-					/(^|\/)package\.json$/.test(path) &&
-					INSTALL_SCRIPT.test(text)
-				)
-					c.add("install-script", at(v, l));
+				if (add && /(^|\/)package\.json$/.test(path) && INSTALL_SCRIPT.test(text)) c.add("install-script", at(v, l));
 				if (!scan) continue;
 				for (const r of ADDED) {
 					if (!add && !NET_NEW.has(r.id)) continue;
@@ -512,8 +465,7 @@ export function raiseAlarms(
 			else c.add(id, evidence);
 		}
 		if (first && topic) c.add(topic, at(v, first));
-		if (whole && (first || binary || !v.hunks.length))
-			c.add(whole, first ? at(v, first) : { path });
+		if (whole && (first || binary || !v.hunks.length)) c.add(whole, first ? at(v, first) : { path });
 		if (first && v.bucket === "config") c.add("config", at(v, first));
 		if (live && v.bucket === "production") {
 			productionFiles++;
@@ -544,15 +496,10 @@ export function raiseAlarms(
 			});
 
 	const lines = effective.added + effective.deleted;
-	c.measure(
-		"size",
-		step(lines, SIZE_STEPS),
-		`${lines} production lines changed`,
-	);
+	c.measure("size", step(lines, SIZE_STEPS), `${lines} production lines changed`);
 	c.measure(
 		"spread",
-		step(productionFiles, SPREAD_STEPS) +
-			(folders.size >= SPREAD_FOLDERS ? 1 : 0),
+		step(productionFiles, SPREAD_STEPS) + (folders.size >= SPREAD_FOLDERS ? 1 : 0),
 		`Production changes spread over ${productionFiles} files`,
 	);
 	if (!testsAdded) c.measure("no-tests", step(effective.added, UNTESTED_STEPS));

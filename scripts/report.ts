@@ -23,8 +23,6 @@ for (const path of process.argv.slice(2)) {
 	);
 	for (const a of r.alarms) {
 		const e = a.evidence[0];
-		console.log(
-			`  [${a.weight}] ${a.id} x${a.matches} ${e ? `${e.path}:${e.line ?? ""} ${e.detail ?? ""}` : ""}`,
-		);
+		console.log(`  [${a.weight}] ${a.id} x${a.matches} ${e ? `${e.path}:${e.line ?? ""} ${e.detail ?? ""}` : ""}`);
 	}
 }

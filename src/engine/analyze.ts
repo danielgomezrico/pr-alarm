@@ -2,14 +2,7 @@ import { raiseAlarms } from "./alarms.ts";
 import { classifyPath, hasGeneratedMarker, isSubmodule } from "./classify.ts";
 import { markMoved, viewFile } from "./noise.ts";
 import { parseDiff } from "./parse.ts";
-import {
-	BUCKETS,
-	type Bucket,
-	type Count,
-	type Noise,
-	type Report,
-	type Settings,
-} from "./types.ts";
+import { BUCKETS, type Bucket, type Count, type Noise, type Report, type Settings } from "./types.ts";
 
 export const DEFAULT_SETTINGS: Settings = {
 	threshold: 6,
@@ -19,11 +12,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const UNMUTABLE: ReadonlySet<string> = new Set(["secret"]);
 
-export function analyze(
-	diff: string,
-	settings: Settings = DEFAULT_SETTINGS,
-	expectedFiles = 0,
-): Report {
+export function analyze(diff: string, settings: Settings = DEFAULT_SETTINGS, expectedFiles = 0): Report {
 	const parsed = parseDiff(diff);
 	let { problem } = parsed;
 	if (!problem && parsed.files.length < expectedFiles)
@@ -37,9 +26,7 @@ export function analyze(
 	});
 	markMoved(views);
 
-	const buckets = Object.fromEntries(
-		BUCKETS.map((b) => [b, { added: 0, deleted: 0 }]),
-	) as Record<Bucket, Count>;
+	const buckets = Object.fromEntries(BUCKETS.map((b) => [b, { added: 0, deleted: 0 }])) as Record<Bucket, Count>;
 	const effective: Count = { added: 0, deleted: 0 };
 	const noise: Record<Noise, number> = { moved: 0, whitespace: 0, comment: 0 };
 
@@ -62,20 +49,12 @@ export function analyze(
 		return { path, status, bucket: v.bucket, counts, effective: own };
 	});
 
-	const muted = new Set(
-		settings.mutedAlarms.filter((id) => !UNMUTABLE.has(id)),
-	);
+	const muted = new Set(settings.mutedAlarms.filter((id) => !UNMUTABLE.has(id)));
 	const alarms = raiseAlarms(views, effective, buckets.tests.added)
 		.filter((a) => !muted.has(a.id))
 		.sort((a, b) => rank(b.weight) - rank(a.weight));
-	const score = alarms.reduce(
-		(n, a) => n + (a.weight === "hard" ? 0 : a.weight),
-		0,
-	);
-	const human =
-		problem !== null ||
-		score >= settings.threshold ||
-		alarms.some((a) => a.weight === "hard");
+	const score = alarms.reduce((n, a) => n + (a.weight === "hard" ? 0 : a.weight), 0);
+	const human = problem !== null || score >= settings.threshold || alarms.some((a) => a.weight === "hard");
 
 	return {
 		verdict: human ? "human" : "no-alarm",

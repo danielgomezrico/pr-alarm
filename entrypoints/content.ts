@@ -1,11 +1,6 @@
 import { defineContentScript } from "wxt/utils/define-content-script";
 import { pullRequestFrom, pullRequestKey } from "../src/core/pull-request.ts";
-import {
-	onSettingsChanged,
-	openOptions,
-	requestPrefetch,
-	requestReport,
-} from "../src/platform/browser.ts";
+import { onSettingsChanged, openOptions, requestPrefetch, requestReport } from "../src/platform/browser.ts";
 import { PageController } from "../src/ui/page-controller.ts";
 
 const INTENT_MS = 150;

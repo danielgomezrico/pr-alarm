@@ -56,9 +56,7 @@ export class ReportService {
 		const runKey = `${key}@${req.head}/${req.expectedFiles}/${settingsKey}`;
 		let run = this.running.get(runKey);
 		if (!run) {
-			run = this.compute(key, req, settings, settingsKey).finally(() =>
-				this.running.delete(runKey),
-			);
+			run = this.compute(key, req, settings, settingsKey).finally(() => this.running.delete(runKey));
 			this.running.set(runKey, run);
 		}
 		return run;
@@ -84,16 +82,10 @@ export class ReportService {
 		return this.deps.now() - e.at < FRESH_MS;
 	}
 
-	private async compute(
-		key: string,
-		req: ReportRequest,
-		settings: Settings,
-		settingsKey: string,
-	): Promise<Report> {
+	private async compute(key: string, req: ReportRequest, settings: Settings, settingsKey: string): Promise<Report> {
 		const loaded = await loadDiff(this.deps.get, req.pr);
 		if (!loaded.ok) {
-			if (loaded.throttled)
-				this.pausedUntil = this.deps.now() + PREFETCH_PAUSE_MS;
+			if (loaded.throttled) this.pausedUntil = this.deps.now() + PREFETCH_PAUSE_MS;
 			return { ...analyze("", settings), problem: loaded.reason };
 		}
 		const report = analyze(loaded.diff, settings, req.expectedFiles);

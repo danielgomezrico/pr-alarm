@@ -5,8 +5,7 @@ const FILE_START = "diff --git ";
 
 export function parseDiff(text: string): ParsedDiff {
 	if (!text.trim()) return { files: [], problem: "The diff is empty" };
-	if (!text.startsWith(FILE_START))
-		return { files: [], problem: "The response is not a diff" };
+	if (!text.startsWith(FILE_START)) return { files: [], problem: "The response is not a diff" };
 
 	const rows = text.split("\n");
 	if (rows.at(-1) === "") rows.pop();
@@ -15,8 +14,7 @@ export function parseDiff(text: string): ParsedDiff {
 	let i = 0;
 	while (i < rows.length) {
 		const row = rows[i] ?? "";
-		if (!row.startsWith(FILE_START))
-			return { files, problem: `Unexpected content at diff line ${i + 1}` };
+		if (!row.startsWith(FILE_START)) return { files, problem: `Unexpected content at diff line ${i + 1}` };
 		const file = fileFromGitHeader(row);
 		files.push(file);
 		i++;
@@ -36,10 +34,8 @@ export function parseDiff(text: string): ParsedDiff {
 			} else if (h.startsWith("rename to ")) {
 				file.path = unquote(h.slice(10));
 				modeOrRename = true;
-			} else if (h.startsWith("new mode ") || h.startsWith("copy to "))
-				modeOrRename = true;
-			else if (h.startsWith("Binary files ") || h === "GIT binary patch")
-				file.binary = true;
+			} else if (h.startsWith("new mode ") || h.startsWith("copy to ")) modeOrRename = true;
+			else if (h.startsWith("Binary files ") || h === "GIT binary patch") file.binary = true;
 			else if (h.startsWith("--- ")) {
 				sawContentHeader = true;
 				const p = headerPath(h.slice(4), "a/");
@@ -52,15 +48,12 @@ export function parseDiff(text: string): ParsedDiff {
 
 		while (rows[i]?.startsWith("@@ ")) {
 			const read = readHunk(rows, i);
-			if (!read)
-				return { files, problem: `The diff is cut off in ${file.path}` };
+			if (!read) return { files, problem: `The diff is cut off in ${file.path}` };
 			file.hunks.push(read.hunk);
 			i = read.next;
 		}
 
-		const contentExpected =
-			sawContentHeader ||
-			(sawIndex && !modeOrRename && file.status === "modified");
+		const contentExpected = sawContentHeader || (sawIndex && !modeOrRename && file.status === "modified");
 		if (contentExpected && !file.binary && file.hunks.length === 0)
 			return { files, problem: `The diff is cut off in ${file.path}` };
 	}
@@ -68,10 +61,7 @@ export function parseDiff(text: string): ParsedDiff {
 }
 
 /** Row counts come from the hunk header, so content that looks like a header stays content. */
-function readHunk(
-	rows: string[],
-	start: number,
-): { hunk: Hunk; next: number } | null {
+function readHunk(rows: string[], start: number): { hunk: Hunk; next: number } | null {
 	const m = HUNK.exec(rows[start] ?? "");
 	if (!m) return null;
 	let oldLine = Number(m[1]);

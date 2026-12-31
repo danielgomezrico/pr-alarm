@@ -13,7 +13,15 @@
 		"types": ["node"],
 		"noEmit": true,
 		"allowImportingTsExtensions": true,
-		"erasableSyntaxOnly": true
+		"erasableSyntaxOnly": true,
+		"noImplicitOverride": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedSideEffectImports": true,
+		"allowUnreachableCode": false,
+		"allowUnusedLabels": false,
+		"exactOptionalPropertyTypes": true,
+		"resolveJsonModule": true
 	},
 	"include": ["src", "tests", "scripts", "entrypoints", "*.ts", ".wxt/wxt.d.ts"]
 }

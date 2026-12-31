@@ -6,29 +6,18 @@ const run = (...parts: string[]) => analyze(parts.join(""));
 
 describe("production noise", () => {
 	it("drops blank and re-indented lines", () => {
-		const r = run(
-			fileDiff("src/a.ts", ["-  foo(bar);", "+    foo(bar);", "+"]),
-		);
+		const r = run(fileDiff("src/a.ts", ["-  foo(bar);", "+    foo(bar);", "+"]));
 		expect(r.effective).toEqual({ added: 0, deleted: 0 });
 		expect(r.noise.whitespace).toBe(3);
 	});
 
 	it("drops a call re-wrapped over several lines", () => {
-		const r = run(
-			fileDiff("src/a.ts", [
-				"-foo(alpha, beta);",
-				"+foo(",
-				"+  alpha,",
-				"+  beta);",
-			]),
-		);
+		const r = run(fileDiff("src/a.ts", ["-foo(alpha, beta);", "+foo(", "+  alpha,", "+  beta);"]));
 		expect(r.effective).toEqual({ added: 0, deleted: 0 });
 	});
 
 	it("keeps indentation changes where indentation is syntax", () => {
-		const r = run(
-			fileDiff("src/a.py", ["-    charge(user)", "+        charge(user)"]),
-		);
+		const r = run(fileDiff("src/a.py", ["-    charge(user)", "+        charge(user)"]));
 		expect(r.effective).toEqual({ added: 1, deleted: 1 });
 	});
 
@@ -38,31 +27,18 @@ describe("production noise", () => {
 	});
 
 	it("drops comment lines and block comments", () => {
-		const r = run(
-			fileDiff("src/a.ts", [
-				"+// note",
-				"+/**",
-				"+ * details",
-				"+ */",
-				"+run();",
-			]),
-		);
+		const r = run(fileDiff("src/a.ts", ["+// note", "+/**", "+ * details", "+ */", "+run();"]));
 		expect(r.effective).toEqual({ added: 1, deleted: 0 });
 		expect(r.noise.comment).toBe(4);
 	});
 
 	it("keeps code that only looks like a comment", () => {
-		const r = run(
-			fileDiff("src/a.c", ["+*ptr = 5;", "+#include <x.h>"]),
-			fileDiff("src/a.ts", ["+/* tag */ run();"]),
-		);
+		const r = run(fileDiff("src/a.c", ["+*ptr = 5;", "+#include <x.h>"]), fileDiff("src/a.ts", ["+/* tag */ run();"]));
 		expect(r.effective.added).toBe(3);
 	});
 
 	it("keeps comments that change tool behaviour", () => {
-		const r = run(
-			fileDiff("src/a.ts", ["+// @ts-ignore", "+// eslint-disable-next-line"]),
-		);
+		const r = run(fileDiff("src/a.ts", ["+// @ts-ignore", "+// eslint-disable-next-line"]));
 		expect(r.effective.added).toBe(2);
 	});
 
@@ -86,12 +62,7 @@ describe("production noise", () => {
 
 	it("reads a copyright header as a comment, not as a pyright directive", () => {
 		const r = run(
-			fileDiff("crypto/a.c", [
-				" /*",
-				"- * Copyright 2024 The Project",
-				"+ * Copyright 2025 The Project",
-				"  */",
-			]),
+			fileDiff("crypto/a.c", [" /*", "- * Copyright 2024 The Project", "+ * Copyright 2025 The Project", "  */"]),
 		);
 		expect(r.effective).toEqual({ added: 0, deleted: 0 });
 		expect(r.verdict).toBe("no-alarm");
@@ -109,11 +80,7 @@ describe("production noise", () => {
 	});
 
 	it("drops a block moved between files but not trivial matches", () => {
-		const body = [
-			"function total(items) {",
-			"  return items.reduce(sum, 0);",
-			"}",
-		];
+		const body = ["function total(items) {", "  return items.reduce(sum, 0);", "}"];
 		const r = run(
 			fileDiff(
 				"src/a.ts",

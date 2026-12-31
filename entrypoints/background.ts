@@ -1,11 +1,7 @@
 import { defineBackground } from "wxt/utils/define-background";
 import { type Entry, ReportService } from "../src/core/report-service.ts";
 import { settingsFor } from "../src/core/settings.ts";
-import {
-	readSettings,
-	serveMessages,
-	sessionCache,
-} from "../src/platform/browser.ts";
+import { readSettings, serveMessages, sessionCache } from "../src/platform/browser.ts";
 import { httpGet } from "../src/platform/http.ts";
 
 export default defineBackground(() => {

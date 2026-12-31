@@ -11,5 +11,4 @@ export const EMPTY_SETTINGS: StoredSettings = {
 	repos: {},
 };
 
-export const settingsFor = (all: StoredSettings, repo: string): Settings =>
-	all.repos[repo] ?? all.everywhere;
+export const settingsFor = (all: StoredSettings, repo: string): Settings => all.repos[repo] ?? all.everywhere;

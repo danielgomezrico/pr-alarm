@@ -8,15 +8,9 @@ export const hiddenPaths = (report: Report): string[] =>
 	report.files.filter((f) => f.bucket !== "production").map((f) => f.path);
 
 /** Hides with a stylesheet, so GitHub can re-render its list without undoing the filter. */
-export async function showProductionOnly(
-	doc: Document,
-	layout: Layout,
-	report: Report,
-): Promise<void> {
+export async function showProductionOnly(doc: Document, layout: Layout, report: Report): Promise<void> {
 	const selectors = await Promise.all(
-		hiddenPaths(report).map(async (p) =>
-			layout.fileSelectors(p, await pathDigest(p)),
-		),
+		hiddenPaths(report).map(async (p) => layout.fileSelectors(p, await pathDigest(p))),
 	);
 	showAllFiles(doc);
 	const style = doc.createElement("style");
@@ -29,5 +23,4 @@ export async function showProductionOnly(
 	doc.head.append(style);
 }
 
-export const showAllFiles = (doc: Document) =>
-	doc.getElementById(STYLE_ID)?.remove();
+export const showAllFiles = (doc: Document) => doc.getElementById(STYLE_ID)?.remove();

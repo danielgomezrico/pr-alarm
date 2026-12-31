@@ -6,9 +6,8 @@ import { added, fileDiff } from "./diff-builder.ts";
 it("stays linear on big diffs and very long lines", () => {
 	const wide = `+const s = "${"SELECT a ".repeat(40_000)}";`;
 	const diff =
-		Array.from({ length: 60 }, (_, i) =>
-			fileDiff(`src/f${i}.ts`, added(500, `const v${i}_`)),
-		).join("") + fileDiff("src/wide.ts", [wide]);
+		Array.from({ length: 60 }, (_, i) => fileDiff(`src/f${i}.ts`, added(500, `const v${i}_`))).join("") +
+		fileDiff("src/wide.ts", [wide]);
 	expect(diff.length).toBeGreaterThan(1_000_000);
 	const t = performance.now();
 	expect(analyze(diff).problem).toBeNull();

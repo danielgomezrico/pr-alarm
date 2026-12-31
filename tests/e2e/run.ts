@@ -23,9 +23,7 @@ function findChromium(): string {
 		.sort()
 		.at(-1);
 	assert(dir, "No Chromium found; set CHROMIUM to its path");
-	const app = readdirSync(join(root, dir)).find((d) =>
-		d.startsWith("chrome-mac"),
-	);
+	const app = readdirSync(join(root, dir)).find((d) => d.startsWith("chrome-mac"));
 	const base = join(root, dir, app ?? "");
 	const name = readdirSync(base).find((d) => d.endsWith(".app")) ?? "";
 	return join(base, name, "Contents/MacOS", name.replace(".app", ""));
@@ -39,8 +37,7 @@ const shot = async (page: Page, name: string, height: number, y = 180) => {
 	await page.waitForTimeout(700);
 	await page.screenshot({
 		path: join(shots, `${name}.png`),
-		style:
-			'img[class*="avatar" i], img[data-component="Avatar"] { visibility: hidden !important; }',
+		style: 'img[class*="avatar" i], img[data-component="Avatar"] { visibility: hidden !important; }',
 		clip: { x: 0, y, width: 1260, height },
 	});
 };
@@ -52,22 +49,15 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await badge(page).waitFor();
 		assert.match((await badge(page).textContent()) ?? "", /8 production lines/);
 		assert.equal(await page.locator("[data-pr-alarm]").count(), 1);
-		const branch = page
-			.locator('[class*="summaryContainer"], .gh-header-meta')
-			.first();
-		assert(
-			((await branch.boundingBox())?.width ?? 0) > 500,
-			"header text was squeezed",
-		);
+		const branch = page.locator('[class*="summaryContainer"], .gh-header-meta').first();
+		assert(((await branch.boundingBox())?.width ?? 0) > 500, "header text was squeezed");
 		await badge(page).click();
 		const panel = page.locator("[data-pr-alarm] .panel");
 		await panel.waitFor();
 		assert.equal(await badge(page).getAttribute("aria-expanded"), "true");
 		await shot(page, "no-alarm", 410);
 		// GitHub does this on some page loads, which turns off the browser's own dismissal.
-		await page.evaluate(() =>
-			addEventListener("keydown", (e) => e.preventDefault(), true),
-		);
+		await page.evaluate(() => addEventListener("keydown", (e) => e.preventDefault(), true));
 		await page.keyboard.press("Escape");
 		await panel.waitFor({ state: "hidden" });
 		assert.equal(await badge(page).getAttribute("aria-expanded"), "false");
@@ -78,36 +68,24 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await page.goto(`${PR}/files`, { waitUntil: "domcontentloaded" });
 		const toggle = page.locator("[data-pr-alarm] .toggle");
 		await toggle.waitFor();
-		const lock = page.locator(
-			`#file-tree-item-diff-${sha("package-lock.json")}`,
-		);
+		const lock = page.locator(`#file-tree-item-diff-${sha("package-lock.json")}`);
 		assert.equal(await lock.count(), 1);
 		await toggle.click();
-		await page.waitForFunction(() =>
-			document.getElementById("pr-alarm-filter"),
-		);
+		await page.waitForFunction(() => document.getElementById("pr-alarm-filter"));
 		assert.equal(await lock.isVisible(), false);
 		await shot(page, "production-only", 550);
 		await toggle.click();
-		await page.waitForFunction(
-			() => !document.getElementById("pr-alarm-filter"),
-		);
+		await page.waitForFunction(() => !document.getElementById("pr-alarm-filter"));
 	},
 
 	async "risky PR asks for a human and says why"(ctx) {
 		const page = await ctx.newPage();
 		await page.goto(RISKY, { waitUntil: "domcontentloaded" });
 		await badge(page).waitFor();
-		assert.match(
-			(await badge(page).textContent()) ?? "",
-			/Human review advised/,
-		);
+		assert.match((await badge(page).textContent()) ?? "", /Human review advised/);
 		await badge(page).click();
 		const link = page.locator("[data-pr-alarm] a.where").first();
-		assert.match(
-			(await link.getAttribute("href")) ?? "",
-			/files#diff-[0-9a-f]{64}[LR]\d+$/,
-		);
+		assert.match((await link.getAttribute("href")) ?? "", /files#diff-[0-9a-f]{64}[LR]\d+$/);
 		await shot(page, "human-review", 610);
 	},
 
@@ -116,14 +94,8 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await page.goto(POINTS, { waitUntil: "domcontentloaded" });
 		await badge(page).click();
 		const panel = page.locator("[data-pr-alarm] .panel");
-		assert.match(
-			(await badge(page).textContent()) ?? "",
-			/Human review advised/,
-		);
-		assert.match(
-			(await panel.textContent()) ?? "",
-			/\d+ points\. A human review is advised from 6\./,
-		);
+		assert.match((await badge(page).textContent()) ?? "", /Human review advised/);
+		assert.match((await panel.textContent()) ?? "", /\d+ points\. A human review is advised from 6\./);
 		await shot(page, "points", 560);
 	},
 
@@ -131,10 +103,7 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		const page = await ctx.newPage();
 		await page.goto(DOCS, { waitUntil: "domcontentloaded" });
 		await badge(page).click();
-		assert.match(
-			(await badge(page).textContent()) ?? "",
-			/No alarm.*no production code/,
-		);
+		assert.match((await badge(page).textContent()) ?? "", /No alarm.*no production code/);
 		await shot(page, "no-production", 410);
 	},
 
@@ -143,24 +112,17 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await ctx.serviceWorkers()[0]?.evaluate((n) => {
 			const real = self.fetch;
 			self.fetch = (input, init) =>
-				String(input).includes(n)
-					? Promise.resolve(new Response("", { status: 429 }))
-					: real(input, init);
+				String(input).includes(n) ? Promise.resolve(new Response("", { status: 429 })) : real(input, init);
 		}, number);
 		const page = await ctx.newPage();
 		await page.goto(UNREADABLE, { waitUntil: "domcontentloaded" });
 		await badge(page).click();
-		assert.match(
-			(await badge(page).textContent()) ?? "",
-			/Human review advised.*diff not fully read/,
-		);
+		assert.match((await badge(page).textContent()) ?? "", /Human review advised.*diff not fully read/);
 		await page.getByRole("button", { name: "Try again" }).waitFor();
 		await shot(page, "unreadable", 410);
 	},
 
-	async "react layout: badge, filter, survives a re-render and navigation"(
-		ctx,
-	) {
+	async "react layout: badge, filter, survives a re-render and navigation"(ctx) {
 		const page = await ctx.newPage();
 		const files = ["package-lock.json", "source/x.tsx"];
 		await page.route(`${PR}/changes`, (r) =>
@@ -178,18 +140,11 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await toggle.click();
 		const card = page.locator(".entry").first();
 		await card.waitFor({ state: "hidden" });
-		assert.equal(
-			await page.locator('[role=treeitem][id="package-lock.json"]').isVisible(),
-			false,
-		);
+		assert.equal(await page.locator('[role=treeitem][id="package-lock.json"]').isVisible(), false);
 		assert.equal(await page.locator(".entry").nth(1).isVisible(), true);
-		await page.evaluate(() =>
-			document.getElementById("slot")?.replaceChildren(),
-		);
+		await page.evaluate(() => document.getElementById("slot")?.replaceChildren());
 		await badge(page).waitFor();
-		await page.evaluate(() =>
-			history.pushState({}, "", "/refined-github/refined-github/pulls"),
-		);
+		await page.evaluate(() => history.pushState({}, "", "/refined-github/refined-github/pulls"));
 		await page.locator("[data-pr-alarm]").waitFor({ state: "detached" });
 		assert.equal(await page.locator("#pr-alarm-filter").count(), 0);
 	},
@@ -197,9 +152,7 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 	async "options: a stricter threshold reaches the open page"(ctx) {
 		const page = await ctx.newPage();
 		const id = new URL(ctx.serviceWorkers()[0]?.url() ?? "").host;
-		await page.goto(
-			`chrome-extension://${id}/options.html?repo=facebook/react`,
-		);
+		await page.goto(`chrome-extension://${id}/options.html?repo=facebook/react`);
 		await page.locator("select").first().selectOption("facebook/react");
 		await page.getByRole("spinbutton").fill("4");
 		await page.getByRole("spinbutton").blur();
@@ -212,23 +165,15 @@ const checks: Record<string, (ctx: BrowserContext) => Promise<void>> = {
 		await page.setViewportSize({ width: 1280, height: 1360 });
 		await shot(page, "rules", 1360, 0);
 		await page.reload();
-		assert.equal(
-			await page.locator("select").first().inputValue(),
-			"facebook/react",
-		);
+		assert.equal(await page.locator("select").first().inputValue(), "facebook/react");
 		assert.equal(await page.getByRole("spinbutton").inputValue(), "4");
-		assert.equal(
-			await page.getByLabel("Path pattern").inputValue(),
-			"legacy/**",
-		);
+		assert.equal(await page.getByLabel("Path pattern").inputValue(), "legacy/**");
 	},
 };
 
 /** Settings reach every open page, so these run once the others are done. */
 const aloneChecks: typeof checks = {
-	async "options: dropping a repository's rules can be undone, and other tabs follow"(
-		ctx,
-	) {
+	async "options: dropping a repository's rules can be undone, and other tabs follow"(ctx) {
 		const id = new URL(ctx.serviceWorkers()[0]?.url() ?? "").host;
 		const url = `chrome-extension://${id}/options.html?repo=vuejs/core`;
 		const [page, other] = [await ctx.newPage(), await ctx.newPage()];
@@ -240,10 +185,7 @@ const aloneChecks: typeof checks = {
 		await page.getByRole("checkbox", { name: infra }).uncheck();
 		await page.getByText("vuejs/core has its own rules").waitFor();
 		await other.getByText("vuejs/core has its own rules").waitFor();
-		assert.equal(
-			await other.getByRole("checkbox", { name: infra }).isChecked(),
-			false,
-		);
+		assert.equal(await other.getByRole("checkbox", { name: infra }).isChecked(), false);
 
 		await other.getByRole("button", { name: "Raise the limit" }).click();
 		await other.getByText("Saved for vuejs/core").waitFor();
@@ -256,24 +198,17 @@ const aloneChecks: typeof checks = {
 		await page.getByText("vuejs/core has its own rules").waitFor();
 		await page.reload();
 		assert.equal(await page.getByRole("spinbutton").inputValue(), "7");
-		assert.equal(
-			await page.getByRole("checkbox", { name: infra }).isChecked(),
-			false,
-		);
+		assert.equal(await page.getByRole("checkbox", { name: infra }).isChecked(), false);
 		await page.close();
 		await other.close();
 	},
 
-	async "saving rules leaves unrelated pages alone and keeps the filter in step"(
-		ctx,
-	) {
+	async "saving rules leaves unrelated pages alone and keeps the filter in step"(ctx) {
 		const page = await ctx.newPage();
 		const save = async (repo: string, threshold: number) => {
 			const options = await ctx.newPage();
 			const id = new URL(ctx.serviceWorkers()[0]?.url() ?? "").host;
-			await options.goto(
-				`chrome-extension://${id}/options.html?repo=${encodeURIComponent(repo)}`,
-			);
+			await options.goto(`chrome-extension://${id}/options.html?repo=${encodeURIComponent(repo)}`);
 			await options.locator("select").first().selectOption(repo);
 			await options.getByRole("spinbutton").fill(String(threshold));
 			await options.getByRole("spinbutton").blur();
@@ -315,16 +250,11 @@ const ctx = await chromium.launchPersistentContext(profile, {
 	viewport: { width: 1280, height: 860 },
 	deviceScaleFactor: 2,
 	colorScheme: process.env.SCHEME === "dark" ? "dark" : "light",
-	args: [
-		"--headless=new",
-		`--disable-extensions-except=${extension}`,
-		`--load-extension=${extension}`,
-	],
+	args: ["--headless=new", `--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
 });
 let failed = 0;
 try {
-	if (!ctx.serviceWorkers().length)
-		await ctx.waitForEvent("serviceworker", { timeout: 15_000 });
+	if (!ctx.serviceWorkers().length) await ctx.waitForEvent("serviceworker", { timeout: 15_000 });
 	ctx.setDefaultTimeout(15_000);
 	const run = async ([name, check]: [string, (typeof checks)[string]]) => {
 		const t = performance.now();
@@ -333,9 +263,7 @@ try {
 			console.log(`ok    ${name} (${Math.round(performance.now() - t)} ms)`);
 		} catch (e) {
 			failed++;
-			console.log(
-				`FAIL  ${name}\n      ${String((e as Error).message).slice(0, 600)}`,
-			);
+			console.log(`FAIL  ${name}\n      ${String((e as Error).message).slice(0, 600)}`);
 		}
 	};
 	await Promise.all(Object.entries(checks).map(run));

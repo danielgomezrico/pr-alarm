@@ -4,12 +4,9 @@ import { analyze } from "../src/engine/analyze.ts";
 import type { Report } from "../src/engine/types.ts";
 import type { LanguageSample } from "./languages-fetch.ts";
 
-const [mode = "summary", wanted = "", set = "languages"] =
-	process.argv.slice(2);
+const [mode = "summary", wanted = "", set = "languages"] = process.argv.slice(2);
 const DIR = `.calibration/${set}`;
-const samples: LanguageSample[] = JSON.parse(
-	readFileSync(`${DIR}/samples.json`, "utf8"),
-);
+const samples: LanguageSample[] = JSON.parse(readFileSync(`${DIR}/samples.json`, "utf8"));
 const scored: { s: LanguageSample; r: Report; diff: string }[] = [];
 for (const s of samples) {
 	const file = `${DIR}/${s.repo.replace("/", "_")}_${s.number}.diff`;
@@ -26,8 +23,7 @@ if (mode === "summary") {
 		`${scored.length} PRs; human ${pct(human.length, scored.length)}, by a hard rule ${pct(hard.length, scored.length)}, unreadable ${scored.filter((x) => x.r.problem).length}`,
 	);
 	const count = new Map<string, number>();
-	for (const x of scored)
-		for (const a of x.r.alarms) count.set(a.id, (count.get(a.id) ?? 0) + 1);
+	for (const x of scored) for (const a of x.r.alarms) count.set(a.id, (count.get(a.id) ?? 0) + 1);
 	for (const [id, n] of [...count].sort((a, b) => b[1] - a[1]))
 		console.log(`${id.padEnd(20)}${n}\t${pct(n, scored.length)}`);
 	for (const language of new Set(scored.map((x) => x.s.language))) {
@@ -46,16 +42,12 @@ if (mode === "alarms")
 				if (!e.line) return e.path;
 				return `${e.path}:${e.line} ${rowAt(diff, e.path, e.line, e.side).trim().slice(0, 110)}`;
 			});
-			console.log(
-				`${s.repo}#${s.number} x${a.matches}\n    ${rows.join("\n    ")}`,
-			);
+			console.log(`${s.repo}#${s.number} x${a.matches}\n    ${rows.join("\n    ")}`);
 		}
 
 if (mode === "files") {
 	const seen = new Map<string, string>();
-	for (const { s, r } of scored)
-		for (const f of r.files)
-			if (f.bucket === wanted) seen.set(`${s.repo} ${f.path}`, "");
+	for (const { s, r } of scored) for (const f of r.files) if (f.bucket === wanted) seen.set(`${s.repo} ${f.path}`, "");
 	for (const k of seen.keys()) console.log(k);
 }
 

@@ -12,26 +12,26 @@
 
 ## Numbers
 
-| | First set | Holdout |
-|---|---|---|
-| Human review advised, before | 246 of 998 | 104 of 496 |
-| Human review advised, after | 231 of 998 | 102 of 496 |
+|                                            | First set        | Holdout         |
+| ------------------------------------------ | ---------------- | --------------- |
+| Human review advised, before               | 246 of 998       | 104 of 496      |
+| Human review advised, after                | 231 of 998       | 102 of 496      |
 | Effective production lines, before → after | 106,364 → 78,253 | 34,430 → 30,253 |
-| Files in another bucket | 977 of 8,420 | 595 of 3,375 |
+| Files in another bucket                    | 977 of 8,420     | 595 of 3,375    |
 
 Verdicts changed on 45 PRs: 31 lost an alarm that was wrong or came from non-production files, 14 gained one.
 
 ## What was wrong
 
-| Problem | Example |
-|---|---|
-| Production code hidden as tests, infra or assets | okhttp `ConnectionSpec.kt`, nextflow `k8s/client/K8sClient.groovy`, symfony `Translation/…/CrowdinProvider.php` |
-| Tests counted as production | Perl `t/`, GHDL `testsuite/`, Rust `benches/`, Verilog `dv/`, Gradle `javaRestTest/` |
-| Generated or translated files counted as production | `.resx`, Godot `.import`, Unity `.meta`, ANTLR `.interp`, API dumps |
-| Comments counted as code | Ada, Clojure, Erlang, F#, Fortran, Haxe, Julia, Lean, LaTeX, Lua blocks, Matlab, Nim, OCaml, PowerShell, Raku, Verilog, VHDL, Vim |
-| New dependencies missed | Elm, Clojure, Haskell, Julia, R, Scala, Zig, Nim, Crystal, Erlang, Lua, Bazel, D, submodules |
-| Removed or skipped checks missed | Rust `assert_eq!`, Swift `XCTAssert`, C++ `EXPECT_`, C# `Assert.`, PowerShell `Should` |
-| False alarms | sklearn `.fit(` as a focused test, `skipif` as a skip, issue templates as CI, codemods as migrations, C variable `child_process` |
+| Problem                                             | Example                                                                                                                           |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Production code hidden as tests, infra or assets    | okhttp `ConnectionSpec.kt`, nextflow `k8s/client/K8sClient.groovy`, symfony `Translation/…/CrowdinProvider.php`                   |
+| Tests counted as production                         | Perl `t/`, GHDL `testsuite/`, Rust `benches/`, Verilog `dv/`, Gradle `javaRestTest/`                                              |
+| Generated or translated files counted as production | `.resx`, Godot `.import`, Unity `.meta`, ANTLR `.interp`, API dumps                                                               |
+| Comments counted as code                            | Ada, Clojure, Erlang, F#, Fortran, Haxe, Julia, Lean, LaTeX, Lua blocks, Matlab, Nim, OCaml, PowerShell, Raku, Verilog, VHDL, Vim |
+| New dependencies missed                             | Elm, Clojure, Haskell, Julia, R, Scala, Zig, Nim, Crystal, Erlang, Lua, Bazel, D, submodules                                      |
+| Removed or skipped checks missed                    | Rust `assert_eq!`, Swift `XCTAssert`, C++ `EXPECT_`, C# `Assert.`, PowerShell `Should`                                            |
+| False alarms                                        | sklearn `.fit(` as a focused test, `skipif` as a skip, issue templates as CI, codemods as migrations, C variable `child_process`  |
 
 ## Known limits
 

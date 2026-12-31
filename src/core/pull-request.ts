@@ -4,13 +4,7 @@ export interface PullRequest {
 	number: number;
 }
 
-const RESERVED = new Set([
-	"orgs",
-	"settings",
-	"marketplace",
-	"topics",
-	"sponsors",
-]);
+const RESERVED = new Set(["orgs", "settings", "marketplace", "topics", "sponsors"]);
 
 export function pullRequestFrom(url: string): PullRequest | null {
 	const { hostname, pathname } = new URL(url, "https://github.com");
@@ -20,5 +14,4 @@ export function pullRequestFrom(url: string): PullRequest | null {
 }
 
 export const repoName = (pr: PullRequest) => `${pr.owner}/${pr.repo}`;
-export const pullRequestKey = (pr: PullRequest) =>
-	`${repoName(pr)}#${pr.number}`;
+export const pullRequestKey = (pr: PullRequest) => `${repoName(pr)}#${pr.number}`;

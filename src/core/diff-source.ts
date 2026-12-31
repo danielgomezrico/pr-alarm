@@ -1,19 +1,11 @@
 import type { PullRequest } from "./pull-request.ts";
 
-export type HttpGet = (
-	url: string,
-	headers?: Record<string, string>,
-) => Promise<{ status: number; body: string }>;
+export type HttpGet = (url: string, headers?: Record<string, string>) => Promise<{ status: number; body: string }>;
 
-export type DiffResult =
-	| { ok: true; diff: string }
-	| { ok: false; throttled: boolean; reason: string };
+export type DiffResult = { ok: true; diff: string } | { ok: false; throttled: boolean; reason: string };
 
 /** GitHub's web .diff has no file limit and uses the page's sign-in; the API is the spare when it throttles. */
-export async function loadDiff(
-	get: HttpGet,
-	pr: PullRequest,
-): Promise<DiffResult> {
+export async function loadDiff(get: HttpGet, pr: PullRequest): Promise<DiffResult> {
 	const path = `${pr.owner}/${pr.repo}`;
 	let throttled = false;
 	let reason: string;
@@ -30,10 +22,9 @@ export async function loadDiff(
 		reason = "GitHub could not be reached";
 	}
 	try {
-		const api = await get(
-			`https://api.github.com/repos/${path}/pulls/${pr.number}`,
-			{ Accept: "application/vnd.github.diff" },
-		);
+		const api = await get(`https://api.github.com/repos/${path}/pulls/${pr.number}`, {
+			Accept: "application/vnd.github.diff",
+		});
 		if (api.status === 200) return { ok: true, diff: api.body };
 	} catch {
 		// The first failure explains more than the spare's.

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	classifyPath,
-	globProblem,
-	globToRegExp,
-} from "../../src/engine/classify.ts";
+import { classifyPath, globProblem, globToRegExp } from "../../src/engine/classify.ts";
 import type { Bucket } from "../../src/engine/types.ts";
 
 const cases: Record<Bucket, string[]> = {
@@ -244,9 +240,7 @@ describe("classifyPath", () => {
 		});
 
 	it("lets a user override win over the built-in rules", () => {
-		expect(
-			classifyPath("dist/app.js", [{ glob: "dist/**", bucket: "production" }]),
-		).toBe("production");
+		expect(classifyPath("dist/app.js", [{ glob: "dist/**", bucket: "production" }])).toBe("production");
 	});
 });
 

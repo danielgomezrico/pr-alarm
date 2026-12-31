@@ -1,8 +1,4 @@
-import {
-	type PullRequest,
-	pullRequestFrom,
-	pullRequestKey,
-} from "../core/pull-request.ts";
+import { type PullRequest, pullRequestFrom, pullRequestKey } from "../core/pull-request.ts";
 import type { ReportRequest } from "../core/report-service.ts";
 import { same } from "../core/same.ts";
 import type { Report } from "../engine/types.ts";
@@ -44,8 +40,7 @@ export class PageController {
 		}
 		const layout = layoutOf(document);
 		const header = layout?.header(document);
-		if (header && this.widget && this.widget.host.parentElement !== header)
-			header.append(this.widget.host);
+		if (header && this.widget && this.widget.host.parentElement !== header) header.append(this.widget.host);
 		const showsFiles = layout?.showsFiles(document) ?? false;
 		if (showsFiles !== this.showedFiles) {
 			this.showedFiles = showsFiles;
@@ -64,9 +59,7 @@ export class PageController {
 			head: null,
 			expectedFiles: 0,
 		};
-		const report = await this.deps
-			.requestReport({ pr, ...facts, refresh })
-			.catch(() => null);
+		const report = await this.deps.requestReport({ pr, ...facts, refresh }).catch(() => null);
 		if (run !== this.run) return;
 		if (!report) {
 			// The extension was updated or removed under this page.
