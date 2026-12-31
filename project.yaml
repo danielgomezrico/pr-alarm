@@ -1,9 +1,12 @@
 name: PR Alarm
 summary: Says whether a human should review a GitHub pull request
-status: wip
+status: prod
 kind: extension
 platforms:
-  chrome: wip
+  chrome: prod
+deployments:
+  - name: Chrome Web Store
+    platform: chrome
+    url: https://chromewebstore.google.com/detail/pr-alarm/bkpeeoacojmplkhcglgkejfncgomigdj
 links:
   repo: https://github.com/danielgomezrico/pr-alarm
-  store page, in review: https://chromewebstore.google.com/detail/bkpeeoacojmplkhcglgkejfncgomigdj

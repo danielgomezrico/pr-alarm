@@ -1,35 +1,34 @@
 #!/usr/bin/env bash
-# Checks, zips and submits the version in package.json to the Chrome Web Store.
-#
-#   DRY_RUN=1   does everything except the upload; any branch, uncommitted changes allowed
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 readonly DRY_RUN="${DRY_RUN:-0}"
+readonly SHIPPED=.output/shipped
 
-die() { echo "✗ $*" >&2; exit 1; }
-case "$DRY_RUN" in 0 | 1) ;; *) die "DRY_RUN must be 0 or 1, got '$DRY_RUN'." ;; esac
+die() {
+	echo "Not deployed: $*" >&2
+	exit 1
+}
+store() { scripts/secrets/with_secrets.sh store -- scripts/store/chrome.sh "$@"; }
 
+case "$DRY_RUN" in 0 | 1) ;; *) die "DRY_RUN is 0 or 1, not '$DRY_RUN'." ;; esac
 if [ "$DRY_RUN" = 0 ]; then
-	[ "$(git branch --show-current)" = main ] || die "Only main ships. Try DRY_RUN=1 on other branches."
-	[ -z "$(git status --porcelain)" ] || die "Uncommitted changes would ship. Commit them first."
+	[ "$(git branch --show-current)" = main ] || die "only main ships. DRY_RUN=1 runs on any branch."
+	[ -z "$(git status --porcelain)" ] || die "uncommitted changes would ship. Commit them first."
 fi
 
-scripts/store/with-secrets.sh true || die "Cannot read the store credentials from 1Password. First time: make deploy-setup"
-
-pnpm lint
-pnpm typecheck
-pnpm test
-
-rm -f .output/*-chrome.zip
-pnpm run zip
+make check || die "make check is red."
+rm -rf .output/*-chrome.zip "$SHIPPED"
+make build
 zips=(.output/*-chrome.zip)
-[ -s "${zips[0]}" ] || die "wxt zip made no zip."
+[ -s "${zips[0]}" ] || die "make build made no zip."
+unzip -q "${zips[0]}" -d "$SHIPPED"
+E2E_EXTENSION="$SHIPPED" make test_e2e_real || die "the scenarios are red with the extension of the zip."
 
 if [ "$DRY_RUN" = 1 ]; then
-	scripts/store/with-secrets.sh scripts/store/chrome.sh check "${zips[0]}"
-	echo "✔ Dry run OK. Nothing uploaded."
+	store check "${zips[0]}" || die "the store refused the zip or the keys."
+	echo "Dry run ok: ${zips[0]##*/} is ready and nothing was sent."
 	exit 0
 fi
-scripts/store/with-secrets.sh scripts/store/chrome.sh submit "${zips[0]}" ||
-	die "Not submitted (error above). If the store already has this version, raise \"version\" in package.json."
-echo "✔ Sent to review: ${zips[0]##*/}. It goes live once approved. Follow it: make deploy-status"
+store submit "${zips[0]}" ||
+	die "the store refused it. Does it have this version already? Then raise \"version\" in package.json."
+echo "Sent to review: ${zips[0]##*/}. It is live when the review passes. make deploy_status follows it."

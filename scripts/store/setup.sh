@@ -1,58 +1,41 @@
 #!/usr/bin/env bash
-# Checks the Chrome Web Store credentials against the store, then saves them in 1Password.
-# The key never reaches a command line, the repo or the shell history.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 
-# shellcheck source=scripts/store/op-auth.sh
-source ./op-auth.sh
+die() {
+	echo "Nothing was saved: $*" >&2
+	exit 1
+}
 
-cat <<'TEXT'
-Needed once, by hand:
-  1. Upload the first version (pnpm run zip) and fill in its listing: https://chrome.google.com/webstore/devconsole
-  2. Enable the API: https://console.cloud.google.com/apis/library/chromewebstore.googleapis.com
-  3. Create a service account and a JSON key: https://console.cloud.google.com/iam-admin/serviceaccounts
-  4. Add the service account's email in the Developer Dashboard, Account section
+usage='make deploy_setup EXTENSION_ID=<32 letters> PUBLISHER_ID=<Publisher, Settings> KEY_FILE=<JSON key of the service account>'
+[[ "${EXTENSION_ID:-}" =~ ^[a-p]{32}$ ]] || die "EXTENSION_ID is missing or wrong. $usage"
+[ -n "${PUBLISHER_ID:-}" ] || die "PUBLISHER_ID is missing. $usage"
+[ -f "${KEY_FILE:-}" ] || die "KEY_FILE is missing. $usage"
+jq -e '.type == "service_account" and .client_email and .private_key' "$KEY_FILE" >/dev/null ||
+	die "$KEY_FILE is not the key of a service account."
 
-TEXT
+CHROME_EXTENSION_ID="$EXTENSION_ID" \
+	CHROME_PUBLISHER_ID="$PUBLISHER_ID" \
+	CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL="$(jq -r .client_email "$KEY_FILE")" \
+	CHROME_SERVICE_ACCOUNT_PRIVATE_KEY="$(jq -r .private_key "$KEY_FILE")" \
+	scripts/store/chrome.sh status || die "the store refused these keys. docs/specs/publishing.md says how to get them."
 
-read -rp "Extension ID (32 letters): " extension_id
-[[ "$extension_id" =~ ^[a-p]{32}$ ]] || { echo "✗ Not an extension ID." >&2; exit 1; }
-read -rp "Publisher ID (dashboard, Publisher > Settings): " publisher_id
-[ -n "$publisher_id" ] || { echo "✗ No publisher ID." >&2; exit 1; }
-read -erp "Path to the JSON key: " key_file
-key_file="${key_file/#\~/$HOME}"
-jq -e '.type == "service_account" and .client_email and .private_key' "$key_file" >/dev/null ||
-	{ echo "✗ Not a service account key: $key_file" >&2; exit 1; }
-
-CHROME_EXTENSION_ID="$extension_id" \
-	CHROME_PUBLISHER_ID="$publisher_id" \
-	CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL="$(jq -r .client_email "$key_file")" \
-	CHROME_SERVICE_ACCOUNT_PRIVATE_KEY="$(jq -r .private_key "$key_file")" \
-	./chrome.sh status || { echo "✗ The store refused these credentials. Nothing saved." >&2; exit 1; }
-
-save=(create -)
-saved_id="$(item_id)"
-[ -z "$saved_id" ] || save=(edit "$saved_id")
-extension_id="$extension_id" publisher_id="$publisher_id" title="$ITEM" jq '{
-	title: env.title, category: "API_CREDENTIAL",
+export EXTENSION_ID PUBLISHER_ID
+jq '{
+	title: "chrome-web-store", category: "API_CREDENTIAL",
 	fields: [
-		{id: "extension_id", label: "extension_id", type: "STRING", value: env.extension_id},
-		{id: "publisher_id", label: "publisher_id", type: "STRING", value: env.publisher_id},
+		{id: "extension_id", label: "extension_id", type: "STRING", value: env.EXTENSION_ID},
+		{id: "publisher_id", label: "publisher_id", type: "STRING", value: env.PUBLISHER_ID},
 		{id: "client_email", label: "client_email", type: "STRING", value: .client_email},
 		{id: "private_key", label: "private_key", type: "CONCEALED", value: .private_key}
-	]}' "$key_file" | op item "${save[@]}" --vault "$VAULT" >/dev/null
+	]}' "$KEY_FILE" | scripts/secrets/with_secrets.sh --save chrome-web-store
 
-# 1Password serves the previous value for some seconds after a write.
-# shellcheck disable=SC2016
-reads_back() {
-	WANT="$(jq -r .private_key "$key_file")" ./with-secrets.sh \
-		sh -c '[ "$(printf %s "$CHROME_SERVICE_ACCOUNT_PRIVATE_KEY")" = "$WANT" ]' 2>/dev/null
-}
 for _ in {1..30}; do
-	if reads_back; then saved=1 && break; fi
+	if scripts/secrets/with_secrets.sh store -- scripts/store/same-key.sh "$KEY_FILE" 2>/dev/null; then
+		echo "The vault returns the new keys. Now delete $KEY_FILE."
+		exit 0
+	fi
 	sleep 2
 done
-[ "${saved:-0}" = 1 ] || { echo "✗ Saved, but 1Password does not return the new key yet. Check: make deploy-status" >&2; exit 1; }
-
-echo "✔ Saved in 1Password: $VAULT/$ITEM. Now delete $key_file"
+echo "Saved, but the vault does not return the new key yet. Check: make deploy_status" >&2
+exit 1

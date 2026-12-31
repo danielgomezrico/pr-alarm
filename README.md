@@ -1,7 +1,5 @@
 # PR Alarm
 
-[![Chrome Web Store: in review](https://img.shields.io/badge/Chrome_Web_Store-in_review-orange?logo=chromewebstore&logoColor=white)](https://chromewebstore.google.com/detail/bkpeeoacojmplkhcglgkejfncgomigdj)
-
 Chrome extension that reads a GitHub pull request's diff, strips it down to real production code, and says whether a human should review it.
 
 ## Privacy
@@ -43,34 +41,24 @@ Nothing you view leaves your browser. No server, analytics, account, token or LL
 
 The alarms are a policy, not a prediction: they did not tell reverted PRs from ordinary ones ([numbers](docs/calibration.md)). Buckets and alarms were checked by hand on PRs in [88 languages](docs/languages.md).
 
-## Install (unpacked)
+## Install
 
-1. `make build`
-2. Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `build/`.
-3. Open any pull request.
+[Add it to Chrome from the Chrome Web Store](https://chromewebstore.google.com/detail/pr-alarm/bkpeeoacojmplkhcglgkejfncgomigdj), then open any pull request.
 
-## Development
+From this repository:
 
-```bash
-pnpm dev
-pnpm test
-pnpm typecheck
-pnpm lint
-pnpm build && pnpm e2e                 # real GitHub in Chromium; set CHROMIUM if none is found
-pnpm build && pnpm e2e docs/pictures   # same, and retakes the pictures above
-```
+1. `make setup`, once.
+2. `make install`
+3. Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `build/`.
 
-## Deploy (Chrome Web Store)
+## Work on it
 
-```bash
-make deploy-setup      # once: checks the store credentials, saves them in 1Password
-make deploy DRY_RUN=1  # checks, zip and store sign-in; uploads nothing
-make deploy            # same, then uploads and sends to review; live once approved
-make deploy-status     # published / in review
-```
+`make help` lists every command. `make run` starts a browser with the extension, `make test` tests it, `make check` checks everything.
 
-- The store API cannot create an item: upload the first version and fill in its listing by hand. `make deploy-setup` lists the steps.
-- Raise `version` in `package.json` before each deploy, commit, and deploy from `main`.
-- Credentials live in 1Password, `proj-pr-alarm/chrome-web-store`. `scripts/store/secrets.env` holds only references to them.
+[Decisions](docs/specs/README.md) say why the code is as it is.
+
+## Publish
+
+`make deploy` checks, builds, tests the zip and sends it to the review of the Chrome Web Store. `make deploy DRY_RUN=1` does the same and sends nothing. [Publishing](docs/specs/publishing.md) says what comes before.
 
 Generated-file rules are adapted from [github-linguist](https://github.com/github-linguist/linguist) (MIT).
