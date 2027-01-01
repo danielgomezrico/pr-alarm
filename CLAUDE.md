@@ -22,7 +22,8 @@ A Chrome extension that says whether a person should review a pull request. The 
 
 ## Tickets
 
-- They live in beads (`bd`), never in a Markdown list. Before you plan, file, start or close one, read `.claude/skills/track-work/SKILL.md`. What is done and missing: `make tasks_list SPEC=<file>`.
+- They live in beads (`bd`), never in a Markdown list. Before you plan, file, start or close one, read `.claude/skills/track-work/SKILL.md`. What is done and missing: `make tasks_list SPEC=<file>`. In a new clone `make setup` loads them.
+- A ticket names a decision (`--spec-id docs/specs/buckets.md#<heading>`), or its feature in `docs/specs/features/` when no decision covers it.
 - Start: `bd ready`, write the plan (5W2H, short) in the description, `bd update <id> --claim`. End: correct the plan to what was done, `bd close <id> --reason "…"`, `make tasks_save`, and the export goes in the same commit as the work. Run `make check` before that commit, and `make check_change` after it, because it reads the commit too.
 - Commits: `<type>(<scope>): <description> (<ticket id>)`, such as `fix(buckets): count a Rust module as tests only once (prdiff-x1y)`. Always the scope, one ticket for each commit. The scope is the name of a spec. `make tasks_show T=<id>` gives the plan and the commits of a ticket.
 
