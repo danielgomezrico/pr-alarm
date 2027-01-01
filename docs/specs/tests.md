@@ -55,3 +55,13 @@ Unit tests cover the rules and the service. Scenarios in a real Chromium cover t
 - **How**: `make check` breaks only the lines that changed since main, and remembers the results of the last run. `make test_mutation` breaks all.
 - **How much**: Names and colors of buckets, selectors of GitHub and the code that touches the browser are not broken: a copy of them in a test proves nothing, and the scenarios see them.
 - **Source**: [Stryker: incremental](https://stryker-mutator.io/docs/stryker-js/incremental/)
+
+### The samples of the patterns are small and made up
+
+- **What**: `tests/engine/samples/` holds pairs of an input and its result. Each input is the shortest one that tells a pattern from a broken copy of it.
+- **Why**: Real diffs are long, belong to other people and leave most parts of a pattern untested. A short input shows which character decides.
+- **Who**: Whoever sees one of them turn red.
+- **When**: 2026-12-31, accepted.
+- **Where**: `tests/engine/samples.test.ts`, `tests/support/tell.ts` (`tell`), `tests/support/samples.ts` (`samplesOf`).
+- **How**: A search broke each pattern, looked for an input with another result, and cut it until nothing more could go. When a pattern changes on purpose, correct the results that it changes, one by one, and read each. A string with the form of a key is split, so that no scanner takes it for one.
+- **How much**: Some inputs look like nothing that a person would write. What a person would write is in the other tests of the folder.

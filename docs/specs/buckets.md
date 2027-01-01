@@ -100,7 +100,7 @@ Each changed line belongs to exactly one bucket, such as `production`, `tests` o
 - **Why**: A hunk can start inside a block comment, so the start is not there to prove it.
 - **Who**: The reviewer who reads the count of production lines.
 - **When**: 2026-12-28, accepted.
-- **Where**: `src/engine/comments.ts` (`closesComment`).
+- **Where**: `src/engine/comments.ts` (`starRowsThatClose`).
 - **How**: In doubt the row is code.
 - **How much**: Rows that a tool reads as instructions, such as `@ts-ignore`, are never noise.
 

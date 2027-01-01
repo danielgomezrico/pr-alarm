@@ -17,6 +17,6 @@ export function hasGeneratedMarker(file: DiffFile): boolean {
 const SUBMODULE_ROW = /^Subproject commit [0-9a-f]{40}/;
 
 export function isSubmodule(file: DiffFile): boolean {
-	const rows = file.hunks[0]?.lines ?? [];
-	return rows.length > 0 && rows.length <= 2 && rows.every((l) => SUBMODULE_ROW.test(l.text));
+	const rows = file.hunks.flatMap(({ lines }) => lines);
+	return rows.length > 0 && rows.every((l) => SUBMODULE_ROW.test(l.text));
 }

@@ -1,7 +1,10 @@
 import { FILE_START, headerPath, pathsInGitHeader, unquote } from "./git-paths.ts";
+import { group, rowAt } from "./pieces.ts";
 import type { DiffFile, DiffLine, Hunk, ParsedDiff } from "./types.ts";
 
-const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@ ?(.*)$/;
+const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@ ?(.*)/;
+
+const BODY = /^(diff --git |@@ )/;
 
 interface Header {
 	file: DiffFile;
@@ -15,13 +18,7 @@ const HEADER_ROWS: readonly (readonly [start: string, read: (header: Header, res
 	["new file mode", ({ file }) => set(file, { status: "added" })],
 	["deleted file mode", ({ file }) => set(file, { status: "deleted" })],
 	["rename from ", ({ file }, rest) => set(file, { oldPath: unquote(rest), status: "renamed" })],
-	[
-		"rename to ",
-		(header, rest) => {
-			header.file.path = unquote(rest);
-			header.changesModeOrName = true;
-		},
-	],
+	["rename to ", ({ file }, rest) => set(file, { path: unquote(rest) })],
 	["new mode ", (header) => set(header, { changesModeOrName: true })],
 	["copy to ", (header) => set(header, { changesModeOrName: true })],
 	["Binary files ", ({ file }) => set(file, { binary: true })],
@@ -46,11 +43,12 @@ export function parseDiff(text: string): ParsedDiff {
 
 	const rows = text.split("\n");
 	if (rows.at(-1) === "") rows.pop();
+	rows.push(FILE_START);
 
 	const files: DiffFile[] = [];
 	let at = 0;
-	while (at < rows.length) {
-		if (!rows[at]?.startsWith(FILE_START)) return { files, problem: `Unexpected content at diff line ${at + 1}` };
+	while (at < rows.length - 1) {
+		if (!rowAt(rows, at).startsWith(FILE_START)) return { files, problem: `Unexpected content at diff line ${at + 1}` };
 		const { file, next } = readFile(rows, at);
 		files.push(file);
 		if (next === null) return { files, problem: `The diff is cut off in ${file.path}` };
@@ -63,7 +61,7 @@ function readFile(rows: string[], start: number): { file: DiffFile; next: number
 	const { header, next } = readHeader(rows, start);
 	const { file } = header;
 	let at = next;
-	while (rows[at]?.startsWith("@@ ")) {
+	while (rowAt(rows, at).startsWith("@@ ")) {
 		const read = readHunk(rows, at);
 		if (!read) return { file, next: null };
 		file.hunks.push(read.hunk);
@@ -77,7 +75,7 @@ const expectsHunks = ({ file, hasContentRows, hasIndexRow, changesModeOrName }: 
 	hasContentRows || (hasIndexRow && !changesModeOrName && file.status === "modified");
 
 function readHeader(rows: string[], start: number): { header: Header; next: number } {
-	const paths = pathsInGitHeader(rows[start] ?? "");
+	const paths = pathsInGitHeader(rowAt(rows, start));
 	const header: Header = {
 		file: { ...paths, status: "modified", binary: false, hunks: [] },
 		hasContentRows: false,
@@ -85,9 +83,8 @@ function readHeader(rows: string[], start: number): { header: Header; next: numb
 		changesModeOrName: false,
 	};
 	let at = start + 1;
-	for (; at < rows.length; at++) {
-		const row = rows[at] ?? "";
-		if (row.startsWith(FILE_START) || row.startsWith("@@ ")) break;
+	for (; !BODY.test(rowAt(rows, at)); at++) {
+		const row = rowAt(rows, at);
 		const known = HEADER_ROWS.find(([begin]) => row.startsWith(begin));
 		if (known) known[1](header, row.slice(known[0].length));
 	}
@@ -102,7 +99,7 @@ interface RowsLeft {
 }
 
 function readHunk(rows: string[], start: number): { hunk: Hunk; next: number } | null {
-	const found = HUNK.exec(rows[start] ?? "");
+	const found = HUNK.exec(rowAt(rows, start));
 	if (!found) return null;
 	const left: RowsLeft = {
 		oldLine: Number(found[1]),
@@ -113,20 +110,19 @@ function readHunk(rows: string[], start: number): { hunk: Hunk; next: number } |
 	const lines: DiffLine[] = [];
 	let at = start + 1;
 	for (; left.oldLeft > 0 || left.newLeft > 0; at++) {
-		const row = rows[at];
-		if (row === undefined) return null;
-		if (row[0] === "\\") continue;
+		const row = rowAt(rows, at);
+		if (row.startsWith("\\")) continue;
 		const line = readRow(row, left);
 		if (!line) return null;
 		lines.push(line);
 	}
-	while (rows[at]?.startsWith("\\")) at++;
-	return { hunk: { section: found[5] ?? "", lines }, next: at };
+	while (rowAt(rows, at).startsWith("\\")) at++;
+	return { hunk: { section: group(found, 5), lines }, next: at };
 }
 
 function readRow(row: string, left: RowsLeft): DiffLine | null {
 	const text = row.endsWith("\r") ? row.slice(1, -1) : row.slice(1);
-	const mark = row[0] ?? " ";
+	const mark = row.charAt(0);
 	if (mark === "+") {
 		left.newLeft--;
 		return { kind: "add", text, line: left.newLine++ };
@@ -135,7 +131,7 @@ function readRow(row: string, left: RowsLeft): DiffLine | null {
 		left.oldLeft--;
 		return { kind: "del", text, line: left.oldLine++ };
 	}
-	if (mark !== " " && mark !== "\r") return null;
+	if (!" \r".includes(mark)) return null;
 	left.oldLine++;
 	left.oldLeft--;
 	left.newLeft--;

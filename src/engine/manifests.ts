@@ -4,6 +4,7 @@ export interface Reader {
 	sections?: RegExp;
 	bare?: RegExp;
 	plain?: RegExp;
+	isToml?: true;
 	foreign?: RegExp;
 }
 
@@ -45,17 +46,20 @@ export const READERS: readonly Reader[] = [
 	},
 	{
 		file: /(^|\/)(Cargo\.toml|Pipfile|Move\.toml)$/,
+		isToml: true,
 		row: /^([\w-]+)(?:\s*=\s*(?:"[\^~=<>*\d]|\{)|\.workspace\s*=\s*true)/,
 		sections: /depend|packages/i,
 	},
 	{
 		file: /(^|\/)pyproject\.toml$/,
+		isToml: true,
 		row: /^\s*(?:(?:[\w-]+\s*=\s*\[\s*)?"([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?\s*[=<>~!;@][^"]*"\s*(?:[,\]].*)?$|([\w-]+)\s*=\s*(?:"[\^~=<>*]|\{\s*version))/,
 		sections: DEPENDENCY_SECTION,
 		bare: /^\s*(?:"([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?",?\s*$|([\w-]+)\s*=\s*"\d+(?!\d*-))/,
 	},
 	{
 		file: /(^|\/)(gleam|alire|Project|lakefile)\.toml$/,
+		isToml: true,
 		row: /^([\w-]+)\s*=\s*(?:"[\^~<>=]|"[\da-f]{8}-|\{\s*(?:git|path|version))/,
 		sections: /depend|depends-on|^deps$|^extras$/i,
 	},

@@ -27,7 +27,7 @@ export const RISKY_ROWS: readonly PatternRule[] = [
 	{
 		id: "permissions",
 		pattern:
-			/<uses-permission|android:exported="true"|<key>(NS\w+UsageDescription|com\.apple\.security\.[\w.-]+)|"(host_permissions|optional_permissions)"/,
+			/<uses-permission|android:exported="true"|<key>(NS\w+UsageDescription|com\.apple\.security\.[\w.-])|"(host_permissions|optional_permissions)"/,
 	},
 	{
 		id: "code-injection",
@@ -41,7 +41,7 @@ export const RISKY_ROWS: readonly PatternRule[] = [
 	},
 	{
 		id: "error-handling",
-		pattern: /\bcatch\s*(\([^)]*\))?\s*\{\s*\}|\bexcept\b[^:]*:\s*pass\b|\brescue\s+nil\b|\bcatch\s*\{\s*\}/,
+		pattern: /\bcatch\s*(\([^)]*\))?\s*\{\s*\}|\bexcept\b[^:]*:\s*pass\b|\brescue\s+nil\b/,
 	},
 	{
 		id: "concurrency",
@@ -59,14 +59,14 @@ export const ACCESS_CHECK =
 	/\b(is_?authenticated|is_?authorized|authenticate|authorize|requires?_?(auth|login|admin|owner|role|permission)\w*|(has|check|verify)_?(permission|access|role|token|signature)s?|login_required|permission_classes|preauthorize|rolesallowed|allowanonymous)\b/i;
 export const CATCH = /\bcatch\b\s*[({]|\.catch\(|\bexcept\b.*:|\brescue\b|\bif err != nil\b|\bon \w+ catch\b/;
 export const ASSERTION =
-	/\b(expect(_[a-z_]+)?|assert\w*!?|refute\w*|should|verify|require\.\w+|XCT(Assert\w*|Unwrap|Fail)|(EXPECT|ASSERT)_[A-Z_]+|REQUIRE\w*|CHECK\w*|Assert|doAssert\w*|is_deeply|cmp_ok)\s*[.(]|\b(assert|refute|doAssert|Should)\s|\bshould(Be|Not|Throw|Equal)\w*\b|\.(must|wont)_\w+|\b(Assert|Should)-\w+|@test(_throws)?\s|\(is\s+\(|\bt\.(Error|Fatal)f?\(/;
+	/\b(expect(_[a-z_]+)?|assert\w*!?|refute\w*|should|verify|require\.\w+|XCT(Assert\w*|Unwrap|Fail)|(EXPECT|ASSERT)_[A-Z_]+|REQUIRE\w*|CHECK\w*|Assert|doAssert\w*|is_deeply|cmp_ok)\s*[.(]|\b(assert|refute|doAssert|Should)\s|\bshould(Be|Not|Throw|Equal)\w*\b|\.(must|wont)_\w|\b(Assert|Should)-\w|@test(_throws)?\s|\(is\s+\(|\bt\.(Error|Fatal)f?\(/;
 export const SKIPPED_TEST =
-	/\b(it|test|describe|context)\.(only|todo)\b|\b(it|test|describe|context)\.skip\b(?!\(\s*[!\w])|(^|[^\w.])(xit|xdescribe|fit|fdescribe)\(|@(Ignore|Disabled|Skip)\b|\bt\.Skip\(|pytest\.mark\.(skip|xfail)\b|@unittest\.skip\b|\bskip:\s*(true|['"])|#\[ignore\b|\[(Fact|Theory)\(Skip\b|\[Ignore\b|@tag :skip\b|\bmarkTestSkipped\(|\bGTEST_SKIP\(|\bDISABLED_\w+|@test_(skip|broken)\b|\bthrow XCTSkip\(|\.disabled\(/;
+	/\b(it|test|describe|context)\.(only|todo)\b|\b(it|test|describe|context)\.skip\b(?!\(\s*[!\w])|(^|[^\w.])(xit|xdescribe|fit|fdescribe)\(|@(Ignore|Disabled|Skip)\b|\bt\.Skip\(|pytest\.mark\.(skip|xfail)\b|@unittest\.skip\b|\bskip:\s*(true|['"])|#\[ignore\b|\[(Fact|Theory)\(Skip\b|\[Ignore\b|@tag :skip\b|\bmarkTestSkipped\(|\bGTEST_SKIP\(|\bDISABLED_\w|@test_(skip|broken)\b|\bthrow XCTSkip\(|\.disabled\(/;
 export const INSTALL_SCRIPT = /^\s*"(preinstall|install|postinstall|prepare)"\s*:/;
 export const OPAQUE_BINARY =
 	/\.(jar|war|aar|so(\.\d+)*|dylib|dll|exe|bin|wasm|a|o|lib|rlib|class|pyc|pyd|node|mex\w+|beam|phar|whl|egg|nupkg|gem|crate|zip|tar|t?gz|bz2|xz|7z|rar|apk|ipa|msi|dmg|pkg|deb|rpm)$/i;
 export const LOCKFILE =
-	/(^|\/)([^/]*(-lock|\.lock)(\.(json|ya?ml))?|bun\.lockb?|go\.sum|npm-shrinkwrap\.json|Package\.resolved|Cartfile\.resolved|gradle\.lockfile)$/;
+	/(^|\/)([^/]*(-lock|\.lock)(\.(json|ya?ml))?|bun\.lockb|go\.sum|npm-shrinkwrap\.json|Package\.resolved|Cartfile\.resolved|gradle\.lockfile)$/;
 export const ENTRYPOINT =
 	/^((packages|libs|crates|modules)\/[^/]+\/)?(src\/|lib\/)?(index|mod|lib|public[-_]?api)\.([cm]?[jt]sx?|rs)$/;
 export const API_DUMP = /(^|\/)api\/.+(?<!\.klib)\.api$/;

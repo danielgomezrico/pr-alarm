@@ -1,0 +1,2174 @@
+[
+	[{ "path": ".cabal\"", "rows": ["+a={"] }, " | "],
+	[{ "path": ".gemspec\"", "rows": ["+gem\"a"] }, " | "],
+	[{ "path": ".gradle", "rows": ["+compileOnly\"a:a"] }, "1:a:a | "],
+	[{ "path": ".gradle=", "rows": ["+compileOnly\"a:a"] }, " | "],
+	[{ "path": ".in{", "rows": ["+a"] }, " | "],
+	[{ "path": ".nimble[", "rows": ["+requires\"a"] }, " | "],
+	[{ "path": ".opam*", "rows": ["+\"a\""] }, " | "],
+	[{ "path": ".props'", "rows": ["+<PackageReference Include=\"a\""] }, " | "],
+	[{ "path": ".rockspec$", "rows": ["+\"a\""] }, " | "],
+	[
+		{
+			"path": "Cargo.toml",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		"2:zod 6:zod 7:zod | "
+	],
+	[{ "path": "Cargo.toml", "rows": ["+ a={"] }, " | "],
+	[{ "path": "Cargo.toml", "rows": ["+a.workspace=atrue"] }, " | "],
+	[{ "path": "Cargo.toml", "rows": ["+a.workspace=true"] }, "1:a | "],
+	[{ "path": "Cargo.toml", "rows": ["+a.workspacea=true"] }, " | "],
+	[
+		{
+			"path": "Cargo.tomlx",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		" | "
+	],
+	[{ "path": "Cartfile", "rows": ["+agit \"a\""] }, " | "],
+	[{ "path": "Cartfile", "rows": ["+binary \"a\""] }, "1:a | "],
+	[
+		{ "path": "Cartfile", "rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"] },
+		"4:zod | "
+	],
+	[{ "path": "Cartfile", "rows": ["+git  \"a\""] }, "1:a | "],
+	[{ "path": "Cartfile", "rows": ["+git \"aa\""] }, "1:aa | "],
+	[{ "path": "Cartfile(", "rows": ["+binary \"a\""] }, " | "],
+	[
+		{
+			"path": "Cartfile.private",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		"4:zod | "
+	],
+	[
+		{
+			"path": "Cartfilex",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		" | "
+	],
+	[{ "path": "DESCRIPTION", "rows": [" ", "+ a"], "section": "(depends" }, " | "],
+	[{ "path": "DESCRIPTION", "rows": [" Imports:", "+  zod (>= 1),"] }, "2:zod | "],
+	[{ "path": "DESCRIPTION", "rows": [" ImportsAll:", "+  zod,"] }, " | "],
+	[{ "path": "DESCRIPTION", "rows": [" MyImports:", "+  zod,"] }, " | "],
+	[{ "path": "DESCRIPTION", "rows": [" Suggestsa:", "+ a"] }, " | "],
+	[{ "path": "DESCRIPTION", "rows": [" Title: a", "+  zod,"] }, " | "],
+	[{ "path": "DESCRIPTION", "rows": ["+  a"] }, "1:a | "],
+	[{ "path": "DESCRIPTION", "rows": ["+  zod,"], "section": "Imports:" }, "1:zod | "],
+	[{ "path": "DESCRIPTION", "rows": ["+ a"] }, "1:a | "],
+	[{ "path": "DESCRIPTION", "rows": ["+ a(=)"] }, "1:a | "],
+	[{ "path": "DESCRIPTION", "rows": ["+ a(=a)"] }, "1:a | "],
+	[{ "path": "DESCRIPTION", "rows": ["+ a(a)"] }, " | "],
+	[{ "path": "DESCRIPTION", "rows": ["+ a-"] }, " | "],
+	[{ "path": "DESCRIPTION", "rows": ["+a a"] }, " | "],
+	[{ "path": "DESCRIPTION", "rows": ["+aa"] }, " | "],
+	[{ "path": "DESCRIPTION0", "rows": ["+ a"] }, " | "],
+	[{ "path": "DESCRIPTIONS", "rows": [" Suggests:", "+  zod,"] }, " | "],
+	[{ "path": "Gemfile", "rows": ["+a.add_adependency\"a"] }, "1:a | "],
+	[{ "path": "Gemfile", "rows": ["+a.add_dependency'a"] }, "1:a | "],
+	[{ "path": "Gemfile", "rows": ["+aa.add_dependency\"a"] }, "1:a | "],
+	[{ "path": "Gemfile", "rows": ["+agem'a"] }, " | "],
+	[
+		{ "path": "Gemfile", "rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"] },
+		"1:zod | "
+	],
+	[{ "path": "Gemfile", "rows": ["+gem\"a"] }, "1:a | "],
+	[{ "path": "Gemfile", "rows": ["+gema'a"] }, " | "],
+	[{ "path": "Gemfile:", "rows": ["+gem\"a"] }, " | "],
+	[
+		{ "path": "Gemfilex", "rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"] },
+		" | "
+	],
+	[
+		{
+			"path": "MODULE.bazel",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"16:zod | "
+	],
+	[{ "path": "MODULE.bazel", "rows": ["+bazel_dep(aname=\"a"] }, " | "],
+	[{ "path": "MODULE.bazel", "rows": ["+bazel_dep(name=\"a"] }, "1:a | "],
+	[
+		{
+			"path": "MODULE.bazelx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "Package.swift",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"8:zod | "
+	],
+	[{ "path": "Package.swift", "rows": ["+.package(aaurl:\"a\""] }, "1:a | "],
+	[{ "path": "Package.swift", "rows": ["+.package(aurl:\"a\""] }, "1:a | "],
+	[{ "path": "Package.swift", "rows": ["+.package(url:\"a\""] }, "1:a | "],
+	[{ "path": "Package.swift", "rows": ["+.package(url:\"aa\""] }, "1:aa | "],
+	[{ "path": "Package.swift", "rows": ["+.package(url:a\"a\""] }, " | "],
+	[{ "path": "Package.swift$", "rows": ["+.package(url:\"a\""] }, " | "],
+	[
+		{
+			"path": "Package.swiftx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "Pipfile",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		"2:zod 6:zod 7:zod | "
+	],
+	[{ "path": "Pipfile", "rows": ["-\"a\":{", "+a=\"1"] }, "2:a | "],
+	[
+		{
+			"path": "Pipfilex",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		" | "
+	],
+	[{ "path": "Podfile", "rows": ["+apod \"a"] }, " | "],
+	[
+		{ "path": "Podfile", "rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"] },
+		"2:zod | "
+	],
+	[{ "path": "Podfile", "rows": ["+pod  \"a"] }, "1:a | "],
+	[{ "path": "Podfile", "rows": ["+pod 'a"] }, "1:a | "],
+	[{ "path": "Podfile", "rows": ["+pod 'aa"] }, "1:aa | "],
+	[
+		{ "path": "Podfilex", "rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"] },
+		" | "
+	],
+	[{ "path": "Project.toml", "rows": [" [[deps]]", "+a = \">=1\""] }, "2:a | "],
+	[
+		{
+			"path": "a.cabal",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"4:zod 13:zod 20:zod | "
+	],
+	[{ "path": "a.cabal", "rows": ["+-a=1"] }, " | "],
+	[{ "path": "a.cabal", "rows": ["+a:a^1"] }, "1:a | "],
+	[{ "path": "a.cabal", "rows": ["+a:a^{"] }, "1:a | "],
+	[{ "path": "a.cabal", "rows": ["+a:aa=1"] }, "1:a | "],
+	[{ "path": "a.cabal", "rows": ["+a=1"] }, "1:a | "],
+	[{ "path": "a.cabal", "rows": ["+aa=1"] }, "1:aa | "],
+	[{ "path": "a.cabal", "rows": ["--a"] }, " | "],
+	[{ "path": "a.cabal", "rows": ["-a"] }, " | a"],
+	[{ "path": "a.cabal", "rows": ["-a."] }, " | "],
+	[
+		{
+			"path": "a.cabalx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "a.csproj",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"7:zod | "
+	],
+	[{ "path": "a.csproj", "rows": ["+<PackageReference Include=\"aa\""] }, "1:aa | "],
+	[{ "path": "a.csproj", "rows": ["+<PackageVersion  Include=\"a\""] }, "1:a | "],
+	[{ "path": "a.csproj", "rows": ["+<PackageVersion Include=\"a\""] }, "1:a | "],
+	[{ "path": "a.csproj", "rows": ["+<PackageVersionaInclude=\"a\""] }, " | "],
+	[
+		{
+			"path": "a.csprojx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "a.gemspec",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		"1:zod | "
+	],
+	[
+		{
+			"path": "a.gemspecx",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "a.gradle",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"1:a:zod 3:a:zod | "
+	],
+	[
+		{
+			"path": "a.gradle.kts",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"1:a:zod 3:a:zod | "
+	],
+	[
+		{
+			"path": "a.gradlex",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "a.nimble",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"14:zod | "
+	],
+	[{ "path": "a.nimble", "rows": ["+arequires\"a"] }, " | "],
+	[{ "path": "a.nimble", "rows": ["+requires\"a"] }, "1:a | "],
+	[{ "path": "a.nimble", "rows": ["+requiresa\"a"] }, " | "],
+	[
+		{
+			"path": "a.nimblex",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "a.opam",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"15:zod | "
+	],
+	[{ "path": "a.opam", "rows": ["+\"a\""] }, "1:a | "],
+	[{ "path": "a.opam", "rows": ["+\"a\"a"] }, " | "],
+	[{ "path": "a.opam", "rows": ["+\"a\"{"] }, "1:a | "],
+	[{ "path": "a.opam", "rows": ["+\"aa\""] }, "1:aa | "],
+	[{ "path": "a.opam", "rows": ["+a\"a\""] }, " | "],
+	[
+		{
+			"path": "a.opamx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "a.props",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"7:zod | "
+	],
+	[
+		{
+			"path": "a.propsx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "a.rockspec", "rows": [" [a]", "+\"a\""] }, "2:a | "],
+	[
+		{
+			"path": "a.rockspec",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"15:zod | "
+	],
+	[{ "path": "a.rockspec", "rows": ["+'a'a"] }, " | "],
+	[{ "path": "a.rockspec", "rows": ["+'a=1\""] }, "1:a | "],
+	[{ "path": "a.rockspec", "rows": ["+\"a<1\""] }, "1:a | "],
+	[{ "path": "a.rockspec", "rows": ["+\"a<a\""] }, " | "],
+	[{ "path": "a.rockspec", "rows": ["+a\"a'"] }, " | "],
+	[
+		{
+			"path": "a.rockspecx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "a.sbt",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"5:zod | "
+	],
+	[
+		{
+			"path": "a.sbtx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "bb.edn",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"11:a/zod | "
+	],
+	[{ "path": "bb.edn}", "rows": ["+a/a {:mvn"] }, " | "],
+	[{ "path": "build.gradle", "rows": ["+RuntimeOnly\"a:a"] }, "1:a:a | "],
+	[{ "path": "build.gradle", "rows": ["+aApiplatform(a\"a:a"] }, " | "],
+	[{ "path": "build.gradle", "rows": ["+aaApi'a:a"] }, "1:a:a | "],
+	[{ "path": "build.gradle", "rows": ["+acompileOnly\"a:a"] }, "1:a:a | "],
+	[{ "path": "build.gradle", "rows": ["+aimplementation\"a:a"] }, "1:a:a | "],
+	[{ "path": "build.gradle", "rows": ["+aksp'a:a"] }, " | "],
+	[{ "path": "build.gradle", "rows": ["+aruntimeOnly'a:a"] }, "1:a:a | "],
+	[{ "path": "build.gradle", "rows": ["+auntimeOnly'a:a"] }, " | "],
+	[{ "path": "build.gradle", "rows": ["+id'a'  version"] }, "1:a | "],
+	[{ "path": "build.gradle", "rows": ["+id\"a' version"] }, "1:a | "],
+	[{ "path": "build.gradle", "rows": ["+id\"a\" version"] }, "1:a | "],
+	[{ "path": "build.gradle", "rows": ["+id\"aa\" version"] }, "1:aa | "],
+	[{ "path": "build.gradle", "rows": ["+ida'a\" version"] }, " | "],
+	[{ "path": "build.gradle", "rows": ["+idaa' version"] }, " | "],
+	[{ "path": "build.gradle", "rows": ["+kapta'a:a"] }, " | "],
+	[{ "path": "build.gradle", "rows": ["+ksp\"a:aa"] }, "1:a:aa | "],
+	[{ "path": "build.gradle", "rows": ["+kspplatform(\"a:a"] }, "1:a:a | "],
+	[{ "path": "build.sbt", "rows": ["+\"a\"%\"a\"%"] }, "1:a | "],
+	[
+		{
+			"path": "build.zig.zon",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"19:zod | "
+	],
+	[{ "path": "build.zig.zon", "rows": ["+.@\"a=.{a"] }, " | "],
+	[{ "path": "build.zig.zon", "rows": ["+.a=.{"] }, "1:a | "],
+	[{ "path": "build.zig.zon", "rows": ["+a.a=.{"] }, " | "],
+	[
+		{
+			"path": "build.zig.zonx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "composer.json", "rows": [" \"a/b\": \"1.0.0\"", "+\"c/d\": \"1.0.0\""] }, "2:c/d | a/b"],
+	[
+		{
+			"path": "composer.json",
+			"rows": [" \"dependencies\": {", "+\"zod\": \"^1.0.0\",", "+\"zod\"", "+{ \"name\": \"zod\" }"]
+		},
+		"2:zod | "
+	],
+	[{ "path": "conanfile.py", "rows": ["+a/1"] }, "1:a | "],
+	[
+		{
+			"path": "conanfile.pyx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "conanfile.py{", "rows": ["+a/1"] }, " | "],
+	[
+		{
+			"path": "conanfile.txt",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"21:zod | "
+	],
+	[{ "path": "conanfile.txt", "rows": ["+a a/="] }, " | "],
+	[{ "path": "conanfile.txt", "rows": ["+a/<"] }, "1:a | "],
+	[{ "path": "conanfile.txt", "rows": ["+a/="] }, "1:a | "],
+	[{ "path": "conanfile.txt", "rows": ["+aa/1"] }, "1:aa | "],
+	[{ "path": "conanfile.txt", "rows": ["+requiresa/1"] }, "1:a | "],
+	[{ "path": "conanfile.txt", "rows": ["+requiresa/="] }, "1:a | "],
+	[{ "path": "conanfile.txt", "rows": ["+requiresa/>"] }, "1:a | "],
+	[{ "path": "conanfile.txt", "rows": ["+requiresa/~"] }, "1:a | "],
+	[{ "path": "conanfile.txt", "rows": ["+requiresaa/="] }, "1:aa | "],
+	[{ "path": "cpanfile", "rows": ["+arecommends 'a"] }, " | "],
+	[{ "path": "cpanfile", "rows": ["+arequires 'a"] }, " | "],
+	[
+		{ "path": "cpanfile", "rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"] },
+		"3:zod | "
+	],
+	[{ "path": "cpanfile", "rows": ["+requires  'a"] }, "1:a | "],
+	[{ "path": "cpanfile", "rows": ["+requires 'a"] }, "1:a | "],
+	[{ "path": "cpanfile", "rows": ["+requires \"aa"] }, "1:aa | "],
+	[
+		{
+			"path": "cpanfilex",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "deps.edn",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"11:a/zod | "
+	],
+	[{ "path": "deps.edn", "rows": ["+a/a  {:local"] }, "1:a/a | "],
+	[
+		{
+			"path": "deps.ednx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "dub.sdl",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"17:zod | "
+	],
+	[{ "path": "dub.sdl", "rows": ["+adependency \"a\""] }, " | "],
+	[{ "path": "dub.sdl", "rows": ["+dependency  \"a\""] }, "1:a | "],
+	[{ "path": "dub.sdl", "rows": ["+dependency \"a\""] }, "1:a | "],
+	[{ "path": "dub.sdl", "rows": ["+dependency \"aa\""] }, "1:aa | "],
+	[{ "path": "dub.sdl.", "rows": ["+dependency \"a\""] }, " | "],
+	[
+		{
+			"path": "dub.sdlx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "dune-project", "rows": ["+(a  :"] }, "1:a | "],
+	[{ "path": "dune-project", "rows": ["+(a (and"], "section": "[a]" }, " | "],
+	[{ "path": "dune-project", "rows": ["+(aa :"] }, "1:aa | "],
+	[{ "path": "dune-project", "rows": ["+a(a (="] }, " | "],
+	[{ "path": "dune-project", "rows": ["+a(a :"] }, " | "],
+	[{ "path": "dune-project", "rows": ["-[a]", " )", "+(a (and"] }, "3:a | "],
+	[{ "path": "dune-project(", "rows": ["+(a (and"] }, " | "],
+	[{ "path": "environment.yaml", "rows": [" dependencies:", "+  zod: ^1.0.0", "+  - zod=1"] }, "3:zod | "],
+	[{ "path": "environment.yml", "rows": [" dependencies:", "+  zod: ^1.0.0", "+  - zod=1"] }, "3:zod | "],
+	[{ "path": "environment.yml", "rows": ["+-a >"] }, "1:a | "],
+	[{ "path": "environment.yml", "rows": ["+-a="] }, "1:a | "],
+	[{ "path": "environment.yml", "rows": ["+-aa<"] }, "1:aa | "],
+	[{ "path": "environment.yml", "rows": ["+-aa="] }, "1:aa | "],
+	[{ "path": "environment.yml", "rows": ["+a-a<"] }, " | "],
+	[{ "path": "environment.ymla", "rows": ["+-a="] }, " | "],
+	[{ "path": "environment.ymlx", "rows": [" dependencies:", "+  zod: ^1.0.0", "+  - zod=1"] }, " | "],
+	[{ "path": "gleam.toml", "rows": [" [a]", "+zod = \">= 1\""] }, " | "],
+	[
+		{
+			"path": "gleam.toml",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		"2:zod | "
+	],
+	[{ "path": "gleam.toml", "rows": [" [depends-on]", "+zod = \">= 1\""] }, "2:zod | "],
+	[{ "path": "gleam.toml", "rows": [" [deps]", "+zod = \">= 1\""] }, "2:zod | "],
+	[{ "path": "gleam.toml", "rows": [" [depsy]", "+zod = \">= 1\""] }, " | "],
+	[{ "path": "gleam.toml", "rows": [" [extras]", "+zod = \">= 1\""] }, "2:zod | "],
+	[{ "path": "gleam.toml", "rows": [" [extrasy]", "+zod = \">= 1\""] }, " | "],
+	[{ "path": "gleam.toml", "rows": [" [mydeps]", "+zod = \">= 1\""] }, " | "],
+	[{ "path": "gleam.toml", "rows": [" [myextras]", "+zod = \">= 1\""] }, " | "],
+	[{ "path": "gleam.toml", "rows": ["+ a=\"~"] }, " | "],
+	[{ "path": "gleam.toml", "rows": ["+a=\"^"] }, "1:a | "],
+	[{ "path": "gleam.toml", "rows": ["+a={apath"] }, " | "],
+	[{ "path": "gleam.toml", "rows": ["+a={git"] }, "1:a | "],
+	[
+		{
+			"path": "gleam.tomlx",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "go.mod",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		"5:github.com/a/b | "
+	],
+	[{ "path": "go.mod", "rows": ["+.a.a/a v1"] }, " | "],
+	[{ "path": "go.mod", "rows": ["+a.a/a  v1"] }, "1:a.a/a | "],
+	[{ "path": "go.mod", "rows": ["+a.a/a v1"] }, "1:a.a/a | "],
+	[{ "path": "go.mod", "rows": ["+require  a.a/a v1"] }, "1:a.a/a | "],
+	[{ "path": "go.mod", "rows": ["+requireaa.a/a v1"] }, "1:requireaa.a/a | "],
+	[{ "path": "go.mod/", "rows": ["+a.a/a v1"] }, " | "],
+	[
+		{
+			"path": "go.modx",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "lakefile.lean",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"18:zod | "
+	],
+	[{ "path": "lakefile.lean", "rows": ["+arequire a"] }, " | "],
+	[{ "path": "lakefile.lean", "rows": ["+require  a"] }, "1:a | "],
+	[{ "path": "lakefile.lean", "rows": ["+require a"] }, "1:a | "],
+	[{ "path": "lakefile.lean", "rows": ["+require aa"] }, "1:aa | "],
+	[{ "path": "lakefile.lean)", "rows": ["+require a"] }, " | "],
+	[
+		{
+			"path": "lakefile.leanx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "libs.versions.toml",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"4:a:zod | "
+	],
+	[{ "path": "libs.versions.toml", "rows": ["+id=\"a\""] }, "1:a | "],
+	[{ "path": "libs.versions.toml", "rows": ["+id=a\"a\""] }, " | "],
+	[{ "path": "libs.versions.toml", "rows": ["+ida=\"a\""] }, " | "],
+	[{ "path": "libs.versions.toml", "rows": ["+module=\"a\""] }, "1:a | "],
+	[{ "path": "libs.versions.toml", "rows": ["+module=\"aa\""] }, "1:aa | "],
+	[{ "path": "libs.versions.toml.", "rows": ["+id=\"a\""] }, " | "],
+	[
+		{
+			"path": "libs.versions.tomlx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "mix.exs",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"9:zod | "
+	],
+	[{ "path": "mix.exs", "rows": ["+{:a,\""] }, "1:a | "],
+	[{ "path": "mix.exs", "rows": ["+{:a,a~"] }, " | "],
+	[{ "path": "mix.exs", "rows": ["+{:aa,'"] }, "1:aa | "],
+	[{ "path": "mix.exsa", "rows": ["+{:a,\""] }, " | "],
+	[
+		{
+			"path": "mix.exsx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "package.json", "rows": [" \"**/b\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"@a/b/c\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"@a/b\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, "2:zod | @a/b"],
+	[
+		{ "path": "package.json", "rows": [" \"a/b\": \"1.0.0\"", " \"dependencies\": {", "+\"zod\": \"1.0.0\""] },
+		"3:zod | a/b"
+	],
+	[{ "path": "package.json", "rows": [" \"a/b\": \"1.0.0\"", " },", "+\"zod\": \"1.0.0\""] }, "3:zod | a/b"],
+	[{ "path": "package.json", "rows": [" \"a>b\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"b@1\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"dependencies\": {", " },", " \"scripts\": {", "+\"zod\": \"^1\""] }, " | "],
+	[
+		{
+			"path": "package.json",
+			"rows": [" \"dependencies\": {", "+\"zod\": \"^1.0.0\",", "+\"zod\"", "+{ \"name\": \"zod\" }"]
+		},
+		"2:zod | "
+	],
+	[{ "path": "package.json", "rows": [" \"deps\": {", "+\"zod\": \"^1\""] }, "2:zod | "],
+	[{ "path": "package.json", "rows": [" \"depsy\": {", "+\"zod\": \"^1\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"mydeps\": {", "+\"zod\": \"^1\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"scripts\": {", " },", "+\"zod\": \"^1\""] }, "3:zod | "],
+	[{ "path": "package.json", "rows": ["+\"a\":\"1"] }, "1:a | "],
+	[{ "path": "package.json", "rows": ["+\"a\":\"http:"] }, "1:a | "],
+	[{ "path": "package.json", "rows": ["+\"a\":\"va"] }, " | "],
+	[{ "path": "package.json", "rows": ["+\"a\"a:\"1"] }, " | "],
+	[
+		{
+			"path": "package.json",
+			"rows": ["+\"zod\": \"1.0.0\"", " \"a/b\": \"1.0.0\""],
+			"section": "\"dependencies\": {"
+		},
+		"1:zod | a/b"
+	],
+	[{ "path": "package.json", "rows": ["+\"zod\": \"1.0.0\"", " \"a/b\": \"1.0.0\""] }, " | a/b"],
+	[{ "path": "package.json", "rows": ["+\"zod\": \"1.0.0\"", " },", " \"a/b\": \"1.0.0\""] }, "1:zod | a/b"],
+	[{ "path": "package.json", "rows": ["+a\"a\":\"1"] }, " | "],
+	[
+		{
+			"path": "package.jsonc",
+			"rows": [" \"dependencies\": {", "+\"zod\": \"^1.0.0\",", "+\"zod\"", "+{ \"name\": \"zod\" }"]
+		},
+		"2:zod | "
+	],
+	[
+		{
+			"path": "package.jsonx",
+			"rows": [" \"dependencies\": {", "+\"zod\": \"^1.0.0\",", "+\"zod\"", "+{ \"name\": \"zod\" }"]
+		},
+		" | "
+	],
+	[{ "path": "paket.dependencies", "rows": ["+agit a"] }, " | "],
+	[
+		{
+			"path": "paket.dependencies",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		"4:\"zod\" 5:zod | "
+	],
+	[{ "path": "paket.dependencies", "rows": ["+git  a"] }, "1:a | "],
+	[{ "path": "paket.dependencies", "rows": ["+git a"] }, "1:a | "],
+	[{ "path": "paket.dependencies", "rows": ["+git aa"] }, "1:aa | "],
+	[{ "path": "paket.dependencies=", "rows": ["+git a"] }, " | "],
+	[
+		{
+			"path": "paket.dependenciesx",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "pom.xml",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"6:zod | "
+	],
+	[{ "path": "pom.xml", "rows": ["+<artifactId>a<"] }, "1:a | "],
+	[{ "path": "pom.xml", "rows": ["+<artifactId>aa<"] }, "1:aa | "],
+	[{ "path": "pom.xml[", "rows": ["+<artifactId>a<"] }, " | "],
+	[
+		{
+			"path": "pom.xmlx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "project.clj!", "rows": ["+[a \"1"] }, " | "],
+	[
+		{
+			"path": "project.clj",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"12:zod | "
+	],
+	[{ "path": "project.clj", "rows": ["+[a  \"1"] }, "1:a | "],
+	[{ "path": "project.clj", "rows": ["-", " [a \"1"] }, " | a"],
+	[
+		{
+			"path": "project.cljx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "pubspec.yaml", "rows": [" dependencies:", "+  zod: ^1.0.0", "+  - zod=1"] }, "2:zod | "],
+	[{ "path": "pubspec.yaml", "rows": ["+  a:a"] }, " | "],
+	[{ "path": "pubspec.yaml", "rows": ["+a  a:"] }, " | "],
+	[{ "path": "pubspec.yamlx", "rows": [" dependencies:", "+  zod: ^1.0.0", "+  - zod=1"] }, " | "],
+	[{ "path": "pyproject.toml", "rows": [" [a]", " depsa:", "+\"a\""] }, " | "],
+	[
+		{
+			"path": "pyproject.toml",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		"2:zod 3:zod 7:zod | "
+	],
+	[{ "path": "pyproject.toml", "rows": ["+(a=\"~"] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["+\"a >\""] }, "1:a | "],
+	[{ "path": "pyproject.toml", "rows": ["+\"a!\""] }, "1:a | "],
+	[{ "path": "pyproject.toml", "rows": ["+\"a!\"a"] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["+\"a[];\""] }, "1:a | "],
+	[{ "path": "pyproject.toml", "rows": ["+\"a[a]@\""] }, "1:a | "],
+	[{ "path": "pyproject.toml", "rows": ["+a =\"<"] }, "1:a | "],
+	[{ "path": "pyproject.toml", "rows": ["+a=[\"a<\" "] }, "1:a | "],
+	[{ "path": "pyproject.toml", "rows": ["+a=[a\"a<\""] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["+a=a\"<"] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["+a={aversion"] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["+a={version"] }, "1:a | "],
+	[{ "path": "pyproject.toml", "rows": ["+aa=\">"] }, "1:aa | "],
+	[{ "path": "pyproject.toml", "rows": ["-\"a[]\""] }, " | a"],
+	[{ "path": "pyproject.toml", "rows": ["-\"a[a]\""] }, " | a"],
+	[{ "path": "pyproject.toml", "rows": ["-\"a\"a"] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["-\"aa\""] }, " | aa"],
+	[{ "path": "pyproject.toml", "rows": ["-a =\"1"] }, " | a"],
+	[{ "path": "pyproject.toml", "rows": ["-a=\"1"] }, " | a"],
+	[{ "path": "pyproject.toml", "rows": ["-a=\"1-"] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["-a=\"1a-"] }, " | a"],
+	[{ "path": "pyproject.toml", "rows": ["-a=a\"1"] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["-a\"a\""] }, " | "],
+	[{ "path": "pyproject.toml", "rows": ["-aa=\"1"] }, " | aa"],
+	[{ "path": "pyproject.toml", "rows": ["-depend:", "+\"a\""] }, "2:a | "],
+	[{ "path": "pyproject.toml_", "rows": ["+\"a=\""] }, " | "],
+	[
+		{
+			"path": "pyproject.tomlx",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "rebar.config",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"10:zod | "
+	],
+	[{ "path": "rebar.config", "rows": ["+a{a,\"="] }, " | "],
+	[{ "path": "rebar.config", "rows": ["+a{a,\"~"] }, " | "],
+	[{ "path": "rebar.config", "rows": ["+{a,\">"] }, "1:a | "],
+	[{ "path": "rebar.config", "rows": ["+{a,\"~"] }, "1:a | "],
+	[{ "path": "rebar.config", "rows": ["+{deps,[{a,\"="] }, "1:a | "],
+	[{ "path": "rebar.config", "rows": ["+{deps,a[{a,\"1"] }, " | "],
+	[{ "path": "rebar.configa", "rows": ["+{a,\"1"] }, " | "],
+	[
+		{
+			"path": "rebar.configx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "requirements.txt",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		"2:zod 4:zod 6:zod 7:zod | "
+	],
+	[{ "path": "requirements.txt", "rows": ["+ a"] }, " | "],
+	[{ "path": "requirements.txt", "rows": ["+a a"] }, " | "],
+	[{ "path": "requirements.txt", "rows": ["+a$"] }, " | "],
+	[{ "path": "requirements.txt", "rows": ["+a[]"] }, "1:a | "],
+	[{ "path": "requirements.txt", "rows": ["+a[a]"] }, "1:a | "],
+	[
+		{
+			"path": "requirements.txtx",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "setup.cfg",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"13:zod 20:zod | "
+	],
+	[
+		{
+			"path": "setup.py",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"13:zod 20:zod | "
+	],
+	[{ "path": "setup.py", "rows": ["+a a==1"] }, " | "],
+	[{ "path": "setup.py", "rows": ["+a ~=1"] }, "1:a | "],
+	[{ "path": "setup.py", "rows": ["+a<=a1"] }, " | "],
+	[{ "path": "setup.py", "rows": ["+a==1"] }, "1:a | "],
+	[{ "path": "setup.py", "rows": ["+a>=1"] }, "1:a | "],
+	[{ "path": "setup.py", "rows": ["+a[]<=1"] }, "1:a | "],
+	[{ "path": "setup.py", "rows": ["+a[a]==1"] }, "1:a | "],
+	[{ "path": "setup.py", "rows": ["+aa<=1"] }, "1:aa | "],
+	[{ "path": "setup.py", "rows": ["+aa~=1"] }, "1:aa | "],
+	[{ "path": "setup.py0", "rows": ["+a>=1"] }, " | "],
+	[
+		{
+			"path": "setup.pyx",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "shard.yml", "rows": [" dependencies:", "+  zod: ^1.0.0", "+  - zod=1"] }, "2:zod | "],
+	[{ "path": "shard.ymlx", "rows": [" dependencies:", "+  zod: ^1.0.0", "+  - zod=1"] }, " | "],
+	[{ "path": "vcpkg.json", "rows": [" (depends", " ]a", "+\"name\":\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": [" (depends", " a}", "+\"name\":\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": [" (depends", " })", "+\"name\":\"a\""] }, "3:a | "],
+	[{ "path": "vcpkg.json", "rows": [" [a]#", "+\"name\":\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": [" [a]]", "+\"name\":\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": [" [a]a", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": [" [dependencies]", "  [a]", "+\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": [" [dependencies]", " a: [", "+\"a\""] }, "3:a | "],
+	[{ "path": "vcpkg.json", "rows": [" \"a\":[", "+\"name\":\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": [" \"a\"a:{", "+\"name\":\"a\""] }, "2:a | "],
+	[
+		{
+			"path": "vcpkg.json",
+			"rows": [" \"dependencies\": {", "+\"zod\": \"^1.0.0\",", "+\"zod\"", "+{ \"name\": \"zod\" }"]
+		},
+		"3:zod 4:zod | "
+	],
+	[{ "path": "vcpkg.json", "rows": [" a =[", "+\"name\":\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": [" a a=[", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": [" a(depends", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": [" a(depopts", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": [" a:a", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": [" a=[a", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": [" a=a[", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": [" a[a]", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": [" a\"a\":{", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": ["+\"name\":\"aa\""] }, "1:aa | "],
+	[{ "path": "vcpkg.json", "rows": ["+\"name\":a\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": ["+\"name\"a:\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": ["+a\"name\":\"a\""] }, " | "],
+	[{ "path": "vcpkg.json", "rows": ["+dependencies=[", "+\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": ["-)", "+\"name\":\"a\""] }, "2:a | "],
+	[{ "path": "vcpkg.json", "rows": ["-\"aa\""] }, " | aa"],
+	[{ "path": "vcpkg.json", "rows": ["-a\"a\""] }, " | "],
+	[{ "path": "vcpkg.json/", "rows": ["+\"name\":\"a\""] }, " | "],
+	[{ "path": "x/DESCRIPTION", "rows": [" Suggests:", "+  zod,"] }, "2:zod | "],
+	[
+		{
+			"path": "x/MODULE.bazel",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		"16:zod | "
+	],
+	[
+		{
+			"path": "x/Podfile",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		"2:zod | "
+	],
+	[
+		{
+			"path": "x/cpanfile",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		"3:zod | "
+	],
+	[
+		{
+			"path": "x/package.json",
+			"rows": [" \"dependencies\": {", "+\"zod\": \"^1.0.0\",", "+\"zod\"", "+{ \"name\": \"zod\" }"]
+		},
+		"2:zod | "
+	],
+	[
+		{
+			"path": "xCargo.toml",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		" | "
+	],
+	[
+		{ "path": "xGemfile", "rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"] },
+		" | "
+	],
+	[
+		{
+			"path": "xMODULE.bazel",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "xPackage.swift",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{ "path": "xPodfile", "rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"] },
+		" | "
+	],
+	[
+		{
+			"path": "xbuild.zig.zon",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "xcpanfile",
+			"rows": ["+gem \"zod\"", "+pod 'zod'", "+requires 'zod';", "+github \"zod\"", "+nuget zod"]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "xgleam.toml",
+			"rows": [
+				" [dependencies]",
+				"+zod = \">=1\"",
+				"+\"zod>=1\",",
+				"+zod==1",
+				"+\tgithub.com/a/b v1.2.3",
+				"+zod = \"12-\"",
+				"+zod = \"1\""
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "xmix.exs",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "xpackage.json",
+			"rows": [" \"dependencies\": {", "+\"zod\": \"^1.0.0\",", "+\"zod\"", "+{ \"name\": \"zod\" }"]
+		},
+		" | "
+	],
+	[
+		{
+			"path": "xpom.xml",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	],
+	[{ "path": "xpubspec.yaml", "rows": [" dependencies:", "+  zod: ^1.0.0", "+  - zod=1"] }, " | "],
+	[
+		{
+			"path": "xsetup.py",
+			"rows": [
+				"+ implementation \"a:zod:1\"",
+				"+ id  ( \"zod\" ) version \"1\"",
+				"+ customApi \"a:zod:1\"",
+				"+zod = { module = \"a:zod\" }",
+				"+\"a\" %% \"zod\" % \"1\"",
+				"+<artifactId>zod</artifactId>",
+				"+<PackageReference Include=\"zod\" />",
+				"+.package(url: \"zod\")",
+				"+{:zod, \"~> 1\"}",
+				"+{zod, \"1\"}",
+				"+a/zod {:mvn/version \"1\"}",
+				"+[zod \"1\"]",
+				"+ zod >= 1",
+				"+requires \"zod\"",
+				"+\"zod\"",
+				"+bazel_dep(name = \"zod\")",
+				"+dependency \"zod\"",
+				"+require zod",
+				"+.zod = .{",
+				"+zod==1",
+				"+zod/1"
+			]
+		},
+		" | "
+	]
+]

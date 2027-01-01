@@ -9,7 +9,7 @@
 		{ "name": "@playwright/test", "files": ["playwright.config.ts", "tests/e2e/support/*.ts"] },
 		{ "name": "fast-check", "files": ["tests/support/property.ts"] },
 		{ "name": "vitest", "files": ["vitest.config.ts", "tests/**/*.test.ts", "tests/support/*.ts"] },
-		{ "name": "node:*", "files": ["tests/e2e/support/*.ts"] }
+		{ "name": "node:*", "files": ["tests/e2e/support/*.ts", "tests/support/samples.ts"] }
 	],
 	"globals": [
 		{ "names": ["fetch", "XMLHttpRequest", "WebSocket"], "files": ["src/platform/http.ts"] },

@@ -14,7 +14,6 @@ const SECTION_START = [
 	/^\s*\((depends|depopts|conflicts)\b/,
 ];
 const SECTION_END = /^\s*[\]})]+,?\s*$/;
-const TOML = /\.toml$|(^|\/)Pipfile$/;
 
 export interface DependencyRows {
 	added: [DiffLine, string][];
@@ -29,17 +28,17 @@ interface Place {
 export function readDependencies(file: DiffFile): DependencyRows {
 	const rows: DependencyRows = { added: [], known: new Set() };
 	const reader = READERS.find((candidate) => candidate.file.test(file.path));
-	if (reader) for (const hunk of file.hunks) readHunk(hunk, reader, TOML.test(file.path), rows);
+	if (reader) for (const hunk of file.hunks) readHunk(hunk, reader, rows);
 	return rows;
 }
 
-function readHunk(hunk: Hunk, reader: Reader, isToml: boolean, rows: DependencyRows): void {
+function readHunk(hunk: Hunk, reader: Reader, rows: DependencyRows): void {
 	const place: Place = { table: "", section: sectionIn(hunk.section) || foreignStart(hunk, reader) };
 	for (const line of hunk.lines) {
 		const start = sectionIn(line.text);
 		if (start && /^\s*\[/.test(line.text)) place.table = start;
 		place.section = start || place.section;
-		readRow(line, reader, isToml, place, rows);
+		readRow(line, reader, place, rows);
 		if (!start && SECTION_END.test(line.text)) place.section = "";
 	}
 }
@@ -50,10 +49,10 @@ function foreignStart({ lines }: Hunk, { foreign }: Reader): string {
 	return start.some(({ text }) => foreign?.test(text)) ? "overrides" : "";
 }
 
-function readRow(line: DiffLine, reader: Reader, isToml: boolean, place: Place, rows: DependencyRows): void {
+function readRow(line: DiffLine, reader: Reader, place: Place, rows: DependencyRows): void {
 	const { kind, text } = line;
 	if (kind === "add") {
-		const name = isIndirect(text) ? null : addedName(text, reader, place, isToml);
+		const name = isIndirect(text) ? null : addedName(text, reader, place);
 		if (name) rows.added.push([line, name]);
 		return;
 	}
@@ -61,12 +60,12 @@ function readRow(line: DiffLine, reader: Reader, isToml: boolean, place: Place, 
 	if (name) rows.known.add(name);
 }
 
-function addedName(row: string, reader: Reader, { table, section }: Place, isToml: boolean): string | null {
+function addedName(row: string, reader: Reader, { table, section }: Place): string | null {
 	const isInside = !reader.sections || reader.sections.test(section) || reader.sections.test(table);
-	const hasPlace = Boolean(isToml ? table : section);
+	const hasPlace = Boolean(reader.isToml ? table : section);
 	const name = !hasPlace || isInside ? nameIn(row, reader.row) : null;
 	if (name) return name;
-	return (section || table) && isInside ? nameIn(row, reader.bare) : null;
+	return isInside ? nameIn(row, reader.bare) : null;
 }
 
 const isIndirect = (row: string): boolean => row.includes("// indirect");

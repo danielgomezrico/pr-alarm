@@ -11,39 +11,39 @@ import {
 } from "./alarm-patterns.ts";
 import type { FixedId } from "./alarm-rules.ts";
 import type { AlarmScan, Balance } from "./alarm-scan.ts";
-import { EXPORT_HINT, exportedNames } from "./exported-names.ts";
+import { exportedNames } from "./exported-names.ts";
 import type { Bucket, Evidence, FileView, Line } from "./types.ts";
 
 const READ_FOR_RISKS: ReadonlySet<Bucket> = new Set(["config", "infra", "schema", "dependencies"]);
 const PACKAGE_JSON = /(^|\/)package\.json$/;
-const SHORTEST_SECRET = 20;
 
 export interface RowSummary {
-	first: Line | null;
+	first: Line | undefined;
 	isLive: boolean;
 }
 
 export const isCode = (view: FileView): boolean => view.bucket === "production" || view.selfDeclared;
 
 export function scanRows(scan: AlarmScan, view: FileView): RowSummary {
-	const summary: RowSummary = { first: null, isLive: false };
+	let first: Line | undefined;
+	let isLive = false;
 	const net = new NetNewRows();
 	for (const line of view.hunks.flat()) {
 		if (holdsSecret(line)) scan.alarms.add("secret", evidenceAt(view, line));
 		if (line.bucket === "tests") scanTestRow(scan, view, line);
 		else if (line.noise !== "comment" && line.noise !== "whitespace") {
-			summary.first ??= line;
+			first ??= line;
 			if (line.noise === "moved") continue;
-			summary.isLive = true;
+			isLive = true;
 			scanLiveRow(scan, view, line, net);
 		}
 	}
 	for (const [id, evidence] of net.left()) scan.alarms.add(id, evidence);
-	return summary;
+	return { first, isLive };
 }
 
 const holdsSecret = ({ kind, text }: Line): boolean =>
-	kind === "add" && text.length >= SHORTEST_SECRET && SECRETS.test(text) && !text.includes("EXAMPLE");
+	kind === "add" && SECRETS.test(text) && !text.includes("EXAMPLE");
 
 function weigh(balance: Balance, view: FileView, line: Line): void {
 	if (line.kind === "add") balance.added++;
@@ -75,7 +75,6 @@ function scanCodeRow(scan: AlarmScan, view: FileView, line: Line): void {
 	const { kind, text } = line;
 	if (ACCESS_CHECK.test(text)) scan.alarms.add("access-check", evidenceAt(view, line));
 	if (CATCH.test(text)) weigh(scan.catches, view, line);
-	if (!EXPORT_HINT.test(text)) return;
 	for (const name of exportedNames(text)) {
 		if (kind === "add") scan.keptExports.add(name);
 		else scan.goneExports.push({ view, line, name });

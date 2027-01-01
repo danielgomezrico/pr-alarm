@@ -1,13 +1,11 @@
 import { extension, INDENTED } from "./languages.ts";
 import type { Line } from "./types.ts";
 
-const QUOTE = /["'`]/;
-const STRING_OR_SPACE = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\s+/g;
+const STRING_OR_SPACE = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\s/g;
 
 type KeyedLine = { line: Line; key: string };
 
-const withoutSpaces = (text: string): string =>
-	QUOTE.test(text) ? text.replace(STRING_OR_SPACE, (part) => (/^\s/.test(part) ? "" : part)) : text.replace(/\s+/g, "");
+const withoutSpaces = (text: string): string => text.replace(STRING_OR_SPACE, (part) => (part.trim() ? part : ""));
 
 export function markWhitespace(path: string, hunk: readonly Line[], blocks: readonly Line[][]): void {
 	for (const line of hunk) if (!line.text.trim()) line.noise = "whitespace";
@@ -21,7 +19,6 @@ function markBlock(block: readonly Line[]): void {
 	const removed = keys.filter(({ line }) => line.kind === "del");
 	const before = removed.map(({ key }) => key).join("");
 	const after = added.map(({ key }) => key).join("");
-	if (!before || !after) return;
 	if (before === after) for (const line of block) line.noise = "whitespace";
 	else pairRows(added, removed);
 }
@@ -34,10 +31,10 @@ function pairRows(added: readonly KeyedLine[], removed: readonly KeyedLine[]): v
 		else pool.set(row.key, [row]);
 	}
 	for (const { line, key } of added) {
-		const twins = pool.get(key);
-		const twin = twins?.at(-1);
+		const twins = pool.get(key) ?? [];
+		const twin = twins.at(-1);
 		if (!twin || twin.line.text === line.text) continue;
-		twins?.pop();
+		twins.pop();
 		line.noise = "whitespace";
 		twin.line.noise = "whitespace";
 	}

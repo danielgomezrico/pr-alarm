@@ -30,7 +30,7 @@ const STYLE = /\.(css|scss|sass|less|styl)$/i;
 export function sensitiveTopic(path: string): FixedId | null {
 	if (ACCESS_RULES.test(path)) return "auth";
 	if (STYLE.test(path)) return null;
-	const parts = path.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+\d*|\d+/g) ?? [];
+	const parts = [...path.matchAll(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+\d*/g)].map(([word]) => word);
 	for (const [id, set] of SENSITIVE) if (parts.some((p) => set.has(p.toLowerCase()))) return id;
 	return null;
 }

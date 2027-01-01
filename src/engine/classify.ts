@@ -64,7 +64,7 @@ function isWorkflow(path: string): boolean {
 export const isSideProject = (path: string): boolean => TESTS.test(path) || EXAMPLES.test(path);
 
 function proseBucket(path: string): Bucket {
-	if (TESTS.test(path) && !/(^|\/)specs?\//i.test(path)) return /(^|\/)README\.\w+$/.test(path) ? "docs" : "tests";
+	if (TESTS.test(path) && !/(^|\/)specs?\//i.test(path)) return /\/README\.\w+$/.test(path) ? "docs" : "tests";
 	if (PROMPTS.test(path)) return "production";
 	return SPEC_DOC.test(path) ? "specs" : "docs";
 }

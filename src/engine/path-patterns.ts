@@ -1,8 +1,7 @@
 export const PROSE =
 	/\.(md|mdx|markdown|rst|adoc|asciidoc|textile|org|pod|rdoc|rd|texi|texinfo|scrbl|rmd|qmd)(\.tpl|\.gotmpl|\.tmpl|\.j2|\.erb)?$/i;
 
-const any = (...parts: (string | RegExp)[]) =>
-	new RegExp(parts.map((p) => (typeof p === "string" ? p : p.source)).join("|"), "i");
+const any = (...parts: RegExp[]) => new RegExp(parts.map(({ source }) => source).join("|"), "i");
 
 export const AGENTS = any(
 	/(^|\/)(CLAUDE|AGENTS|GEMINI|SKILL)(\.local)?\.md$/,
@@ -24,7 +23,7 @@ export const EXAMPLES = any(
 
 export const GENERATED = any(
 	/(^|\/)(package-lock|npm-shrinkwrap|composer\.lock|packages\.lock)(\.json)?$/,
-	/(^|\/)(pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|deno\.lock|Cargo\.lock|Gemfile\.lock|Podfile\.lock|Pipfile\.lock|poetry\.lock|pdm\.lock|uv\.lock|pixi\.lock|pubspec\.lock|mix\.lock|flake\.lock|mise\.lock|gradle\.lockfile|go\.sum|go\.work\.sum|Package\.resolved|MODULE\.bazel\.lock|\.terraform\.lock\.hcl|Cartfile\.resolved)$/,
+	/(^|\/)(pnpm-lock\.yaml|yarn\.lock|bun\.lockb|deno\.lock|Cargo\.lock|Gemfile\.lock|Podfile\.lock|Pipfile\.lock|poetry\.lock|pdm\.lock|uv\.lock|pixi\.lock|pubspec\.lock|mix\.lock|flake\.lock|mise\.lock|gradle\.lockfile|go\.sum|go\.work\.sum|Package\.resolved|MODULE\.bazel\.lock|\.terraform\.lock\.hcl|Cartfile\.resolved)$/,
 	/(^|\/)(Carthage\/Build|__generated__|generated|htmlcov|dist|\.yarn\/(releases|plugins|sdks))\//,
 	/\.lock$|(^|\/)(packages-lock\.json|[^/]*_lock\.txt|verification-metadata\.xml|SHA(256|512)SUMS|[^/]+\.sha(1|256|512)|[^/]+\.checksums?)$/,
 	/\.(interp|tokens|uid|import|meta)$/,
@@ -96,7 +95,7 @@ export const SCHEMA = any(
 export const DOCS = any(
 	/^(docs?|docs_src|documentation|man)\//,
 	/(^|\/)(documentation|javadoc|groovydoc)\//,
-	/(^|\/)docs?\/.*\.(txt|tex|html|csv|dtx)$/,
+	/\/docs?\/.*\.(txt|tex|html|csv|dtx)$/,
 	/^(changelogs?|changes|news|releasenotes)\/.*\.(ya?ml|txt|dd|toml|bugfix|feature)$|(^|\/)pending_changelogs\//,
 	/(^|\/)llms(-[a-z]+)?\.txt$/,
 	/^\.github\/((ISSUE|DISCUSSION|PULL_REQUEST)_TEMPLATE\/|(FUNDING|VULNERABILITY_REPORT)\.ya?ml$|(MAINTAINERS|SUPPORT)$)/,
@@ -132,12 +131,11 @@ export const ASSETS = any(
 );
 
 export const CONFIG = any(
-	/(^|\/)(config|conf|settings)\/.*\.(json|ya?ml|toml|ini|xml|properties|rb|exs)$/,
+	/(^|\/)(config|conf|settings)\/.*\.(json|xml|rb|exs)$/,
 	/\.(ya?ml|toml|ini|cfg|conf|properties|plist|entitlements|xcconfig|editorconfig|jsonc|json5)$/,
 	/\.config\.([cm]?[jt]s|json)$/,
 	/(^|\/)(tsconfig|jsconfig|biome|turbo|nx|lerna|project|angular|config|settings|appsettings|manifest)[^/]*\.json$/,
 	/(^|\/)\.[^/]+$/,
-	/(^|\/)\.[^/]*rc(\.[a-z]+)?$/,
 	/(^|\/)(AndroidManifest\.xml|proguard[^/]*\.pro|(GNU)?Makefile(\.[a-z]+)?|justfile|CMakeLists\.txt|meson\.build|SCsub|SConstruct|dune|Rakefile|cabal\.project|project\.godot|OWNERS|VERSION)$/,
 	/\.(pbxproj|xcscheme|xcworkspacedata|props|targets|rsp|gn|gni)$/,
 	/(^|\/)\.idea\//,

@@ -1,3 +1,5 @@
+import { group } from "./pieces.ts";
+
 export const FILE_START = "diff --git ";
 
 const QUOTED_PAIR = /^("(?:\\.|[^"\\])*"|\S+) ("(?:\\.|[^"\\])*")$/;
@@ -22,7 +24,7 @@ export interface PathPair {
 export function pathsInGitHeader(row: string): PathPair {
 	const rest = row.slice(FILE_START.length);
 	const quoted = QUOTED_PAIR.exec(rest);
-	if (quoted) return { oldPath: unquote(quoted[1] ?? "").slice(2), path: unquote(quoted[2] ?? "").slice(2) };
+	if (quoted) return { oldPath: unquote(group(quoted, 1)).slice(2), path: unquote(group(quoted, 2)).slice(2) };
 	const half = (rest.length - 1) / 2;
 	const oldPath = rest.slice(2, half);
 	const path = rest.slice(half + 3);
@@ -40,11 +42,11 @@ export function headerPath(raw: string, prefix: string): string | null {
 export function unquote(raw: string): string {
 	if (!raw.startsWith('"')) return raw;
 	const encoder = new TextEncoder();
-	const parts = raw.slice(1, -1).match(/\\[0-7]{3}|\\[\s\S]|\\$|[^\\]+/g) ?? [];
+	const parts = raw.slice(1, -1).match(/\\[0-7]{3}|\\[\s\S]|\\|[^\\]+/g) ?? [];
 	const bytes = parts.flatMap((part) => {
 		if (part[0] !== "\\") return [...encoder.encode(part)];
 		if (part.length === 4) return [Number.parseInt(part.slice(1), 8)];
-		return [ESCAPES[part[1] ?? ""] ?? UNKNOWN_ESCAPE];
+		return [ESCAPES[part.slice(1)] ?? UNKNOWN_ESCAPE];
 	});
 	return new TextDecoder().decode(new Uint8Array(bytes));
 }

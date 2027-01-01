@@ -1,4 +1,6 @@
-export const extension = (path: string) => /\.([a-z0-9]+)$/i.exec(path)?.[1]?.toLowerCase() ?? "";
+import { group } from "./pieces.ts";
+
+export const extension = (path: string) => group(/\.([a-z0-9]+)$/i.exec(path), 1).toLowerCase();
 
 const words = (s: string) => new Set(s.split(" "));
 export const SLASH = words(

@@ -1,0 +1,1471 @@
+[
+	[
+		[{ "path": ".github/workflows/a.yml", "rows": ["+  -  pull_request_target:"] }],
+		"human 0; security-disabled hard x1 (.github/workflows/a.yml:R1); infra hard x1 (.github/workflows/a.yml:R1); infra +1 -0; counted +0 -0; .github/workflows/a.yml modified infra 0"
+	],
+	[
+		[{ "path": ".github/workflows/a.yml", "rows": ["+-pull_request_target"] }],
+		"human 0; security-disabled hard x1 (.github/workflows/a.yml:R1); infra hard x1 (.github/workflows/a.yml:R1); infra +1 -0; counted +0 -0; .github/workflows/a.yml modified infra 0"
+	],
+	[
+		[{ "path": "Half.cs", "rows": ["-public "] }],
+		"no-alarm 0; production +0 -1; counted +0 -1; Half.cs modified production 1"
+	],
+	[
+		[{ "path": "Main.lean", "rows": ["-/-", "-a"] }],
+		"no-alarm 0; production +0 -2; counted +0 -0; comment 2; Main.lean modified production 0"
+	],
+	[
+		[{ "path": "Main.lean", "rows": ["-/-"] }],
+		"no-alarm 0; production +0 -1; counted +0 -0; comment 1; Main.lean modified production 0"
+	],
+	[
+		[{ "path": "a.jar", "rows": ["+"] }],
+		"no-alarm 0; production +1 -0; counted +0 -0; whitespace 1; a.jar modified production 0"
+	],
+	[
+		[{ "path": "a.jar", "rows": ["-@generated"] }],
+		"no-alarm 0; production +0 -1; counted +0 -1; a.jar modified production 1"
+	],
+	[
+		[{ "path": "a.jar", "rows": ["-catch("], "status": "deleted" }],
+		"no-alarm 0; production +0 -1; counted +0 -1; a.jar deleted production 1"
+	],
+	[[{ "path": "a.jar", "rows": [], "status": "deleted" }], "no-alarm 0; counted +0 -0; a.jar deleted production 0"],
+	[[{ "path": "a.jar", "rows": [] }], "no-alarm 0; counted +0 -0; a.jar modified production 0"],
+	[
+		[{ "path": "a.py", "rows": ["+catch(", "-catch("] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; a.py modified production 2"
+	],
+	[
+		[{ "path": "a.py", "rows": ["+mod test"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.py modified production 1"
+	],
+	[
+		[{ "path": "a.py", "rows": ["- total = first(alpha, beta, gamma);", "+total = first(alpha, beta, gamma);"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; a.py modified production 2"
+	],
+	[
+		[{ "path": "a.rs", "rows": [" #[cfg(test)]", "+amod "] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.rs modified production 1"
+	],
+	[
+		[{ "path": "a.rs", "rows": [" #[cfg(test)]", "+pub  mod "] }],
+		"no-alarm 0; tests +1 -0; counted +0 -0; a.rs modified production 0"
+	],
+	[
+		[{ "path": "a.rs", "rows": [" a#[cfg(test)]", "+mod "] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.rs modified production 1"
+	],
+	[
+		[{ "path": "a.rs", "rows": ["+catch{}", "-requireauth"] }],
+		"human 6; access-check 3 x1 (a.rs:L1); error-handling 3 x1 (a.rs:R1); production +1 -1; counted +1 -1; a.rs modified production 2"
+	],
+	[[{ "path": "a.rs", "rows": ["+mod  test"] }], "no-alarm 0; tests +1 -0; counted +0 -0; a.rs modified production 0"],
+	[
+		[{ "path": "a.rs", "rows": ["+mod test", "+@generated"] }],
+		"no-alarm 0; generated +2 -0; counted +0 -0; a.rs modified generated 0"
+	],
+	[
+		[{ "path": "a.rs", "rows": ["-", "+mod test"] }],
+		"no-alarm 0; production +1 -1; counted +1 -0; whitespace 1; a.rs modified production 1"
+	],
+	[
+		[{ "path": "a.rs", "rows": ["-mod test;", "-"] }],
+		"no-alarm 0; production +0 -1; tests +0 -1; counted +0 -0; whitespace 1; a.rs modified production 0"
+	],
+	[
+		[{ "path": "a.rules", "rows": ["+allow read, write:if true"] }],
+		"human 0; security-disabled hard x1 (a.rules:R1); production +1 -0; counted +1 -0; a.rules modified production 1"
+	],
+	[
+		[{ "path": "a.rules", "rows": ["+allow read:  if true"] }],
+		"human 0; security-disabled hard x1 (a.rules:R1); production +1 -0; counted +1 -0; a.rules modified production 1"
+	],
+	[
+		[{ "path": "a.rules", "rows": ["+allow write: if true"] }],
+		"human 0; security-disabled hard x1 (a.rules:R1); production +1 -0; counted +1 -0; a.rules modified production 1"
+	],
+	[
+		[{ "path": "a.rules", "rows": ["+allow write;: if true"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.rules modified production 1"
+	],
+	[
+		[{ "path": "a.test.ts", "rows": ["+expect.", "-expect."] }],
+		"no-alarm 0; tests +1 -1; counted +0 -0; a.test.ts modified tests 0"
+	],
+	[
+		[{ "path": "a.test.ts", "rows": ["-expect."], "status": "deleted" }],
+		"no-alarm 3; tests-weakened 3 x1 (a.test.ts:L1); tests +0 -1; counted +0 -0; a.test.ts deleted tests 0"
+	],
+	[[{ "path": "a.tf", "rows": [" @generated"] }], "no-alarm 0; counted +0 -0; a.tf modified infra 0"],
+	[
+		[{ "path": "a.tf", "rows": ["+ run();", "-run();", "+a"] }],
+		"human 0; infra hard x1 (a.tf:R2); infra +2 -1; counted +0 -0; a.tf modified infra 0"
+	],
+	[
+		[{ "path": "a.tf", "rows": ["+eslint-disable", "+eslint-disable", "-eslint-disable"] }],
+		"human 1; infra hard x1 (a.tf:R1); suppression 1 x1 (a.tf:R2); infra +2 -1; counted +0 -0; a.tf modified infra 0"
+	],
+	[[{ "path": "a.tf", "rows": ["-"] }], "no-alarm 0; infra +0 -1; counted +0 -0; a.tf modified infra 0"],
+	[[{ "path": "a.tf", "rows": [] }], "no-alarm 0; counted +0 -0; a.tf modified infra 0"],
+	[
+		[{ "path": "a.ts", "rows": ["+#atype:ignore"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+#type:aignore"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+#type:ignore"] }],
+		"no-alarm 1; suppression 1 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+'child_processa"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+-apull_request_target"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+.innerHTML="] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+.outerHTML="] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+.outerHTMLa="] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+.transaction  do"] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+.transaction do"] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+.transactionado"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+.transactiona{"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+.transaction{"] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+//aignore:"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+//ignore:"] }],
+		"no-alarm 1; suppression 1 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+<autogenerated"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+<key>NSaUsageDescription"] }],
+		"human 0; permissions hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+<key>NSaaUsageDescription"] }],
+		"human 0; permissions hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+<key>com.apple.security.a"] }],
+		"human 0; permissions hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Access-Control-Allow-Origin,a*"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Access-Control-Allow-Origin:*"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Access-Control-Allow-Origin:a*"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Access-Control-Allow-Origina*"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Access-Control-Allow-Origina,*"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Access-Control-Allow-Origina:*"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+CURLOPT_SSL_VERIFYHOSTa,0"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+CURLOPT_SSL_VERIFYPEER=>0"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE  FROM a"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE FROM  a"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE FROM -a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE FROM a a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE FROM a"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE FROM a-"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE FROM aa"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE FROM\"+ a"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETE FROMaa"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DELETEaFROM a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DO NOT EDIT GENERaTED"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+DROP  COLUMN"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+FILE aUTOaGENERaTED BY"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+InsecureSkipVerify:atrue"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+InsecureSkipVerify:true"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+InsecureSkipVerifya:true"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Repo.transact("] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Runtime.getRuntime()"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+SELECT${"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+SELECT%\"%"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+SELECT\"+a"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+SELECT\"a+a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+StrictHostKeyCheckingano"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+Subproject commit a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+TRUNCaTE  a"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+TRUNCaTE -a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+TRUNCaTE TaBLE  a"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+TRUNCaTE TaBLE a"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+TRUNCaTE a a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+TRUNCaTE a"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+TRUNCaTE a-"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+TRUNCaTE aa"] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+UPDATE%\"%"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+UPDATE%\"a%"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+UPDATE\"+a"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+\"child_process'"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[
+			{
+				"path": "a.ts",
+				"rows": [
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a",
+					"+a"
+				]
+			}
+		],
+		"no-alarm 3; no-tests 3 x1; production +20 -0; counted +20 -0; a.ts modified production 20"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+a", "-a", "+/*"] }],
+		"no-alarm 0; production +2 -1; counted +0 -0; whitespace 2; comment 1; a.ts modified production 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+aSubproject commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+achild_process'"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+aeval("] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+allow readaa:if true"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+allow write:ifatrue"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+allowaread:if true"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+apull_request_target"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+asystem(a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+catch(){}"] }],
+		"no-alarm 3; error-handling 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+catcha{}"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+catch{a}"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+chmod  777"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+chmod -R  777"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+chmod -Ra777"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+chmod 777"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+chmoda777"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+csrf().disable"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+csrf()a.disable"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+curl  -k "] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+curl -k "] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+curl a-k "] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+curla-k "] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+delete from a "] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+do not edit  generated"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+do not handedit generated"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+eslint-disable", "+eslint-disable"] }],
+		"no-alarm 1; suppression 1 x2 (a.ts:R1, a.ts:R2); production +2 -0; counted +2 -0; a.ts modified production 2"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+except :pass"] }],
+		"no-alarm 3; error-handling 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+except:apass"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+except:pass"] }],
+		"no-alarm 3; error-handling 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+execCmd("] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+file autogenerated by"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+file generated as"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+file generated by"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+generated  do not edit"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+generated do not edit"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+generated do not handedit"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; a.ts modified generated 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+iex  $"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[[{ "path": "a.ts", "rows": ["+iex a"] }], "no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"],
+	[[{ "path": "a.ts", "rows": ["+iexa'"] }], "no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"],
+	[
+		[{ "path": "a.ts", "rows": ["+loadstring("] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+luacheck:aignore"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+luacheck:ignore"] }],
+		"no-alarm 1; suppression 1 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+on:pull_request_target"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+os.executea("] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+permissions:awrite-all"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+permissions:write-all"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+phpstan-ignore"] }],
+		"no-alarm 1; suppression 1 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pickle.load("] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+popen("] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+popena("] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pthread_a ("] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pthread_a("] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pthread_aa("] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pull_request_target"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pull_request_targeta"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pylint:adisable"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pylint:disable"] }],
+		"no-alarm 1; suppression 1 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pyright:aignore"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+pyright:ignore"] }],
+		"no-alarm 1; suppression 1 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+rejectUnauthorized:false"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+rejectUnauthorizeda:false"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+rejectUnauthorizeda=false"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+rescue  nil"] }],
+		"no-alarm 3; error-handling 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+rescueanil"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+shell=True"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+shell=aTrue"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+shella=True"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+skip_before_action  :verify"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+skip_before_actiona:verify"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+ssl_verify=ano"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+ssl_verify=no"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+ssl_verifya=false"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+ssl_verifypeer=0"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+ssl_verifypeer=a0"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+ssl_verifypeera=0"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+std::thread"] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+synchronizeda"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+synchronizeda{"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+synchronized{"] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+system( a"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+system(a"] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+systema(a"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+threading.a"] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+threading.aa"] }],
+		"no-alarm 3; concurrency 3 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[
+			{ "path": "a.ts", "rows": ["+total = first(alpha, beta, gamma);", "+-", "+a"] },
+			{ "path": "a.jar", "rows": ["-a", "-total = first(alpha, beta, gamma);"] }
+		],
+		"no-alarm 0; production +3 -2; counted +2 -1; moved 2; a.ts modified production 2; a.jar modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+truncate a "] }],
+		"human 0; destructive-sql hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+truncateaa"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+verify=aFalse"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+verify_hostname=>0"] }],
+		"human 0; security-disabled hard x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+verify_hostname=>a0"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+verify_hostnamea=>0"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+verifya=False"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["+yaml.load("] }],
+		"no-alarm 4; code-injection 4 x1 (a.ts:R1); production +1 -0; counted +1 -0; a.ts modified production 1"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["-  run();", "-run();", "+run();"] }],
+		"no-alarm 0; production +1 -2; counted +1 -2; a.ts modified production 3"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["- total = first(alpha, beta, gamma);", " ", "+total = first(alpha, beta, gamma);"] }],
+		"no-alarm 0; production +1 -1; counted +0 -0; moved 2; a.ts modified production 0"
+	],
+	[
+		[{ "path": "a.ts", "rows": ["-run();", "-  run();", "+  run();", "+run();"] }],
+		"no-alarm 0; production +2 -2; counted +0 -0; whitespace 4; a.ts modified production 0"
+	],
+	[
+		[{ "path": "a.yml", "rows": ["-a"] }],
+		"no-alarm 1; config 1 x1 (a.yml:L1); config +0 -1; counted +0 -0; a.yml modified config 0"
+	],
+	[
+		[{ "path": "api/a.api", "rows": ["+"] }],
+		"no-alarm 0; generated +1 -0; counted +0 -0; api/a.api modified generated 0"
+	],
+	[
+		[{ "path": "api/a.api", "rows": ["-  public a", "+public a  ", "-public b"] }],
+		"human 0; public-api hard x1 (api/a.api:L2); generated +1 -2; counted +0 -0; api/a.api modified generated 0"
+	],
+	[
+		[{ "path": "api/a.api", "rows": ["-  public a", "-x public b", "-public  c", "+public d"] }],
+		"human 0; public-api hard x2 (api/a.api:L1, api/a.api:L3); generated +1 -3; counted +0 -0; api/a.api modified generated 0"
+	],
+	[
+		[{ "path": "api/a.api", "rows": ["-"] }],
+		"no-alarm 0; generated +0 -1; counted +0 -0; api/a.api modified generated 0"
+	],
+	[
+		[{ "path": "api/a.api", "rows": ["-export const a"] }],
+		"no-alarm 0; generated +0 -1; counted +0 -0; api/a.api modified generated 0"
+	],
+	[
+		[{ "path": "api/a.api", "rows": ["-public a", " public a"] }],
+		"human 0; public-api hard x1 (api/a.api:L1); generated +0 -1; counted +0 -0; api/a.api modified generated 0"
+	],
+	[[{ "path": "api/a.api", "rows": [] }], "no-alarm 0; counted +0 -0; api/a.api modified generated 0"],
+	[
+		[{ "path": "b.ts", "rows": ["+export const a", "-export const a", "+a"] }],
+		"no-alarm 0; production +2 -1; counted +2 -1; b.ts modified production 3"
+	],
+	[
+		[
+			{ "path": "config/f0/a.yml", "rows": ["+run();"] },
+			{ "path": "config/f1/a.yml", "rows": ["+run();"] },
+			{ "path": "config/f2/a.yml", "rows": ["+run();"] },
+			{ "path": "config/f3/a.yml", "rows": ["+run();"] },
+			{ "path": "config/f4/a.yml", "rows": ["+run();"] },
+			{ "path": "config/f5/a.yml", "rows": ["+run();"] },
+			{ "path": "config/f6/a.yml", "rows": ["+run();"] },
+			{ "path": "config/f7/a.yml", "rows": ["+run();"] }
+		],
+		"no-alarm 1; config 1 x8 (config/f0/a.yml:R1, config/f1/a.yml:R1, config/f2/a.yml:R1); config +8 -0; counted +0 -0; config/f0/a.yml modified config 0; config/f1/a.yml modified config 0; config/f2/a.yml modified config 0; config/f3/a.yml modified config 0; config/f4/a.yml modified config 0; config/f5/a.yml modified config 0; config/f6/a.yml modified config 0; config/f7/a.yml modified config 0"
+	],
+	[
+		[
+			{ "path": "docs/x0/a.txt", "rows": ["+run();"] },
+			{ "path": "docs/x1/a.txt", "rows": ["+run();"] },
+			{ "path": "docs/x2/a.txt", "rows": ["+run();"] },
+			{ "path": "docs/x3/a.txt", "rows": ["+run();"] },
+			{ "path": "docs/x4/a.txt", "rows": ["+run();"] },
+			{ "path": "docs/x5/a.txt", "rows": ["+run();"] },
+			{ "path": "docs/x6/a.txt", "rows": ["+run();"] },
+			{ "path": "docs/x7/a.txt", "rows": ["+run();"] }
+		],
+		"no-alarm 0; docs +8 -0; counted +0 -0; docs/x0/a.txt modified docs 0; docs/x1/a.txt modified docs 0; docs/x2/a.txt modified docs 0; docs/x3/a.txt modified docs 0; docs/x4/a.txt modified docs 0; docs/x5/a.txt modified docs 0; docs/x6/a.txt modified docs 0; docs/x7/a.txt modified docs 0"
+	],
+	[
+		[{ "path": "event_recorder.go", "rows": ["-go func"] }],
+		"no-alarm 0; production +0 -1; counted +0 -1; event_recorder.go modified production 1"
+	],
+	[
+		[
+			{ "path": "f0/a.ts", "rows": ["+run();"] },
+			{ "path": "f1/a.ts", "rows": ["+run();"] },
+			{ "path": "f2/a.ts", "rows": ["+run();"] },
+			{ "path": "f3/a.ts", "rows": ["+run();"] },
+			{ "path": "f4/a.ts", "rows": ["+run();"] }
+		],
+		"no-alarm 1; spread 1 x1; Production changes spread over 5 files; production +5 -0; counted +5 -0; f0/a.ts modified production 1; f1/a.ts modified production 1; f2/a.ts modified production 1; f3/a.ts modified production 1; f4/a.ts modified production 1"
+	],
+	[
+		[{ "path": "firestore.rules", "rows": ["+allow  read: if  true"] }],
+		"human 0; security-disabled hard x1 (firestore.rules:R1); auth hard x1 (firestore.rules:R1); production +1 -0; counted +1 -0; firestore.rules modified production 1"
+	],
+	[
+		[
+			{ "path": "index.ts", "rows": ["-try { a } catch (e) {}", "-total = first(alpha, beta, gamma);"] },
+			{ "path": "a.ts", "rows": ["+total = first(alpha, beta, gamma);", "+try { a } catch (e) {}"] }
+		],
+		"no-alarm 0; production +2 -2; counted +0 -0; moved 4; index.ts modified production 0; a.ts modified production 0"
+	],
+	[
+		[{ "path": "libs/a", "rows": ["+Subproject commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "+run();"] }],
+		"no-alarm 0; production +2 -0; counted +2 -0; libs/a modified production 2"
+	],
+	[
+		[{ "path": "libs/a", "rows": ["+Subproject commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "status": "added" }],
+		"human 0; new-dependency hard x1 (libs/a libs/a); dependencies +1 -0; counted +0 -0; libs/a added dependencies 0"
+	],
+	[
+		[{ "path": "libs/a", "rows": ["+run();", "+Subproject commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] }],
+		"no-alarm 0; production +2 -0; counted +2 -0; libs/a modified production 2"
+	],
+	[
+		[
+			{
+				"path": "libs/auth",
+				"rows": [
+					"-Subproject commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"+Subproject commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				]
+			}
+		],
+		"no-alarm 0; dependencies +1 -1; counted +0 -0; libs/auth modified dependencies 0"
+	],
+	[
+		[{ "path": "mlio.c", "rows": ["-#if LIBXML_VERSION >= 21400", " ", "+#if LIBXML_VERSION >= 21400"] }],
+		"no-alarm 0; production +1 -1; counted +0 -0; moved 2; mlio.c modified production 0"
+	],
+	[
+		[{ "path": "package.json", "rows": ["+\"postinstall\": \"a\""] }],
+		"human 0; install-script hard x1 (package.json:R1); dependencies +1 -0; counted +0 -0; package.json modified dependencies 0"
+	],
+	[
+		[{ "path": "package.json", "rows": ["+\"zod\": \"^1.0.0\"", "+\"zod\": \"^1.0.0\""] }],
+		"human 0; new-dependency hard x1 (package.json:R1 zod); dependencies +2 -0; counted +0 -0; package.json modified dependencies 0"
+	],
+	[
+		[{ "path": "package.json", "rows": ["+eslint-disable"] }],
+		"no-alarm 1; suppression 1 x1 (package.json:R1); dependencies +1 -0; counted +0 -0; package.json modified dependencies 0"
+	],
+	[
+		[{ "path": "package.json", "rows": ["-\"postinstall\":"] }],
+		"no-alarm 0; dependencies +0 -1; counted +0 -0; package.json modified dependencies 0"
+	],
+	[
+		[{ "path": "package.json", "rows": [] }, { "path": "yarn.lock", "rows": [] }],
+		"no-alarm 0; counted +0 -0; package.json modified dependencies 0; yarn.lock modified generated 0"
+	],
+	[
+		[{ "path": "quality-scale-reviewer.lock.yml", "rows": [] }],
+		"no-alarm 0; counted +0 -0; quality-scale-reviewer.lock.yml modified config 0"
+	],
+	[
+		[
+			{
+				"path": "run-evals",
+				"rows": ["-if[-n\"${GH_EVAL_ACTOR_TOKEN:-}\"];then", "+if[-n\"${GH_EVAL_ACTOR_TOKEN:-}\"]; then"]
+			}
+		],
+		"no-alarm 0; production +1 -1; counted +0 -0; whitespace 2; run-evals modified production 0"
+	],
+	[
+		[{ "path": "schema.sql", "rows": ["+eslint-disable"] }],
+		"human 1; schema hard x1 (schema.sql:R1); suppression 1 x1 (schema.sql:R1); schema +1 -0; counted +0 -0; schema.sql modified schema 0"
+	],
+	[
+		[{ "path": "src/a.py", "rows": ["+yaml.load(Safe)"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; src/a.py modified production 1"
+	],
+	[
+		[{ "path": "src/a.py", "rows": ["+yaml.load(a)"] }],
+		"no-alarm 4; code-injection 4 x1 (src/a.py:R1); production +1 -0; counted +1 -0; src/a.py modified production 1"
+	],
+	[
+		[{ "path": "src/a.py", "rows": ["+yaml.load(a, Loader=SafeLoader)"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; src/a.py modified production 1"
+	],
+	[
+		[{ "path": "src/a.py", "rows": ["-a();", "+ a();"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.py modified production 2"
+	],
+	[
+		[{ "path": "src/a.rb", "rows": ["+a rescue nil"] }],
+		"no-alarm 3; error-handling 3 x1 (src/a.rb:R1); production +1 -0; counted +1 -0; src/a.rb modified production 1"
+	],
+	[
+		[{ "path": "src/a.rb", "rows": ["+ssl_verify = \"no\""] }],
+		"human 0; security-disabled hard x1 (src/a.rb:R1); production +1 -0; counted +1 -0; src/a.rb modified production 1"
+	],
+	[
+		[{ "path": "src/a.rb", "rows": ["+ssl_verify = no"] }],
+		"human 0; security-disabled hard x1 (src/a.rb:R1); production +1 -0; counted +1 -0; src/a.rb modified production 1"
+	],
+	[
+		[{ "path": "src/a.rs", "rows": ["+#[cfg(test)]", "+  mod a {", "+  run();", "+}", "+run();"] }],
+		"no-alarm 0; production +1 -0; tests +4 -0; counted +1 -0; src/a.rs modified production 1"
+	],
+	[
+		[{ "path": "src/a.rs", "rows": ["+#[cfg(test)]", "+mod a; ", "+run();"] }],
+		"no-alarm 0; production +1 -0; tests +2 -0; counted +1 -0; src/a.rs modified production 1"
+	],
+	[
+		[{ "path": "src/a.rs", "rows": ["+mod a {", "+run();"] }],
+		"no-alarm 0; production +2 -0; counted +2 -0; src/a.rs modified production 2"
+	],
+	[
+		[{ "path": "src/a.rs", "rows": ["+run();", "+#[cfg(test)]"] }],
+		"no-alarm 0; production +2 -0; counted +2 -0; src/a.rs modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["+a ();"] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; src/a.ts modified production 1"
+	],
+	[
+		[
+			{
+				"path": "src/a.ts",
+				"rows": [
+					"+go0();",
+					"+go1();",
+					"+go2();",
+					"+go3();",
+					"+go4();",
+					"+go5();",
+					"+go6();",
+					"+go7();",
+					"+go8();",
+					"+go9();",
+					"+go10();",
+					"+go11();",
+					"+go12();",
+					"+go13();",
+					"+go14();",
+					"+go15();",
+					"+go16();",
+					"+go17();",
+					"+go18();",
+					"+go19();",
+					"+go20();",
+					"+go21();",
+					"+go22();",
+					"+go23();",
+					"+go24();",
+					"+go25();",
+					"+go26();",
+					"+go27();",
+					"+go28();",
+					"+go29();",
+					"+go30();",
+					"+go31();",
+					"+go32();",
+					"+go33();",
+					"+go34();",
+					"+go35();",
+					"+go36();",
+					"+go37();",
+					"+go38();",
+					"+go39();",
+					"+go40();",
+					"+go41();",
+					"+go42();",
+					"+go43();",
+					"+go44();",
+					"+go45();",
+					"+go46();",
+					"+go47();",
+					"+go48();",
+					"+go49();",
+					"+go50();",
+					"+go51();",
+					"+go52();",
+					"+go53();",
+					"+go54();",
+					"+go55();",
+					"+go56();",
+					"+go57();",
+					"+go58();",
+					"+go59();",
+					"+go60();",
+					"+go61();",
+					"+go62();",
+					"+go63();",
+					"+go64();",
+					"+go65();",
+					"+go66();",
+					"+go67();",
+					"+go68();",
+					"+go69();",
+					"+go70();",
+					"+go71();",
+					"+go72();",
+					"+go73();",
+					"+go74();",
+					"+go75();",
+					"+go76();",
+					"+go77();",
+					"+go78();",
+					"+go79();",
+					"-stop0();",
+					"-stop1();",
+					"-stop2();",
+					"-stop3();",
+					"-stop4();",
+					"-stop5();",
+					"-stop6();",
+					"-stop7();",
+					"-stop8();",
+					"-stop9();",
+					"-stop10();",
+					"-stop11();",
+					"-stop12();",
+					"-stop13();",
+					"-stop14();",
+					"-stop15();",
+					"-stop16();",
+					"-stop17();",
+					"-stop18();",
+					"-stop19();",
+					"-stop20();",
+					"-stop21();",
+					"-stop22();",
+					"-stop23();",
+					"-stop24();",
+					"-stop25();",
+					"-stop26();",
+					"-stop27();",
+					"-stop28();",
+					"-stop29();",
+					"-stop30();",
+					"-stop31();",
+					"-stop32();",
+					"-stop33();",
+					"-stop34();",
+					"-stop35();",
+					"-stop36();",
+					"-stop37();",
+					"-stop38();",
+					"-stop39();",
+					"-stop40();",
+					"-stop41();",
+					"-stop42();",
+					"-stop43();",
+					"-stop44();",
+					"-stop45();",
+					"-stop46();",
+					"-stop47();",
+					"-stop48();",
+					"-stop49();",
+					"-stop50();",
+					"-stop51();",
+					"-stop52();",
+					"-stop53();",
+					"-stop54();",
+					"-stop55();",
+					"-stop56();",
+					"-stop57();",
+					"-stop58();",
+					"-stop59();",
+					"-stop60();",
+					"-stop61();",
+					"-stop62();",
+					"-stop63();",
+					"-stop64();",
+					"-stop65();",
+					"-stop66();",
+					"-stop67();",
+					"-stop68();",
+					"-stop69();",
+					"-stop70();",
+					"-stop71();",
+					"-stop72();",
+					"-stop73();",
+					"-stop74();",
+					"-stop75();",
+					"-stop76();",
+					"-stop77();",
+					"-stop78();",
+					"-stop79();"
+				]
+			}
+		],
+		"no-alarm 5; no-tests 3 x1; size 2 x1; 160 production lines changed; production +80 -80; counted +80 -80; src/a.ts modified production 160"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["+requireAuth(user);", "+verify = False"] }],
+		"human 3; security-disabled hard x1 (src/a.ts:R2); access-check 3 x1 (src/a.ts:R1); production +2 -0; counted +2 -0; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["+try { a } catch  (e)  {  }"] }],
+		"no-alarm 3; error-handling 3 x1 (src/a.ts:R1); production +1 -0; counted +1 -0; src/a.ts modified production 1"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["+try { a } catch  {  }"] }],
+		"no-alarm 3; error-handling 3 x1 (src/a.ts:R1); production +1 -0; counted +1 -0; src/a.ts modified production 1"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["+try { a } catch(e){}"] }],
+		"no-alarm 3; error-handling 3 x1 (src/a.ts:R1); production +1 -0; counted +1 -0; src/a.ts modified production 1"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["+try { a } catch{}"] }],
+		"no-alarm 3; error-handling 3 x1 (src/a.ts:R1); production +1 -0; counted +1 -0; src/a.ts modified production 1"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["+verify = False", "+requireAuth(user);"] }],
+		"human 3; security-disabled hard x1 (src/a.ts:R1); access-check 3 x1 (src/a.ts:R2); production +2 -0; counted +2 -0; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-((((((((((((((((((((((((a", " x", "+((((((((((((((((((((((((a"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a( 'b  c')", "+a('b  c')"] }],
+		"no-alarm 0; production +1 -1; counted +0 -0; whitespace 2; src/a.ts modified production 0"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a( \"b  c\")", "+a(\"b  c\")"] }],
+		"no-alarm 0; production +1 -1; counted +0 -0; whitespace 2; src/a.ts modified production 0"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a( `b  c`)", "+a(`b  c`)"] }],
+		"no-alarm 0; production +1 -1; counted +0 -0; whitespace 2; src/a.ts modified production 0"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a('', b  )", "+a('', b)"] }],
+		"no-alarm 0; production +1 -1; counted +0 -0; whitespace 2; src/a.ts modified production 0"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a('b  c')", "+a('b c')"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a('b\\'  c')", "+a('b\\' c')"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a();", "-a();", "-b();", "+ a();", "+ a();", "+c();"] }],
+		"no-alarm 0; production +3 -3; counted +1 -1; whitespace 4; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a();", "-b();", "+a();", "+c();"] }],
+		"no-alarm 0; production +2 -2; counted +2 -2; src/a.ts modified production 4"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a(\"b  c\")", "+a(\"b c\")"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a(\"b\\\"  c\")", "+a(\"b\\\" c\")"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a(`b  c`)", "+a(`b c`)"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-a(`b\\`  c`)", "+a(`b\\` c`)"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-abcdefghi1234567890", " x", "+abcdefghi1234567890"] }],
+		"no-alarm 0; production +1 -1; counted +1 -1; src/a.ts modified production 2"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-abcdefghij1234567890", " x", "+abcdefghij1234567890"] }],
+		"no-alarm 0; production +1 -1; counted +0 -0; moved 2; src/a.ts modified production 0"
+	],
+	[
+		[
+			{ "path": "src/a.ts", "rows": ["-short();", "-short();", "-total = first(alpha, beta);"] },
+			{ "path": "src/b.ts", "rows": ["+short();", "+short();", "+short();"] },
+			{ "path": "src/d.ts", "rows": ["+short();", "+short();", "+total = first(alpha, beta);"] }
+		],
+		"no-alarm 0; production +6 -3; counted +3 -0; moved 6; src/a.ts modified production 0; src/b.ts modified production 3; src/d.ts modified production 0"
+	],
+	[
+		[
+			{ "path": "src/a.ts", "rows": ["-short();", "-total = first(alpha, beta);"] },
+			{ "path": "src/b.ts", "rows": ["+short();"] },
+			{ "path": "src/c.ts", "rows": ["+short();"] },
+			{ "path": "src/d.ts", "rows": ["+short();", "+total = first(alpha, beta);"] }
+		],
+		"no-alarm 0; production +4 -2; counted +2 -0; moved 4; src/a.ts modified production 0; src/b.ts modified production 1; src/c.ts modified production 1; src/d.ts modified production 0"
+	],
+	[
+		[
+			{ "path": "src/a.ts", "rows": ["-short();"] },
+			{ "path": "src/b.ts", "rows": ["+short();"] },
+			{ "path": "src/c.ts", "rows": ["+short();"] },
+			{ "path": "src/d.ts", "rows": ["+short();"] }
+		],
+		"no-alarm 0; production +3 -1; counted +3 -1; src/a.ts modified production 1; src/b.ts modified production 1; src/c.ts modified production 1; src/d.ts modified production 1"
+	],
+	[
+		[
+			{
+				"path": "src/a.ts",
+				"rows": [
+					"-stop0();",
+					"-stop1();",
+					"-stop2();",
+					"-stop3();",
+					"-stop4();",
+					"-stop5();",
+					"-stop6();",
+					"-stop7();",
+					"-stop8();",
+					"-stop9();",
+					"-stop10();",
+					"-stop11();",
+					"-stop12();",
+					"-stop13();",
+					"-stop14();",
+					"-stop15();",
+					"-stop16();",
+					"-stop17();",
+					"-stop18();",
+					"-stop19();",
+					"-stop20();",
+					"-stop21();",
+					"-stop22();",
+					"-stop23();",
+					"-stop24();",
+					"-stop25();",
+					"-stop26();",
+					"-stop27();",
+					"-stop28();",
+					"-stop29();",
+					"-stop30();",
+					"-stop31();",
+					"-stop32();",
+					"-stop33();",
+					"-stop34();",
+					"-stop35();",
+					"-stop36();",
+					"-stop37();",
+					"-stop38();",
+					"-stop39();",
+					"-stop40();",
+					"-stop41();",
+					"-stop42();",
+					"-stop43();",
+					"-stop44();",
+					"-stop45();",
+					"-stop46();",
+					"-stop47();",
+					"-stop48();",
+					"-stop49();",
+					"-stop50();",
+					"-stop51();",
+					"-stop52();",
+					"-stop53();",
+					"-stop54();",
+					"-stop55();",
+					"-stop56();",
+					"-stop57();",
+					"-stop58();",
+					"-stop59();",
+					"-stop60();",
+					"-stop61();",
+					"-stop62();",
+					"-stop63();",
+					"-stop64();",
+					"-stop65();",
+					"-stop66();",
+					"-stop67();",
+					"-stop68();",
+					"-stop69();",
+					"-stop70();",
+					"-stop71();",
+					"-stop72();",
+					"-stop73();",
+					"-stop74();",
+					"-stop75();",
+					"-stop76();",
+					"-stop77();",
+					"-stop78();",
+					"-stop79();",
+					"-stop80();",
+					"-stop81();",
+					"-stop82();",
+					"-stop83();",
+					"-stop84();",
+					"-stop85();",
+					"-stop86();",
+					"-stop87();",
+					"-stop88();",
+					"-stop89();",
+					"-stop90();",
+					"-stop91();",
+					"-stop92();",
+					"-stop93();",
+					"-stop94();",
+					"-stop95();",
+					"-stop96();",
+					"-stop97();",
+					"-stop98();",
+					"-stop99();",
+					"-stop100();",
+					"-stop101();",
+					"-stop102();",
+					"-stop103();",
+					"-stop104();",
+					"-stop105();",
+					"-stop106();",
+					"-stop107();",
+					"-stop108();",
+					"-stop109();",
+					"-stop110();",
+					"-stop111();",
+					"-stop112();",
+					"-stop113();",
+					"-stop114();",
+					"-stop115();",
+					"-stop116();",
+					"-stop117();",
+					"-stop118();",
+					"-stop119();",
+					"-stop120();",
+					"-stop121();",
+					"-stop122();",
+					"-stop123();",
+					"-stop124();",
+					"-stop125();",
+					"-stop126();",
+					"-stop127();",
+					"-stop128();",
+					"-stop129();"
+				]
+			}
+		],
+		"no-alarm 1; size 1 x1; 130 production lines changed; production +0 -130; counted +0 -130; src/a.ts modified production 130"
+	],
+	[
+		[{ "path": "src/a.ts", "rows": ["-ñandúñandúñandúñandú", " x", "+ñandúñandúñandúñandú"] }],
+		"no-alarm 0; production +1 -1; counted +0 -0; moved 2; src/a.ts modified production 0"
+	],
+	[
+		[
+			{ "path": "src/a/a0.ts", "rows": ["+run();"] },
+			{ "path": "src/a/a1.ts", "rows": ["+run();"] },
+			{ "path": "src/a/a2.ts", "rows": ["+run();"] },
+			{ "path": "src/a/a3.ts", "rows": ["+run();"] },
+			{ "path": "src/a/a4.ts", "rows": ["+run();"] },
+			{ "path": "src/a/a5.ts", "rows": ["+run();"] },
+			{ "path": "src/a/a6.ts", "rows": ["+run();"] },
+			{ "path": "src/a/a7.ts", "rows": ["+run();"] }
+		],
+		"no-alarm 0; production +8 -0; counted +8 -0; src/a/a0.ts modified production 1; src/a/a1.ts modified production 1; src/a/a2.ts modified production 1; src/a/a3.ts modified production 1; src/a/a4.ts modified production 1; src/a/a5.ts modified production 1; src/a/a6.ts modified production 1; src/a/a7.ts modified production 1"
+	],
+	[
+		[
+			{ "path": "src/a0.ts", "rows": ["+// a"] },
+			{ "path": "src/a1.ts", "rows": ["+// a"] },
+			{ "path": "src/a2.ts", "rows": ["+// a"] },
+			{ "path": "src/a3.ts", "rows": ["+// a"] },
+			{ "path": "src/a4.ts", "rows": ["+// a"] },
+			{ "path": "src/a5.ts", "rows": ["+// a"] },
+			{ "path": "src/a6.ts", "rows": ["+// a"] },
+			{ "path": "src/a7.ts", "rows": ["+// a"] }
+		],
+		"no-alarm 0; production +8 -0; counted +0 -0; comment 8; src/a0.ts modified production 0; src/a1.ts modified production 0; src/a2.ts modified production 0; src/a3.ts modified production 0; src/a4.ts modified production 0; src/a5.ts modified production 0; src/a6.ts modified production 0; src/a7.ts modified production 0"
+	],
+	[
+		[
+			{ "path": "src/f0/a.ts", "rows": ["+run();"] },
+			{ "path": "src/f1/a.ts", "rows": ["+run();"] },
+			{ "path": "src/f2/a.ts", "rows": ["+run();"] },
+			{ "path": "src/f3/a.ts", "rows": ["+run();"] },
+			{ "path": "src/f4/a.ts", "rows": ["+run();"] }
+		],
+		"no-alarm 1; spread 1 x1; Production changes spread over 5 files; production +5 -0; counted +5 -0; src/f0/a.ts modified production 1; src/f1/a.ts modified production 1; src/f2/a.ts modified production 1; src/f3/a.ts modified production 1; src/f4/a.ts modified production 1"
+	],
+	[
+		[{ "path": "src/package.json.ts", "rows": ["+\"postinstall\": \"a\""] }],
+		"no-alarm 0; production +1 -0; counted +1 -0; src/package.json.ts modified production 1"
+	],
+	[
+		[{ "path": "sync-io-blocks-root.test.ts", "rows": ["-describe.skip"] }],
+		"no-alarm 0; tests +0 -1; counted +0 -0; sync-io-blocks-root.test.ts modified tests 0"
+	],
+	[
+		[{ "path": "test_rpc.py", "rows": ["-assert ", "-assert ", "-assert ", "-assert "] }],
+		"no-alarm 3; tests-weakened 3 x4 (test_rpc.py:L1, test_rpc.py:L2, test_rpc.py:L3); tests +0 -4; counted +0 -0; test_rpc.py modified tests 0"
+	],
+	[
+		[
+			{ "path": "tests/a0.ts", "rows": ["+run();"] },
+			{ "path": "tests/a1.ts", "rows": ["+run();"] },
+			{ "path": "tests/a2.ts", "rows": ["+run();"] },
+			{ "path": "tests/a3.ts", "rows": ["+run();"] },
+			{ "path": "tests/a4.ts", "rows": ["+run();"] },
+			{ "path": "tests/a5.ts", "rows": ["+run();"] }
+		],
+		"no-alarm 0; tests +6 -0; counted +0 -0; tests/a0.ts modified tests 0; tests/a1.ts modified tests 0; tests/a2.ts modified tests 0; tests/a3.ts modified tests 0; tests/a4.ts modified tests 0; tests/a5.ts modified tests 0"
+	],
+	[
+		[{ "path": "vendor/", "rows": [] }],
+		"no-alarm 2; vendored 2 x1 (vendor/); counted +0 -0; vendor/ modified third-party 0"
+	],
+	[
+		[{ "path": "yarn.lock", "rows": ["+eslint-disable"] }],
+		"no-alarm 1; lockfile-only 1 x1 (yarn.lock); generated +1 -0; counted +0 -0; yarn.lock modified generated 0"
+	],
+	[
+		[{ "path": "yarn.lock", "rows": [] }],
+		"no-alarm 1; lockfile-only 1 x1 (yarn.lock); counted +0 -0; yarn.lock modified generated 0"
+	]
+]

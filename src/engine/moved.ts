@@ -30,8 +30,6 @@ function liveLines(view: FileView, kind: Line["kind"]): KeyedLine[][] {
 export function markMoved(views: readonly FileView[]): void {
 	const removed: Pool = new Map();
 	for (const { key } of views.flatMap((view) => liveLines(view, "del").flat())) put(removed, key);
-	if (!removed.size) return;
-
 	const accepted: Pool = new Map();
 	for (const hunk of views.flatMap((view) => liveLines(view, "add"))) markArrivals(hunk, removed, accepted);
 	for (const { line, key } of views.flatMap((view) => liveLines(view, "del").flat()))

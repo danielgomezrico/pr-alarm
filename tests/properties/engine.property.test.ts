@@ -12,6 +12,7 @@ import { extension } from "../../src/engine/languages.ts";
 import { hasGeneratedMarker, isSubmodule } from "../../src/engine/marks.ts";
 import { markMoved } from "../../src/engine/moved.ts";
 import { parseDiff } from "../../src/engine/parse.ts";
+import { group, rowAt } from "../../src/engine/pieces.ts";
 import { isCode } from "../../src/engine/row-alarms.ts";
 import { rustTestRows } from "../../src/engine/rust-tests.ts";
 import { sensitiveTopic } from "../../src/engine/sensitive-topics.ts";
@@ -218,4 +219,12 @@ property("rows outside a module of tests are production", gen.list(words, 1, 10)
 	const rows = names.map((name) => `fn ${name}() {}`);
 	expect(rustTestRows({ section: "", lines: hunkOf(rows) })).toEqual(rows.map(() => false));
 	expect(rustTestRows({ section: "mod tests {", lines: hunkOf(rows) })).toEqual(rows.map(() => true));
+});
+
+property("a row or a group that is not there reads as empty", gen.int(0, 9), 3, (at) => {
+	const rows = ["a", "b", "c"];
+	expect(rowAt(rows, at)).toBe(rows.slice(at, at + 1).join(""));
+	expect(group(/(a)(b)?/.exec("a"), at + 2)).toBe("");
+	expect(group(/(a)(b)?/.exec("a"), 1)).toBe("a");
+	expect(group(null, at)).toBe("");
 });
