@@ -24,6 +24,16 @@
 - **How**: Each script prints `file:line:column rule text`, and code 2 means that the script itself failed. Those that read code use the tree that TypeScript makes, so text inside a string is no finding.
 - **How much**: Each rule has a planted violation and a correct sample. A rule that does not see its violation fails `make rules_prove`.
 
+### No command checks project.yaml
+
+- **What**: `project.yaml` is the only place of the status, the platforms and the deployments, and the README does not repeat them. No command looks at either.
+- **Why**: The check was part of `make lint` and needed a program of another project. When that program left the machine, the lint was red for a description.
+- **Who**: The owner; whoever deploys or retires something writes the file by hand.
+- **When**: 2027-01-01, accepted.
+- **Where**: `project.yaml`, `README.md`, `tools/ai/rules.json`, `knip.json`.
+- **How**: The rule `project-file` is in `retired`, and its outcome in `exempt`.
+- **How much**: A wrong file or a second status is seen only by a reader. A description must not stop a build, a run, a test or a deploy.
+
 ### The rules look at the built extension and at a running scenario too
 
 - **What**: `make check` plays the scenarios on the fake GitHub twice at once, and weighs the script that each page of GitHub loads: 40 kB at most.
