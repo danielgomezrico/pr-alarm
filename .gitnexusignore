@@ -1,2 +1,4 @@
 pnpm-lock.yaml
 .beads/
+!src/log/
+!.claude/

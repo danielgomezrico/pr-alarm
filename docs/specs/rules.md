@@ -41,5 +41,5 @@
 - **Who**: Agents that search.
 - **When**: 2026-12-31, accepted.
 - **Where**: `tools/ai/ignores.json`, `.gitnexusignore`.
-- **How**: `make lint_ignores` compares the lists with the files.
+- **How**: `make lint_ignores` compares the lists with the files. GitNexus skips each folder named `log` or `.claude` by itself, so `.gitnexusignore` takes both back.
 - **How much**: A new kind of generated file needs one line in each list.
