@@ -99,6 +99,10 @@ def _closed_task_findings(change: Change, config: Config) -> list[Finding]:
     ]
 
 
+def committed_export(config: Config) -> str:
+    return _git(config, "show", f"HEAD:{config.tasks}") or ""
+
+
 def read_change(config: Config) -> Change:
     base = _base_of(config)
     export = _git(config, "show", f"{base}:{config.tasks}")

@@ -147,8 +147,8 @@ tasks_list: ## What is done and what is missing; SPEC=diffs.md
 tasks_show: ## The plan and the commits of one ticket: T=id
 	@$(SPECS) task "$(T)"
 
-tasks_save: ## Write the tickets to .beads/issues.jsonl, without names of persons
-	@$(NODE) scripts/tasks/save.js
+tasks_save: ## Write the tickets that are ready to .beads/issues.jsonl, without names of persons
+	@set -o pipefail; bd export | $(NODE) scripts/tasks/public.js | $(SPECS) save
 
 tasks_load: ## Read the tickets of .beads/issues.jsonl into the local database
 	bd import .beads/issues.jsonl

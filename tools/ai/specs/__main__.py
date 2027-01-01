@@ -10,8 +10,9 @@ sys.dont_write_bytecode = True
 
 from commits import Commit, is_folded_later, subject_of, task_of  # noqa: E402
 from config import CONFIG_FILE, Config, find_root, load_config  # noqa: E402
+from export import merged  # noqa: E402
 from features import feature_problems, features_of  # noqa: E402
-from gate import Finding, commit_findings, read_branch_commits, read_change, read_commits, run_gate  # noqa: E402
+from gate import Finding, commit_findings, committed_export, read_branch_commits, read_change, read_commits, run_gate  # noqa: E402
 from graph import Problem, labels_of, problems_of  # noqa: E402
 from navigate import SHOW_LIMIT, features_named, owners, sources_of, tests_of, untested  # noqa: E402
 from rules import pointer_problems, rule_problems  # noqa: E402
@@ -156,6 +157,19 @@ def tasks(config: Config, args: argparse.Namespace) -> int:
     return 0
 
 
+def save(config: Config, _args: argparse.Namespace) -> int:
+    fresh = sys.stdin.read()
+    if not fresh.strip():
+        print("The export has no ticket, so nothing was written. Pipe `bd export` into this command, and see why it is empty.")
+        return 1
+    export = merged(fresh, committed_export(config), read_sections(config), config)
+    path = config.root / config.tasks
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(f"{row}\n" for row in export.rows), "utf-8")
+    print("\n".join([*export.notes, f"Saved {export.tickets} tickets."]))
+    return 0
+
+
 def task(config: Config, args: argparse.Namespace) -> int:
     found = next((item for item in read_tasks(config) if item.id == args.id), None)
     if not found:
@@ -233,6 +247,7 @@ def _parser() -> argparse.ArgumentParser:
     work.add_argument("spec", nargs="?", default="", help="part of a spec path or heading")
     work.add_argument("--all", action="store_true", help="closed tasks too")
     work.set_defaults(run=tasks)
+    commands.add_parser("save", help="write the tickets of `bd export` (stdin) to git, without those that are not ready").set_defaults(run=save)
     story = commands.add_parser("task", help="the plan and the commits of one task")
     story.add_argument("id")
     story.set_defaults(run=task)

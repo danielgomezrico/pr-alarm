@@ -103,11 +103,11 @@ Before the final message of a turn, each thing that it would list as still open,
 
 ## One database for each project
 
-`.beads/` is in the root of the repository, never in a parent folder that holds several. `bd where` shows which one answers; none: `bd init` in the root before you track anything. A git worktree uses the database of its main checkout.
+`.beads/` is in the root of the repository, never in a parent folder that holds several. `bd where` shows the place, and `bd list` fails when there is no database: then `bd init` in the root before you track anything. A git worktree uses the database of its main checkout.
 
-`bd dolt push` and `bd dolt pull` only when the user asks. Where the export `.beads/issues.jsonl` is in git:
+`bd dolt push` and `bd dolt pull` only when the user asks. An edit can push too: when `bd config show` has `dolt.auto-push` on, export `BD_DOLT_AUTO_PUSH=false` first. Where the export `.beads/issues.jsonl` is in git:
 
-- `make tasks_save` in the worktree, and commit the export with the work.
+- `make tasks_save` in the worktree, and commit the export with the work. It leaves out a ticket that is not ready and says why: complete yours, and leave those of other sessions.
 - After a pull: `make tasks_load`. It skips rows that are older than yours.
-- In a new clone: `bd init --from-jsonl -p <prefix of the ids>`. Without `-p`, new tickets get the name of the folder.
+- In a new clone: `make setup`. It runs `bd bootstrap --yes` when `bd list` fails, and then compares the prefix with the ids of the export: when it differs, `bd rename-prefix <prefix>`, or new tickets get wrong ids.
 - A conflict in the file: never by hand. Take either side, `make tasks_load` for each of both versions, then `make tasks_save`.

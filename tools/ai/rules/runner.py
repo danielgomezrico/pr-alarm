@@ -48,8 +48,10 @@ def _breakage(done: Run, sharing: list[Rule]) -> str:
     if done.code < 0 or (done.code in NOT_RUN and not any(_matches(rule, done) for rule in sharing)):
         return f"the command did not run (exit {done.code})"
     healthy = {code for rule in sharing for code in rule.raw.get("ok_codes", [])}
-    if healthy:
-        return "" if done.code in healthy else f"exit {done.code} is not one of ok_codes"
+    if healthy and done.code not in healthy:
+        return f"exit {done.code} is not one of ok_codes"
+    if healthy and not done.lines:
+        return ""
     if done.code == 0 or any(not rule.raw.get("finding") or _matches(rule, done) for rule in sharing):
         return ""
     return f"exit {done.code}, and no rule of this command recognizes a line of its output"
