@@ -48,7 +48,8 @@
         "*.md"
       ],
       "may_miss": {
-        ".beads/*": "files of the task tracker, not of the app"
+        ".beads/*": "files of the task tracker, not of the app",
+        ".claude/skills/*": "instructions of agents in a hidden folder, and the graph opens none"
       },
       "may_see": {}
     }
