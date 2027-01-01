@@ -72,13 +72,10 @@ samples_speed: ## Time the analysis of a diff and show its report: FILES="<path>
 format: ## Format every file
 	pnpm exec biome check --write .
 
-lint: lint_project ## Types, lint, unused code and the project file
+lint: ## Types, lint and unused code
 	pnpm exec tsc --noEmit
 	pnpm exec biome check --error-on-warnings .
 	pnpm exec knip
-
-lint_project: ## Check project.yaml, and that the README repeats no status
-	@$(NODE) scripts/check/project.js
 
 lint_rules: ## Check every rule of the ledger; RULE="layers wrapped" for some
 	$(RULES) check $(RULE)

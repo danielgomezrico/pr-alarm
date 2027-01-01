@@ -4,10 +4,13 @@
   "base": "main",
   "exempt": {
     "detachable-analytics": "The product promises in its privacy policy that it collects nothing, so there is no product event to send: docs/specs/privacy.md",
-    "announced-landing": "No public web page of this project is deployed. The page in the store belongs to Google: project.yaml"
+    "announced-landing": "No public web page of this project is deployed. The page in the store belongs to Google: project.yaml",
+    "project-says-what-it-is": "The owner, 2027-01-01: remove this check from every project, it must not stop a build, a run, a test or a deploy. project.yaml stays the only place of status, platforms and deployments, as a text for agents."
   },
   "pending": {},
-  "retired": {},
+  "retired": {
+    "project-file": "The owner, 2027-01-01: remove this check from every project, it must not stop a build, a run, a test or a deploy. project.yaml stays the only place of status, platforms and deployments, as a text for agents."
+  },
   "commands": {
     "things": [
       "samples",
@@ -845,43 +848,6 @@
       "sources": [
         {
           "from": "outcome managed-toolchain of tools/ai/requirements.json, and make rules_prove here",
-          "read": "2026-12-31"
-        }
-      ],
-      "reviewed": "2026-12-31"
-    },
-    {
-      "id": "project-file",
-      "requirement": "project-says-what-it-is",
-      "kind": "check",
-      "statement": "Write the status, the platforms and the places where the extension runs only in project.yaml.",
-      "why": "The list of all projects reads that file, and a second copy gets old.",
-      "command": "node scripts/check/project.js",
-      "finding": "^(README\\.md|project\\.yaml): ",
-      "uses": [
-        "scripts/check/project.js",
-        "project.yaml",
-        "README.md"
-      ],
-      "limit": 0,
-      "probe": {
-        "bad": {
-          "README.md": {
-            "append": "\nStatus: published\n"
-          },
-          "project.yaml": {
-            "append": "\nstatus: almost\n"
-          }
-        },
-        "good": {
-          "README.md": {
-            "append": "\nThe badge works in both themes.\n"
-          }
-        }
-      },
-      "sources": [
-        {
-          "from": "outcome project-says-what-it-is of tools/ai/requirements.json, and make rules_prove here",
           "read": "2026-12-31"
         }
       ],

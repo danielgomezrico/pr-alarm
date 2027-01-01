@@ -3,5 +3,5 @@
 	"entry": ["entrypoints/**/*.ts!", "scripts/**/*.{js,ts}", "tools/ai/checks/*.mjs", "tests/e2e/**/*.e2e.ts"],
 	"project": ["src/**/*.ts!", "entrypoints/**/*.ts!", "scripts/**/*.{js,ts}", "tools/ai/checks/*.mjs", "tests/**/*.ts"],
 	"ignoreDependencies": ["@biomejs/biome"],
-	"ignoreBinaries": ["bd", "beads-viz"]
+	"ignoreBinaries": ["bd"]
 }
