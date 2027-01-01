@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import PurePosixPath
 
 from commits import SUBJECT, TYPES
@@ -23,6 +24,7 @@ class Task:
     spec: str
     line: int
     text: str = ""
+    closed_at: str = ""
 
     @property
     def is_done(self) -> bool:
@@ -45,6 +47,7 @@ def parse_tasks(export: str) -> list[Task]:
             issue.get("spec_id", ""),
             line,
             issue.get("description", ""),
+            issue.get("closed_at", ""),
         )
         for line, issue in issues
         if issue.get("_type", "issue") == "issue"
@@ -78,6 +81,14 @@ def plan_problems(task: Task, limit: int) -> list[str]:
     if size > limit:
         problems.append(f"{task.id} has a 5W2H of {size} characters, over {limit}. Cut words, or split the ticket")
     return problems
+
+
+def _moment(text: str) -> datetime:
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def is_from_before(task: Task, export_began: str) -> bool:
+    return task.is_done and (not export_began or bool(task.closed_at and _moment(task.closed_at) < _moment(export_began)))
 
 
 def form_problems(task: Task, scopes: set[str], limit: int) -> list[str]:

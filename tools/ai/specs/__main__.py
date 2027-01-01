@@ -10,9 +10,9 @@ sys.dont_write_bytecode = True
 
 from commits import Commit, is_folded_later, subject_of, task_of  # noqa: E402
 from config import CONFIG_FILE, Config, find_root, load_config  # noqa: E402
-from export import merged  # noqa: E402
+from export import merged, privacy_problems, restored  # noqa: E402
 from features import feature_problems, features_of  # noqa: E402
-from gate import Finding, commit_findings, committed_export, read_branch_commits, read_change, read_commits, run_gate  # noqa: E402
+from gate import Finding, commit_findings, committed_export, export_began, read_branch_commits, read_change, read_commits, run_gate  # noqa: E402
 from graph import Problem, labels_of, problems_of  # noqa: E402
 from navigate import SHOW_LIMIT, features_named, owners, sources_of, tests_of, untested  # noqa: E402
 from rules import pointer_problems, rule_problems  # noqa: E402
@@ -112,6 +112,7 @@ def check(config: Config, _args: argparse.Namespace) -> int:
         *pointer_problems(config),
         *rule_problems(config),
         *task_problems(read_tasks(config), sections, config),
+        *privacy_problems(config),
         *(_question_problems(config) if config.questions else []),
     ]
     for problem in problems:
@@ -162,11 +163,16 @@ def save(config: Config, _args: argparse.Namespace) -> int:
     if not fresh.strip():
         print("The export has no ticket, so nothing was written. Pipe `bd export` into this command, and see why it is empty.")
         return 1
-    export = merged(fresh, committed_export(config), read_sections(config), config)
+    export = merged(fresh, committed_export(config), read_sections(config), config, export_began(config))
     path = config.root / config.tasks
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(f"{row}\n" for row in export.rows), "utf-8")
     print("\n".join([*export.notes, f"Saved {export.tickets} tickets."]))
+    return 0
+
+
+def load(config: Config, _args: argparse.Namespace) -> int:
+    print("\n".join(restored(config.read(config.tasks) or "", sys.stdin.read())))
     return 0
 
 
@@ -209,13 +215,16 @@ def _print_findings(title: str, findings: list[Finding]) -> None:
         print(f"{finding.where}: {finding.message}\n  Fix: {finding.fix}")
 
 
-def gate(config: Config, _args: argparse.Namespace) -> int:
+def gate(config: Config, args: argparse.Namespace) -> int:
     result = run_gate(read_change(config), config)
     _print_findings("Failures", result.failures)
     _print_findings("Warnings, the change may go on", result.warnings)
-    if result.review:
+    review = [*result.review, *(result.reviewed_before if args.all else [])]
+    if review:
         print("Decisions that name a changed file. Edit each one that the change makes wrong:")
-        print("\n".join(result.review))
+        print("\n".join(review))
+    if result.reviewed_before and not args.all:
+        print(f"{len(result.reviewed_before)} more for the earlier commits of this branch: gate --all")
     print("Spec gate failed. Fix every failure above, then run it again." if result.failures else "Spec gate passed.")
     return 1 if result.failures else 0
 
@@ -247,7 +256,8 @@ def _parser() -> argparse.ArgumentParser:
     work.add_argument("spec", nargs="?", default="", help="part of a spec path or heading")
     work.add_argument("--all", action="store_true", help="closed tasks too")
     work.set_defaults(run=tasks)
-    commands.add_parser("save", help="write the tickets of `bd export` (stdin) to git, without those that are not ready").set_defaults(run=save)
+    commands.add_parser("save", help="write the tickets of `bd export` (stdin) to git, without people and without those that are not ready").set_defaults(run=save)
+    commands.add_parser("load", help="print the tickets of git for `bd import -`, with the people that `bd export` (stdin) has").set_defaults(run=load)
     story = commands.add_parser("task", help="the plan and the commits of one task")
     story.add_argument("id")
     story.set_defaults(run=task)
@@ -258,7 +268,9 @@ def _parser() -> argparse.ArgumentParser:
     branch.add_argument("--sample", default="", help="also check this message file when it exists, to prove the rule")
     branch.set_defaults(run=commits)
     commands.add_parser("check", help="format, paths, symbols and links of every entry").set_defaults(run=check)
-    commands.add_parser("gate", help="check the change against the merge base").set_defaults(run=gate)
+    change = commands.add_parser("gate", help="check the change against the merge base")
+    change.add_argument("--all", action="store_true", help="list the decisions of the earlier commits of the branch too")
+    change.set_defaults(run=gate)
     return parser
 
 

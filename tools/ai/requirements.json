@@ -29,15 +29,9 @@
     "tool_only": true
   },
   {
-    "id": "project-says-what-it-is",
-    "outcome": "project.yaml in the root says what the project is, its status, its platforms and each place where it runs, in the one format of all projects. It changes in the same commit that first deploys, moves or retires something. Nothing else repeats it.",
-    "violation": "No project.yaml, or one that the check of the format refuses; a status, a platform or a deployment address that is not true; a status block in the README.",
-    "tool_only": true
-  },
-  {
     "id": "one-makefile",
     "outcome": "A Makefile in the root is the only door to the project, whatever its platform, language or framework: people, agents, hooks, CI and any other automation use it. The standard commands have the same name and the same meaning in all projects: run starts the product on this machine, test runs all tests or only the named ones, install puts on this machine the release build that deploy ships, deploy sends all of it to production. The rest is <thing>_<mode>, thing first: test_unit, deploy_staging. The bare thing does all of it. Each has a help text, and longer work is in a script.",
-    "violation": "A name with the mode first, such as unit_test; a command with no help; a target that does not run; a test command that can not run one test; an install that only fetches dependencies or installs a debug build; a deploy that leaves a part of the product out; CI or a hook that does not use the Makefile.",
+    "violation": "A name with the mode first, such as unit_test; a command with no help; a target that does not run; a test command that can not run one test; an install that only fetches dependencies or installs a debug build; a deploy that leaves a part of the product out, when the user did not decide so; CI or a hook that does not use the Makefile.",
     "tool_only": true
   },
   {

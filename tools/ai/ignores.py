@@ -25,6 +25,11 @@ SECRET_NAME = re.compile(
     r"|.*\.(pem|key|p12|pfx|jks|keystore|tfvars|tfplan)|.*\.tfstate(\..+)?|secrets?\.(ya?ml|json|toml)|.*(credentials|service-account).*\.json)$",
     re.I,
 )
+REFERENCE = re.compile(r"\w+=[\"']?op://")
+IN_A_WORKTREE = (
+    ". In a worktree that is normal: set GRAPH_OF to a clone that has its own graph (ai-architecture:configure-ignores, step 5), "
+    "or look in the main checkout after the merge"
+)
 SAMPLE_NAME = re.compile(r"(example|sample|template|\.dist$)", re.I)
 
 
@@ -70,6 +75,17 @@ def ignored_by(root: Path, paths: list[str]) -> dict[str, Match]:
     fields = printed.split("\0")[:-1]
     found = {fields[i + 3]: Match(*fields[i : i + 3]) for i in range(0, len(fields), 4)}
     return {path: match for path, match in found.items() if not match.pattern.startswith("!")}
+
+
+def _is_linked(root: Path) -> bool:
+    own, common = _git(root, "rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir").splitlines()
+    return own != common
+
+
+def _trees_inside(root: Path) -> list[str]:
+    listed = _git(root, "worktree", "list", "--porcelain").splitlines()
+    places = [Path(line.removeprefix("worktree ")) for line in listed if line.startswith("worktree ")]
+    return [f"{place.relative_to(root).as_posix()}/" for place in places if place != root and place.is_relative_to(root)]
 
 
 def _matches(file: str, globs: list[str] | dict[str, str]) -> bool:
@@ -144,10 +160,17 @@ def reader_problems(root: Path, tracked: set[str], noise: list[str], name: str, 
     seen = _seen(root, name, reader["lists"])
     wanted = {file for file in tracked if _matches(file, reader.get("only", ["*"])) and not _matches(file, noise)}
     blind = sorted(file for file in wanted - seen if not _matches(file, reader.get("may_miss", {})))
-    extra = sorted(file for file in seen if not _matches(file, reader.get("may_see", {})))
+    unwanted = {file for file in seen if not _matches(file, reader.get("may_see", {}))}
+    twice = {tree: {file for file in unwanted if file.startswith(tree)} for tree in _trees_inside(root)}
+    extra = sorted(unwanted.difference(*twice.values()))
     ignored = ignored_by(root, sorted(set(extra) - tracked))
     return [
         *(f"{file}: {name} does not see it. Correct its ignore file, or add it to noise or may_miss" for file in blind),
+        *(
+            f"{tree}: {name} reads this git worktree, so it sees each file twice. Ignore its folder in .gitignore or in the ignore file of {name}"
+            for tree, files in twice.items()
+            if files
+        ),
         *(f"{file}: {name} reads it, and it is noise. Add it to the ignore file of {name}" for file in extra if _matches(file, noise)),
         *(f"{file}: {name} reads it, and git ignores it. Add it to the ignore file of {name}" for file in extra if file in ignored and not _matches(file, noise)),
     ]
@@ -174,7 +197,7 @@ def check(root: Path, everything: bool, strict: bool = False) -> int:
             skipped.append(name)
     _print_some(problems, everything)
     if skipped:
-        print(f"Not looked at on this machine, so not known: {', '.join(skipped)}")
+        print(f"Not looked at on this machine, so not known: {', '.join(skipped)}{IN_A_WORKTREE if _is_linked(root) else ''}")
     elif not problems:
         print("Each reader sees the source and nothing else.")
     return 1 if problems or (strict and skipped) else 0
@@ -193,6 +216,13 @@ def _text(path: Path) -> str:
         return path.read_text("utf-8")
     except (OSError, UnicodeDecodeError):
         return ""
+
+
+def _looks_secret(root: Path, file: str) -> bool:
+    if not SECRET_NAME.search(file) or SAMPLE_NAME.search(PurePosixPath(file).name):
+        return False
+    values = [line for line in _text(root / file).splitlines() if line.strip() and not line.startswith("#")]
+    return not values or not all(map(REFERENCE.match, values))
 
 
 def _looks_made(text: str) -> str:
@@ -221,7 +251,7 @@ def facts(root: Path) -> dict[str, list[str]]:
         "Committed and ignored": [f"{file}: {match}" for file, match in sorted(hidden.items())],
         "Ignored only on this machine": [f"{path}: {match}" for path, match in sorted(personal.items())],
         "Not committed and not ignored": [f"{name}: {count} files" for name, count in folders.most_common()],
-        "Name of a secret, and git sees it": [file for file in everything if SECRET_NAME.search(file) and not SAMPLE_NAME.search(PurePosixPath(file).name)],
+        "Name of a secret, and git sees it": [file for file in everything if _looks_secret(root, file)],
         "Maybe made by a tool": [f"{file}: about {size} tokens, {why}" for file, size in sizes.most_common() if (why := _looks_made(texts[file]))],
         "Largest folders": [f"{name}: {parents[name]} files, about {size} tokens" for name, size in heavy.most_common()],
         "Largest files": [f"{file}: about {size} tokens" for file, size in sizes.most_common()],

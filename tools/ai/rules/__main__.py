@@ -18,13 +18,15 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 from commands import command_problems  # noqa: E402
+from copies import old_copies  # noqa: E402
 from ledger import LEDGER, Base, Ledger, Rule, expired, find_root, load, load_bases, newly_retired, problems_of  # noqa: E402
 from probe import prove  # noqa: E402
-from proofs import missing_uses, save_proofs, unproven  # noqa: E402
+from proofs import missing_uses, save_proofs, unproven, why_unproven  # noqa: E402
 from runner import Run, evaluate, last_line, report, run  # noqa: E402
 
 RENDERED = "docs/ai/rules.md"
 EXAMPLE_LINES = 25
+FILES = "{files}"
 
 
 @contextmanager
@@ -113,7 +115,7 @@ def check(ledger: Ledger, args: argparse.Namespace) -> int:
     results = evaluate(rules, ledger.checks(), ledger.root)
     failures = [line for result in results for line in report(result)]
     failures += [
-        f"NOT PROVEN {rule.id}: it, its config or its scripts changed after the last proof. Commit the change, run `make rules_prove`, then commit tools/ai/proofs.json"
+        f"NOT PROVEN {rule.id}: {why_unproven(rule, ledger)}. Commit the change, run `make rules_prove`, then commit tools/ai/proofs.json"
         for rule in unproven(ledger, rules)
     ]
     print("\n".join(failures) or f"{len(results)} rules pass.")
@@ -167,16 +169,17 @@ def _orders(rules: list[Rule], done: Run) -> list[str]:
 def quick(ledger: Ledger, args: argparse.Namespace) -> int:
     root = ledger.root.resolve()
     paths = [Path(file).resolve() for file in args.files]
-    kept = [path.relative_to(root).as_posix() for path in paths if path.is_file() and path.is_relative_to(root)]
+    named = [path.relative_to(root).as_posix() for path in paths if path.is_relative_to(root)]
+    kept = [name for name in named if (root / name).is_file()]
     if len(kept) < len(paths):
         print(f"Skipped {len(paths) - len(kept)} files that do not exist here.")
     failed = 0
     for command in dict.fromkeys(rule.raw["quick"] for rule in ledger.checks() if rule.raw.get("quick")):
         rules = [rule for rule in ledger.checks() if rule.raw.get("quick") == command]
-        files = _files_for(rules, kept)
-        if not files:
+        files = _files_for(rules, kept if FILES in command else named)
+        if not files and (FILES in command or named):
             continue
-        done = run(command.replace("{files}", " ".join(map(shlex.quote, files))), ledger.root)
+        done = run(command.replace(FILES, " ".join(map(shlex.quote, files))), ledger.root)
         if done.code:
             failed = 1
             print("\n".join([*done.lines, *_orders(rules, done)]))
@@ -238,12 +241,14 @@ def due(ledger: Ledger, args: argparse.Namespace) -> int:
     commands = {rule.tool[key] for rule in ledger.rules for key in ("latest", "installed") if rule.tool.get(key)}
     printed = {command: last_line(run(command, ledger.root)) for command in commands}
     found = [f"model: {ledger.raw.get('model')} -> {args.model}. Run the trial of ai-architecture:evolve-ai-rules"] if newer_model else []
+    old_engines, told = old_copies(ledger.root)
+    found += old_engines
     found += [
         f"{rule.id}: {'; '.join(reasons)}"
         for rule in ledger.rules
         if (reasons := [*_age(rule, ledger, old, newer_model), *_version(rule.tool, printed)])
     ]
-    print("\n".join(found) or "Nothing is due.")
+    print("\n".join([*(found or ["Nothing is due."]), *told]))
     for name, reason in ledger.raw.get("pending", {}).items():
         print(f"Pending {name}: {reason}")
     return 1 if found else 0
@@ -280,7 +285,7 @@ def main() -> int:
         if action in (check, prove_all):
             command.add_argument("ids", nargs="*")
         if action is quick:
-            command.add_argument("files", nargs="+")
+            command.add_argument("files", nargs="*")
         if action is due:
             command.add_argument("--model", help="the model that runs now")
     args = parser.parse_args()

@@ -88,7 +88,11 @@ Where specs exist, each ticket names the entry that it makes true, `<file.md>#<h
 1. `bd ready`, complete the 5W2H (`bd update <id> --body-file <file>`), `bd update <id> --claim`. One agent for each ticket.
 2. Commits name it: `<type>(<scope>): <description> (<id>)`, one ticket for each commit.
 3. Something new comes up: `bd create … --deps discovered-from:<id>`, and go on.
-4. The acceptance passed and the 5W2H says what was done: `bd close <id> --reason "<what proves it>"`. A `planned` feature becomes `ready` in the same change. Then `bd epic close-eligible`.
+4. The acceptance passed, the 5W2H says what was done, and a `planned` feature is `ready`. Finish in this order:
+   1. `bd close <id> --reason "<what proves it>"`, then `bd epic close-eligible`.
+   2. `make tasks_save`, and commit the export with the work.
+   3. `make rules_prove` when a rule, its config or its scripts changed, and commit `tools/ai/proofs.json` with the same id. The same when `NOT PROVEN` names a change that came from the base: the proof goes under your ticket.
+   4. `make check`. Red: repair it under the same id, from 2.
 5. `bd orphans` lists tickets that have commits and are still open.
 
 A fact worth keeping about the work: `bd remember "…"`, read with `bd recall <key>`. A fact about the product goes in the specs.
@@ -105,9 +109,9 @@ Before the final message of a turn, each thing that it would list as still open,
 
 `.beads/` is in the root of the repository, never in a parent folder that holds several. `bd where` shows the place, and `bd list` fails when there is no database: then `bd init` in the root before you track anything. A git worktree uses the database of its main checkout.
 
-`bd dolt push` and `bd dolt pull` only when the user asks. An edit can push too: when `bd config show` has `dolt.auto-push` on, export `BD_DOLT_AUTO_PUSH=false` first. Where the export `.beads/issues.jsonl` is in git:
+`bd dolt push` and `bd dolt pull` only when the user asks. An edit can push too: export `BD_DOLT_AUTO_PUSH=false` first. Where the export `.beads/issues.jsonl` is in git:
 
-- `make tasks_save` in the worktree, and commit the export with the work. It leaves out a ticket that is not ready and says why: complete yours, and leave those of other sessions.
+- `make tasks_save` runs in the worktree. It writes the ready tickets of all sessions, and no person. It leaves out a ticket that is not ready or holds a private text, and says why: repair yours, and leave those of other sessions.
 - After a pull: `make tasks_load`. It skips rows that are older than yours.
-- In a new clone: `make setup`. It runs `bd bootstrap --yes` when `bd list` fails, and then compares the prefix with the ids of the export: when it differs, `bd rename-prefix <prefix>`, or new tickets get wrong ids.
+- In a new clone: `make setup`. When `bd list` fails it runs `bd bootstrap --yes`, which reads the export only when `.beads/metadata.json` is in git too, and then compares the prefix with the ids of the export: when it differs, `bd rename-prefix <prefix>`, or new tickets get wrong ids.
 - A conflict in the file: never by hand. Take either side, `make tasks_load` for each of both versions, then `make tasks_save`.

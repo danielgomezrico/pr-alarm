@@ -11,6 +11,7 @@ from ledger import Rule
 WORKERS = 4
 SHOWN = 20
 NOT_RUN = {126, 127}
+SILENT = "not a word. A clean run must end with 0: write a search as `grep … || [ $? -eq 1 ]`"
 
 
 @dataclass(frozen=True)
@@ -50,10 +51,10 @@ def _breakage(done: Run, sharing: list[Rule]) -> str:
     healthy = {code for rule in sharing for code in rule.raw.get("ok_codes", [])}
     if healthy and done.code not in healthy:
         return f"exit {done.code} is not one of ok_codes"
-    if healthy and not done.lines:
-        return ""
     if done.code == 0 or any(not rule.raw.get("finding") or _matches(rule, done) for rule in sharing):
         return ""
+    if not done.lines:
+        return f"exit {done.code} and {SILENT}"
     return f"exit {done.code}, and no rule of this command recognizes a line of its output"
 
 

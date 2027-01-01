@@ -11,7 +11,7 @@ from features import Feature, feature_problems, features_of, variant_labels
 from graph import governs, is_decision, labels_of, problems_of
 from sections import Section, parse_sections
 from store import read_sections
-from tasks import Task, form_problems, parse_tasks, read_tasks, scopes_of
+from tasks import Task, form_problems, is_from_before, parse_tasks, read_tasks, scopes_of
 
 NO_DECISION = "No-Decision:"
 
@@ -28,6 +28,7 @@ class GateResult:
     failures: list[Finding] = field(default_factory=list)
     warnings: list[Finding] = field(default_factory=list)
     review: list[str] = field(default_factory=list)
+    reviewed_before: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,7 @@ class Change:
     messages: str = ""
     commits: tuple[Commit, ...] = ()
     tasks_before: tuple[Task, ...] | None = None
+    latest: tuple[str, ...] = ()
 
 
 def _git(config: Config, *args: str) -> str | None:
@@ -55,10 +57,9 @@ def _before_a_clean_head(config: Config, base: str) -> str:
 
 
 def _base_of(config: Config) -> str:
-    fallback = config.base.split("/")[-1]
-    base = _git(config, "merge-base", "HEAD", config.base) or _git(
-        config, "merge-base", "HEAD", fallback
-    )
+    name = config.base.split("/")[-1]
+    found = (_git(config, "merge-base", "HEAD", ref) for ref in (config.base, name, f"origin/{name}"))
+    base = next(filter(None, found), None)
     if not base:
         raise SystemExit(f"No merge base with {config.base}: fetch it or set base in specs.json.")
     return _before_a_clean_head(config, base.strip())
@@ -89,12 +90,12 @@ def commit_findings(commits: Iterable[Commit], config: Config) -> list[Finding]:
 def _closed_task_findings(change: Change, config: Config) -> list[Finding]:
     if change.tasks_before is None:
         return []
-    scopes = scopes_of(list(change.after))
+    scopes, began = scopes_of(list(change.after)), export_began(config)
     was_done = {task.id for task in change.tasks_before if task.is_done}
     return [
         Finding(f"{config.tasks}:{task.line}", f"{problem}.", "Correct the ticket to what was done, then `make tasks_save`.")
         for task in read_tasks(config)
-        if task.is_done and task.id not in was_done
+        if task.is_done and task.id not in was_done and not is_from_before(task, began)
         for problem in form_problems(task, scopes, config.plan_limit)
     ]
 
@@ -103,11 +104,18 @@ def committed_export(config: Config) -> str:
     return _git(config, "show", f"HEAD:{config.tasks}") or ""
 
 
+def export_began(config: Config) -> str:
+    added = (_git(config, "log", "--diff-filter=A", "--format=%aI", "--", config.tasks) or "").split()
+    return added[-1] if added else ""
+
+
 def read_change(config: Config) -> Change:
     base = _base_of(config)
     export = _git(config, "show", f"{base}:{config.tasks}")
     tracked = _git(config, "diff", "--name-only", "--diff-filter=d", base) or ""
     fresh = _git(config, "ls-files", "--others", "--exclude-standard") or ""
+    dirty = {*(_git(config, "diff", "--name-only", "HEAD") or "").splitlines(), *fresh.splitlines()}
+    latest = dirty or (_git(config, "diff", "--name-only", "HEAD~1", "HEAD") or "").splitlines()
     listed = _git(config, "ls-tree", "-r", "--name-only", base, "--", *config.sources) or ""
     before = [
         section
@@ -122,6 +130,7 @@ def read_change(config: Config) -> Change:
         messages=_git(config, "log", "--format=%B", f"{base}..HEAD") or "",
         commits=tuple(read_commits(config, f"{base}..HEAD")),
         tasks_before=None if export is None else tuple(parse_tasks(export)),
+        latest=tuple(sorted(latest)),
     )
 
 
@@ -145,11 +154,11 @@ def _decision_findings(change: Change, config: Config) -> list[Finding]:
     ]
 
 
-def _review_lines(change: Change) -> list[str]:
+def _review_lines(change: Change, files: Iterable[str]) -> list[str]:
     lines = []
     for section in filter(is_decision, change.after):
         targets = labels_of(section.text).get("Where", "")
-        touched = [file for file in change.files if f"`{file}`" in targets]
+        touched = [file for file in files if f"`{file}`" in targets]
         if touched:
             lines.append(f"{section.file}:{section.line} {section.heading} ({', '.join(touched)})")
     return lines
@@ -188,7 +197,9 @@ def _feature_findings(
 
 
 def run_gate(change: Change, config: Config) -> GateResult:
-    result = GateResult(review=_review_lines(change))
+    review = _review_lines(change, change.latest)
+    older = _review_lines(change, [file for file in change.files if file not in change.latest])
+    result = GateResult(review=review, reviewed_before=older)
     after_sections = list(change.after)
     before = {feature.id: feature for feature in features_of(list(change.before), config)}
     after = features_of(after_sections, config)

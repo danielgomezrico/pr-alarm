@@ -4,12 +4,12 @@
   "base": "main",
   "exempt": {
     "detachable-analytics": "The product promises in its privacy policy that it collects nothing, so there is no product event to send: docs/specs/privacy.md",
-    "announced-landing": "No public web page of this project is deployed. The page in the store belongs to Google: project.yaml",
-    "project-says-what-it-is": "The owner, 2027-01-01: remove this check from every project, it must not stop a build, a run, a test or a deploy. project.yaml stays the only place of status, platforms and deployments, as a text for agents."
+    "announced-landing": "No public web page of this project is deployed. The page in the store belongs to Google: project.yaml"
   },
   "pending": {},
   "retired": {
-    "project-file": "The owner, 2027-01-01: remove this check from every project, it must not stop a build, a run, a test or a deploy. project.yaml stays the only place of status, platforms and deployments, as a text for agents."
+    "project-file": "The owner, 2027-01-01: remove this check from every project, it must not stop a build, a run, a test or a deploy. project.yaml stays the only place of status, platforms and deployments, as a text for agents.",
+    "project-says-what-it-is": "The owner, 2027-01-01: remove this check from every project, it must not stop a build, a run, a test or a deploy. project.yaml stays the only place of status, platforms and deployments, as a text for agents."
   },
   "commands": {
     "things": [

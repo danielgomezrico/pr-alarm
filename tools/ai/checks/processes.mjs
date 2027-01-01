@@ -16,10 +16,7 @@ function main() {
 		for (const { index } of text.matchAll(shape))
 			findings.push({ file, ...positionOf(text, index), message: "this waits for a person" });
 	}
-	for (const file of listFiles(
-		["*.md", "docs/**/*.md"],
-		["docs/specs/README.md", "docs/specs/tasks.md", "docs/ai/**"],
-	)) {
+	for (const file of listFiles(["*.md", "docs/**/*.md"], ["docs/specs/README.md", "docs/ai/**"])) {
 		const text = readFileSync(file, "utf8");
 		for (const block of text.matchAll(FENCE)) {
 			let at = block.index + block[0].indexOf("\n") + 1;

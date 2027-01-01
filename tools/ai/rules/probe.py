@@ -97,6 +97,10 @@ def prove(rule: Rule, rules: list[Rule], root: Path, before: Result) -> str:
     broken = next((item.broken for item in (before, good, bad) if item.broken), "")
     if broken:
         return f"BROKEN: {broken}"
+    if bad.count <= before.count and before.count > rule.limit:
+        return f"RED BEFORE: {before.count} found with nothing planted, {bad.count} after. Repair them, then prove again{_snippet(before.found)}"
+    if bad.count <= before.count and before.count:
+        return f"DEAD: it does not see its planted violation: {before.count} found before, {bad.count} after{_snippet(bad.found)}"
     if bad.count <= before.count:
         hint = "" if probe.get("fixed_names") else ". The new files got random names; set fixed_names when the name matters"
         unmatched = [line for line in bad.raw_lines if line not in before.raw_lines] or list(bad.raw_lines)

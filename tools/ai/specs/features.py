@@ -9,7 +9,8 @@ from config import Config
 from graph import Problem, is_feature, labels_of, where_paths
 from sections import Section
 
-OFF_STATES = ("planned", "noSource", "notApplicable")
+NEVER_BUILT = ("noSource", "notApplicable")
+OFF_STATES = ("planned", *NEVER_BUILT)
 ONLY = "state"
 ID = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z0-9][a-zA-Z0-9-]*)+$")
 STATE = re.compile(r"^([a-zA-Z]+)\s*(?::\s*(.*))?$")
@@ -143,8 +144,8 @@ def _state_problems(key: str, label: str, state: State, tests: dict[str, str]) -
         problems.append(f"{label} is {state.word} with no reason")
     if state.word == "ready" and key not in tests:
         problems.append(f"Tests has no reference for {label} (write none when there is no test)")
-    if state.word != "ready" and tests.get(key, "none") != "none":
-        problems.append(f"Tests names {label}, which is not ready")
+    if state.word in NEVER_BUILT and tests.get(key, "none") != "none":
+        problems.append(f"Tests names {label}, which is {state.word}")
     return problems
 
 

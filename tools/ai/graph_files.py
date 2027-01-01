@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -14,12 +15,17 @@ ALL_ROWS = "100000000"
 SURE = 0.8
 NOT_WRITTEN_IN_CODE = ("implicit", "markdown")
 DISPATCH = "dispatch"
+GRAPH_OF = "GRAPH_OF"
 CONTROL_FILES = (".gitignore", ".gitnexusignore")
 UNFINISHED = ("incrementalInProgress", "embeddingCheckpoint")
 CODE = "['Function', 'Method', 'Class', 'Constructor', 'Interface', 'Struct', 'Enum', 'Trait', 'TypeAlias', 'Const', 'Variable']"
 EDGES = "['IMPORTS', 'CALLS', 'EXTENDS', 'IMPLEMENTS', 'INHERITS', 'USES', 'ACCESSES', 'METHOD_IMPLEMENTS', 'METHOD_OVERRIDES']"
 TRANSIENT_ERRORS = ("ladybugdb unavailable", "another process may be rebuilding", "database is locked", "std::bad_alloc")
 RETRY_DELAYS = (0.2, 0.5, 1.0)
+
+
+def place_of_graph(worktrees: str) -> Path:
+    return Path(os.environ.get(GRAPH_OF) or worktrees.splitlines()[0].removeprefix("worktree "))
 
 
 @dataclass(frozen=True)
@@ -168,7 +174,7 @@ def main() -> int:
     args = parser.parse_args()
     listed = subprocess.run(["git", "worktree", "list", "--porcelain"], capture_output=True, text=True, check=True).stdout
     root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
-    nexus = GitNexus(Path(listed.splitlines()[0].removeprefix("worktree ")))
+    nexus = GitNexus(place_of_graph(listed))
     if args.current:
         return 0 if nexus.has_the_files_of(Path(root)) else 1
     print("\n".join(sorted(nexus.all_files())))

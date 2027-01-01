@@ -10,8 +10,8 @@
 - **Why**: The repository is public, and `bd export` writes the name and the mail address of whoever made a ticket, and notes that name private repositories and accounts.
 - **Who**: The owner; whoever reads the repository.
 - **When**: 2026-12-31, accepted.
-- **Where**: `scripts/tasks/public.js`, `.beads/issues.jsonl`.
-- **How**: A list of allowed fields, and a refusal when a mail address or a home folder is still in the text.
+- **Where**: `scripts/tasks/fields.js`, `.beads/issues.jsonl`.
+- **How**: The engine leaves out persons, and refuses a mail address or a home folder in a text. It keeps the notes, so a list of public fields goes before it. `make tasks_load` puts the private fields of the local database back, or a newer row from git would clear the notes.
 - **How much**: A new clone gets the tickets without their notes.
 
 ### A rule that no tool has is a small script of ours
@@ -31,7 +31,7 @@
 - **Who**: The owner; whoever deploys or retires something writes the file by hand.
 - **When**: 2027-01-01, accepted.
 - **Where**: `project.yaml`, `README.md`, `tools/ai/rules.json`, `knip.json`.
-- **How**: The rule `project-file` is in `retired`, and its outcome in `exempt`.
+- **How**: The rule `project-file` and its outcome are in `retired`.
 - **How much**: A wrong file or a second status is seen only by a reader. A description must not stop a build, a run, a test or a deploy.
 
 ### The rules look at the built extension and at a running scenario too

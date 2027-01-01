@@ -145,10 +145,10 @@ tasks_show: ## The plan and the commits of one ticket: T=id
 	@$(SPECS) task "$(T)"
 
 tasks_save: ## Write the tickets that are ready to .beads/issues.jsonl, without names of persons
-	@set -o pipefail; bd export | $(NODE) scripts/tasks/public.js | $(SPECS) save
+	@set -o pipefail; bd export | $(NODE) scripts/tasks/fields.js to-git | $(SPECS) save
 
-tasks_load: ## Read the tickets of .beads/issues.jsonl into the local database
-	bd import .beads/issues.jsonl
+tasks_load: ## Read the tickets of .beads/issues.jsonl into the local database, and keep its persons and notes
+	@set -o pipefail; bd export | $(SPECS) load | $(NODE) scripts/tasks/fields.js from-git | bd import -
 
 rules_prove: ## Prove that every rule catches its own violation; RULE="layers wrapped" for some
 	$(RULES) prove $(RULE)

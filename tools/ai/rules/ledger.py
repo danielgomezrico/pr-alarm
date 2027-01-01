@@ -69,14 +69,22 @@ def load(root: Path) -> Ledger:
     return Ledger(root, raw, tuple(requirements), rules_in(raw))
 
 
+def base_name(ledger: Ledger) -> str:
+    return ledger.raw.get("base", "origin/main").split("/")[-1]
+
+
+def base_ref(ledger: Ledger) -> str:
+    name = base_name(ledger)
+    refs = (ledger.raw.get("base", "origin/main"), name, f"origin/{name}")
+    return next((ref for ref in refs if _git(ledger.root, "merge-base", "HEAD", ref)), "")
+
+
 def _bases(ledger: Ledger) -> list[str]:
-    wanted = ledger.raw.get("base", "origin/main")
-    head = (_git(ledger.root, "rev-parse", "HEAD") or "").strip()
-    for ref in (wanted, wanted.split("/")[-1]):
-        base = (_git(ledger.root, "merge-base", "HEAD", ref) or "").strip()
-        if base:
-            return [base, "HEAD~1"] if base == head else [base]
-    return ["HEAD~1"]
+    ref = base_ref(ledger)
+    if not ref:
+        return ["HEAD~1"]
+    base, head = ((_git(ledger.root, *command) or "").strip() for command in (("merge-base", "HEAD", ref), ("rev-parse", "HEAD")))
+    return [base, "HEAD~1"] if base == head else [base]
 
 
 @dataclass(frozen=True)

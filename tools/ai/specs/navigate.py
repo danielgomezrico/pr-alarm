@@ -61,4 +61,4 @@ def tests_of(features: list[Feature]) -> list[str]:
 
 
 def untested(features: list[Feature]) -> list[str]:
-    return [feature.id for feature in features if "none" in feature.tests.values()]
+    return [feature.id for feature in features if any(feature.tests.get(key) == "none" for key in feature.ready())]
