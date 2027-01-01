@@ -18,6 +18,7 @@ help: ## Show every command
 	@awk -F ':.*## ' '/^[a-z][a-z0-9_]*:.*## / { printf "  %-16s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 setup: ## Prepare a new machine or worktree: Node, packages, browser, git hooks, tickets
+	@command -v rg >/dev/null || { [ -n "$(CI)" ] || { echo "Install ripgrep: brew install ripgrep" >&2; exit 1; }; sudo apt-get install --yes --quiet --no-install-recommends ripgrep >/dev/null; }
 	pnpm install --frozen-lockfile
 	pnpm exec playwright install $(if $(CI),--with-deps) --no-shell chromium
 	git config core.hooksPath .githooks
