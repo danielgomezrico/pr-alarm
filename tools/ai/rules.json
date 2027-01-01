@@ -25,10 +25,6 @@
       "why": "A diff shows only what changed, and nobody spends output on the shape.",
       "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
       "finding": "^[×!i] (\\S+?): format: ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "biome.json"
       ],
@@ -72,10 +68,6 @@
       "why": "A comment that no longer fits the code misleads. The reasons that the code had in comments are in docs/specs.",
       "command": "node tools/ai/checks/no-comments.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ no-comment \\[(?!suppression)",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/no-comments.mjs",
         "tools/ai/checks/source.mjs"
@@ -115,10 +107,6 @@
       "why": "The compiler tells an agent about its own mistake at once.",
       "command": "./node_modules/.bin/tsc --noEmit --pretty false",
       "finding": "^(\\S+?)\\(\\d+,\\d+\\): error TS",
-      "ok_codes": [
-        0,
-        2
-      ],
       "uses": [
         "tsconfig.json"
       ],
@@ -153,10 +141,6 @@
       "why": "No rule of biome.json has a finding today, so each new one is yours.",
       "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
       "finding": "^[×!i] (\\S+?):\\d+:\\d+: (lint|assist|parse)",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "biome.json"
       ],
@@ -200,10 +184,6 @@
       "why": "A suppression hides the next fault of the same line too.",
       "command": "node tools/ai/checks/no-comments.mjs --suppressions",
       "finding": "^(\\S+?):\\d+:\\d+ no-comment \\[suppression",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/no-comments.mjs",
         "tools/ai/checks/source.mjs"
@@ -238,10 +218,6 @@
       "why": "An agent reads dead code and copies it.",
       "command": "./node_modules/.bin/knip --reporter compact --no-progress",
       "finding": "^(\\S+?\\.(?:ts|tsx|js|mjs|json|yml)): ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "knip.json",
         "package.json"
@@ -277,10 +253,6 @@
       "why": "An agent reads a file of 400 lines in one go.",
       "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
       "finding": "^[×!i] (\\S+?):\\d+:\\d+: lint/style/noExcessiveLinesPerFile",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "biome.json"
       ],
@@ -315,10 +287,6 @@
       "why": "A long function hides which lines depend on each other.",
       "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
       "finding": "^[×!i] (\\S+?):\\d+:\\d+: lint/complexity/noExcessiveLinesPerFunction",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "biome.json"
       ],
@@ -353,10 +321,6 @@
       "why": "Over a cognitive complexity of 15 a reader loses the state.",
       "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
       "finding": "^[×!i] (\\S+?):\\d+:\\d+: lint/complexity/noExcessiveCognitiveComplexity",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "biome.json"
       ],
@@ -391,10 +355,6 @@
       "why": "A screen that knows the markup of GitHub or the storage can not be changed alone.",
       "command": "node tools/ai/checks/layers.mjs",
       "finding": "^(\\S+?):?\\d*:?\\d* layer ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/layers.mjs",
         "tools/ai/checks/source.mjs",
@@ -432,10 +392,6 @@
       "why": "A test can replace a wrapper, and an update of a package edits one file.",
       "command": "node tools/ai/checks/wrapped.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ wrapped \\[(?!global\\] console)",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/wrapped.mjs",
         "tools/ai/checks/source.mjs",
@@ -467,10 +423,6 @@
       "why": "A foreign type in a signature ties every caller to the package.",
       "command": "node tools/ai/checks/wrapper-surface.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ wrapper-surface ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/wrapper-surface.mjs",
         "tools/ai/checks/source.mjs",
@@ -505,10 +457,6 @@
       "why": "A test replaces any service with wireBackground({ http: github }).",
       "command": "node tools/ai/checks/services.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ services ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/services.mjs",
         "tools/ai/checks/source.mjs",
@@ -547,10 +495,6 @@
       "why": "One place decides where a line goes, and what a release writes.",
       "command": "node tools/ai/checks/wrapped.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ wrapped \\[global\\] console",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/wrapped.mjs",
         "tools/ai/checks/source.mjs",
@@ -581,10 +525,6 @@
       "why": "A call reads the same in every file.",
       "command": "node tools/ai/checks/log-names.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ log-names ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/log-names.mjs",
         "tools/ai/checks/source.mjs"
@@ -614,10 +554,6 @@
       "why": "Eight failures left no trace here, and a badge that never comes explains nothing.",
       "command": "node tools/ai/checks/lost-errors.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ lost-error ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/lost-errors.mjs",
         "tools/ai/checks/source.mjs"
@@ -682,10 +618,6 @@
       "why": "The settings without their repository change the rules of all repositories.",
       "command": "./node_modules/.bin/tsc --noEmit --pretty false",
       "finding": "^(\\S+?)\\(\\d+,\\d+\\): error TS\\d+: .*(?:parameter of|required in) type 'Page'",
-      "ok_codes": [
-        0,
-        2
-      ],
       "uses": [
         "tsconfig.json",
         "src/core/pages.ts"
@@ -721,10 +653,6 @@
       "why": "An address in two places is one broken link after a change.",
       "command": "node tools/ai/checks/pages.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ pages ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/pages.mjs",
         "tools/ai/checks/source.mjs",
@@ -755,10 +683,6 @@
       "why": "One door, with the same names in every project.",
       "command": "python3 tools/ai/rules commands",
       "finding": "^(Makefile\\S*):? ?",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "Makefile"
       ],
@@ -791,10 +715,6 @@
       "why": "An agent can not answer a question of a script, and steps in a document get old.",
       "command": "node tools/ai/checks/processes.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ processes ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/processes.mjs",
         "tools/ai/checks/source.mjs"
@@ -825,10 +745,6 @@
       "why": "A step that only one place has is a step that the next deploy forgets.",
       "command": "node tools/ai/checks/deploys.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ deploys ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/deploys.mjs",
         "tools/ai/checks/source.mjs",
@@ -864,10 +780,6 @@
       "why": "The same commit builds the same extension a year later.",
       "command": "node tools/ai/checks/versions.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ versions \\[version\\]",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/versions.mjs",
         "tools/ai/checks/source.mjs",
@@ -910,10 +822,6 @@
       "why": "The Node of the machine may be another one.",
       "command": "node tools/ai/checks/versions.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ versions \\[toolchain\\]",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/versions.mjs",
         "tools/ai/checks/source.mjs",
@@ -950,10 +858,6 @@
       "why": "The list of all projects reads that file, and a second copy gets old.",
       "command": "node scripts/check/project.js",
       "finding": "^(README\\.md|project\\.yaml): ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "scripts/check/project.js",
         "project.yaml",
@@ -991,10 +895,6 @@
       "why": "A check that runs only when somebody remembers it finds nothing.",
       "command": "node tools/ai/checks/connected.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ connected ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/connected.mjs",
         "tools/ai/checks/source.mjs",
@@ -1037,10 +937,6 @@
       "why": "make specs_why answers from these entries; one that is wrong misleads.",
       "command": "python3 tools/ai/specs check",
       "finding": "^(docs/\\S+?):\\d+: ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "docs/specs/specs.json",
         "tools/ai/specs/*.py"
@@ -1070,10 +966,6 @@
       "why": "A task without a spec can not say when it is done.",
       "command": "python3 tools/ai/specs check",
       "finding": "^\\.beads/issues\\.jsonl:\\d+: (?!.*(?:\\bplan\\b|title|scope|5W2H))",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "docs/specs/specs.json",
         "tools/ai/specs/*.py"
@@ -1107,10 +999,6 @@
       "why": "The next agent starts cold from the ticket, and reads what was followed and not what was meant.",
       "command": "python3 tools/ai/specs check",
       "finding": "^\\.beads/issues\\.jsonl:\\d+: .*(?:\\bplan\\b|5W2H)",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "docs/specs/specs.json",
         "tools/ai/specs/*.py"
@@ -1144,10 +1032,6 @@
       "why": "One command then lists all that happened to a concept.",
       "command": "python3 tools/ai/specs check",
       "finding": "^\\.beads/issues\\.jsonl:\\d+: .*(?:title|scope)",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "docs/specs/specs.json",
         "tools/ai/specs/*.py"
@@ -1181,10 +1065,6 @@
       "why": "From a line of code to the plan of its change in two commands.",
       "command": "python3 tools/ai/specs commits --sample tools/ai/commit-sample.txt",
       "finding": "^commit ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/specs/*.py",
         ".githooks/commit-msg"
@@ -1215,10 +1095,6 @@
       "why": "Two files of rules say different things after a month.",
       "command": "python3 tools/ai/specs check",
       "finding": "^AGENTS\\.md",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "docs/specs/specs.json",
         "tools/ai/specs/*.py"
@@ -1252,10 +1128,6 @@
       "why": "A stale instruction misleads more than none.",
       "command": "python3 tools/ai/specs check",
       "finding": "^CLAUDE\\.md",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "docs/specs/specs.json",
         "tools/ai/specs/*.py"
@@ -1289,10 +1161,6 @@
       "why": "A key in the history must be rotated.",
       "command": "node scripts/check/secrets.js",
       "finding": "^(\\S+?):\\d+: ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "scripts/check/secrets.js"
       ],
@@ -1324,10 +1192,6 @@
       "why": "A new machine knows what it needs before it fails.",
       "command": "node tools/ai/checks/variables.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ variables \\[(?:unlisted|value)\\]",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/variables.mjs",
         "tools/ai/checks/source.mjs",
@@ -1359,10 +1223,6 @@
       "why": "The key of another project must not reach this one.",
       "command": "node tools/ai/checks/variables.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ variables \\[(?:vault|door)\\]",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/variables.mjs",
         "tools/ai/checks/source.mjs",
@@ -1393,10 +1253,6 @@
       "why": "An agent believes that what search does not show does not exist.",
       "command": "python3 tools/ai/ignores.py check --all",
       "finding": "^(?!Each reader|Not looked at)\\S.*: ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/ignores.py",
         "tools/ai/ignores.json",
@@ -1434,10 +1290,6 @@
       "why": "A new field changes one mother, not each test.",
       "command": "node tools/ai/checks/lint-tests.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ object-mothers ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/lint-tests.mjs",
         "tools/ai/checks/syntax.mjs"
@@ -1467,10 +1319,6 @@
       "why": "A new parameter of a constructor changes one line of the tests.",
       "command": "node tools/ai/checks/lint-tests.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ one-subject ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/lint-tests.mjs",
         "tools/ai/checks/syntax.mjs"
@@ -1500,10 +1348,6 @@
       "why": "A wait on real time is slow on a good day and red on a bad one.",
       "command": "node tools/ai/checks/lint-tests.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ no-sleeps ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/lint-tests.mjs",
         "tools/ai/checks/syntax.mjs"
@@ -1533,10 +1377,6 @@
       "why": "A skipped test hides the fault that it was written for.",
       "command": "node tools/ai/checks/lint-tests.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ no-skips ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/lint-tests.mjs",
         "tools/ai/checks/syntax.mjs"
@@ -1566,10 +1406,6 @@
       "why": "One started server costs more than the whole unit suite.",
       "command": "node tools/ai/checks/lint-tests.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ no-servers ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/lint-tests.mjs",
         "tools/ai/checks/syntax.mjs"
@@ -1599,10 +1435,6 @@
       "why": "One example shows one diff; a property shows all of them.",
       "command": "node tools/ai/checks/untested-rules.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ property-tests ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/untested-rules.mjs",
         "tools/ai/checks/rule-files.mjs",
@@ -1642,10 +1474,6 @@
       "why": "A rule that can be broken with all tests green will be.",
       "command": "node tools/ai/checks/mutate-changed.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ no test fails with: ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/mutate-changed.mjs",
         "tools/ai/checks/rule-files.mjs",
@@ -1688,10 +1516,6 @@
       "why": "Agents run the tests after each step.",
       "command": "node tools/ai/checks/unit-budget.mjs",
       "finding": "^(tests\\S*?):\\d+:\\d+ unit-budget ",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/unit-budget.mjs",
         "tools/ai/checks/source.mjs",
@@ -1731,10 +1555,6 @@
       "why": "A changed screen edits one robot.",
       "command": "./node_modules/.bin/biome check . --reporter=concise --max-diagnostics=none --error-on-warnings",
       "finding": "^[×!i] (tests/e2e/\\S+?):\\d+:\\d+: plugin",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "biome.json",
         "tools/ai/lint/scenarios-speak-human.grit"
@@ -1770,10 +1590,6 @@
       "why": "The fake shows a fault of ours at once. The real one shows a change of GitHub, each week and before each deploy; an outage there must not stop a push.",
       "command": "node tools/ai/checks/scenarios.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ scenarios \\[(?:mocked|real)\\]",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/scenarios.mjs",
         "tools/ai/checks/source.mjs",
@@ -1811,10 +1627,6 @@
       "why": "Several agents play on one machine.",
       "command": "node tools/ai/checks/scenarios.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ scenarios \\[light\\]",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/scenarios.mjs",
         "tools/ai/checks/source.mjs",
@@ -1898,10 +1710,6 @@
       "why": "Everybody who opens GitHub pays for it.",
       "command": "node tools/ai/checks/scenarios.mjs",
       "finding": "^(\\S+?):\\d+:\\d+ scenarios \\[weight\\]",
-      "ok_codes": [
-        0,
-        1
-      ],
       "uses": [
         "tools/ai/checks/scenarios.mjs",
         "tools/ai/checks/source.mjs",
