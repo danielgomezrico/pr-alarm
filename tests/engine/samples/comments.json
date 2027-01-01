@@ -2,6 +2,7 @@
 	[{ "path": "Dockerfile.dev", "rows": ["+# a"] }, "c"],
 	[{ "path": "Gemfile", "rows": ["+#"] }, "c"],
 	[{ "path": "Makefile", "rows": ["+# a"] }, "c"],
+	[{ "path": "Makefile", "rows": ["+a"] }, "."],
 	[{ "path": "_.d;", "rows": ["+//"] }, "."],
 	[{ "path": "a", "rows": ["+# a"] }, "."],
 	[{ "path": "a.cl", "rows": ["+a"] }, "."],

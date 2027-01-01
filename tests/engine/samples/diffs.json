@@ -27,6 +27,10 @@
 	["diff --git a/a b/a\nindex 1..2\nBinary files a/a and b/a differ\n", "a > a modified binary"],
 	["diff --git a/a b/a\nnew file mode 100644\nindex 1..2\n", "a > a added"],
 	["diff --git a/a b/a\nold mode 100644\nnew mode 100755\nindex 1..2\n", "a > a modified"],
+	[
+		"diff --git a/a b/a\nsimilarity index 90%\nrename from b\nrename to a @@ b\nindex 1..2\n--- a/b\n+++ b/a @@ b\n@@ -1 +1 @@\n-a\n+b\n",
+		"b > a @@ b renamed [] del1:a add1:b"
+	],
 	["diff --git a/a b/a\nsimilarity index 90%\nrename from b\nrename to a\nindex 1..2\n", "b > a renamed"],
 	["diff --git a/src/a.ts b/src/a.ts\n+++ b/x", "src/a.ts > x modified"],
 	[

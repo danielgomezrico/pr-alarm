@@ -6,8 +6,8 @@ export function globToRegExp(glob: string): RegExp {
 }
 
 export function globProblem(glob: string): string {
-	if (/^\.?\//.test(glob))
-		return `Paths start at the repository root, so this never matches. Use ${glob.replace(/^\.?\/+/, "") || "**"}`;
+	const start = /^\.?\/+/.exec(glob)?.[0].length;
+	if (start) return `Paths start at the repository root, so this never matches. Use ${glob.slice(start) || "**"}`;
 	if (glob.endsWith("/")) return `This never matches a file. Use ${glob}** for the whole folder`;
 	return "";
 }

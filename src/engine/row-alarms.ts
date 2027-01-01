@@ -58,16 +58,14 @@ function scanTestRow(scan: AlarmScan, view: FileView, line: Line): void {
 function scanLiveRow(scan: AlarmScan, view: FileView, line: Line, net: NetNewRows): void {
 	if (line.kind === "add" && PACKAGE_JSON.test(view.file.path) && INSTALL_SCRIPT.test(line.text))
 		scan.alarms.add("install-script", evidenceAt(view, line));
-	if (isCode(view) || READ_FOR_RISKS.has(view.bucket)) scanRisks(scan, view, line, net);
+	if (isCode(view) || READ_FOR_RISKS.has(view.bucket)) scanRisks(view, line, net);
 	if (isCode(view)) scanCodeRow(scan, view, line);
 }
 
-function scanRisks(scan: AlarmScan, view: FileView, line: Line, net: NetNewRows): void {
+function scanRisks(view: FileView, line: Line, net: NetNewRows): void {
 	for (const { id, pattern } of RISKY_ROWS) {
-		const isNet = NET_NEW.has(id);
-		if ((line.kind !== "add" && !isNet) || !pattern.test(line.text)) continue;
-		if (isNet) net.count(id, line, evidenceAt(view, line));
-		else scan.alarms.add(id, evidenceAt(view, line));
+		if ((line.kind === "add" || NET_NEW.has(id)) && pattern.test(line.text))
+			net.count(id, line, evidenceAt(view, line));
 	}
 }
 

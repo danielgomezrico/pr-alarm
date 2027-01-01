@@ -781,6 +781,25 @@
 		"no-alarm 1; config 1 x1 (a.yml:L1); config +0 -1; counted +0 -0; a.yml modified config 0"
 	],
 	[
+		[
+			{ "path": "a/bc/x.ts", "rows": ["+run();"] },
+			{ "path": "ab/c/x.ts", "rows": ["+run();"] },
+			{ "path": "d/e/x.ts", "rows": ["+run();"] },
+			{ "path": "f/g/x.ts", "rows": ["+run();"] },
+			{ "path": "h/i/x.ts", "rows": ["+run();"] }
+		],
+		"no-alarm 1; spread 1 x1; Production changes spread over 5 files; production +5 -0; counted +5 -0; a/bc/x.ts modified production 1; ab/c/x.ts modified production 1; d/e/x.ts modified production 1; f/g/x.ts modified production 1; h/i/x.ts modified production 1"
+	],
+	[
+		[
+			{ "path": "a/bc/x.ts", "rows": ["+run();"] },
+			{ "path": "ab/c/x.ts", "rows": ["+run();"] },
+			{ "path": "d/e/x.ts", "rows": ["+run();"] },
+			{ "path": "f/g/x.ts", "rows": ["+run();"] }
+		],
+		"no-alarm 0; production +4 -0; counted +4 -0; a/bc/x.ts modified production 1; ab/c/x.ts modified production 1; d/e/x.ts modified production 1; f/g/x.ts modified production 1"
+	],
+	[
 		[{ "path": "api/a.api", "rows": ["+"] }],
 		"no-alarm 0; generated +1 -0; counted +0 -0; api/a.api modified generated 0"
 	],

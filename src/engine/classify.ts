@@ -73,9 +73,9 @@ const firstOf = (path: string, table: readonly (readonly [Bucket, Question])[]):
 	table.find(([, asks]) => asks(path))?.[0];
 
 function bucketByPath(path: string): Bucket {
-	const early = firstOf(path, BEFORE_PROSE);
-	if (early) return early;
-	return PROSE.test(path) ? proseBucket(path) : (firstOf(path, AFTER_PROSE) ?? "production");
+	return (
+		firstOf(path, BEFORE_PROSE) ?? (PROSE.test(path) ? proseBucket(path) : (firstOf(path, AFTER_PROSE) ?? "production"))
+	);
 }
 
 export function pathClassifier(overrides: readonly PathOverride[] = []): (path: string) => Bucket {

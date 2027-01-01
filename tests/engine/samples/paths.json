@@ -106,6 +106,7 @@
 	["changelog/.dd", "docs"],
 	["charts/.sha", "config"],
 	["charts/.yml", "infra"],
+	["com/example/a.ts", "production"],
 	["compose.yml", "infra"],
 	["compose.ymla", "production"],
 	["composea.yml", "infra"],
@@ -254,6 +255,7 @@
 	["vitest.setup.a ", "production"],
 	["x/docs/a.txt", "docs"],
 	["x/java/a/example/a.java", "production"],
+	["x/java/ab/example/a.java", "production"],
 	["x/java/example/a.java", "production"],
 	["x/migration/a/V1.java", "schema"]
 ]

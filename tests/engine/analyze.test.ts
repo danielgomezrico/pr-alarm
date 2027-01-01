@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyze } from "../../src/engine/analyze.ts";
+import { analyze, DEFAULT_SETTINGS } from "../../src/engine/analyze.ts";
 import type { Report } from "../../src/engine/types.ts";
 import { added, fileDiff } from "../support/mothers/diffs.ts";
 import { someSettings } from "../support/mothers/settings.ts";
@@ -267,4 +267,52 @@ it("puts every changed line in exactly one bucket", () => {
 	);
 	const total = Object.values(r.buckets).reduce((n, c) => n + c.added + c.deleted, 0);
 	expect(total).toBe(6);
+});
+
+describe("files without rows", () => {
+	const header = (path: string, ...rows: string[]) => `diff --git a/${path} b/${path}\n${rows.join("\n")}\n`;
+	const mode = ["old mode 100644", "new mode 100755"];
+
+	it("a new mode of a workflow changes the infrastructure", () => {
+		expect(run(header("Dockerfile", ...mode)).alarms).toMatchObject([
+			{ id: "infra", evidence: [{ path: "Dockerfile" }] },
+		]);
+	});
+
+	it("a new mode of a library is opaque, and its text or its end is not", () => {
+		const opaque = { id: "opaque-binary", evidence: [{ path: "lib/x.jar" }] };
+		expect(run(header("lib/x.jar", ...mode)).alarms).toMatchObject([opaque]);
+		expect(ids(run(fileDiff("lib/x.jar", ["+run();"])))).not.toContain("opaque-binary");
+		expect(ids(run(header("lib/x.jar", "deleted file mode 100644", "index 1..0")))).not.toContain("opaque-binary");
+	});
+
+	it("a new mode of a script is production code", () => {
+		expect(run(header("src/a.ts", ...mode)).files[0]?.bucket).toBe("production");
+	});
+});
+
+it("a secret that leaves the code is no alarm", () => {
+	const key = `AKIA${"ABCDEFGHIJ234567"}`;
+	expect(ids(run(fileDiff("src/a.ts", [`-${key}`])))).not.toContain("secret");
+	expect(ids(run(fileDiff("src/a.ts", [`+${key}`])))).toContain("secret");
+});
+
+it("nothing is muted until the user says so", () => {
+	expect(DEFAULT_SETTINGS).toEqual({ threshold: 6, paths: [], mutedAlarms: [] });
+});
+
+describe("a risky row that replaces a risky row", () => {
+	const replaced = (row: string) => ids(run(fileDiff("src/a.ts", [`-old(); ${row}`, `+run(); ${row}`])));
+
+	it.each([
+		["error-handling", "try { a(); } catch {}"],
+		["suppression", "a(); // eslint-disable-line"],
+	])("is no new %s", (id, row) => {
+		expect(ids(run(fileDiff("src/a.ts", [`+${row}`])))).toContain(id);
+		expect(replaced(row)).not.toContain(id);
+	});
+
+	it("is an alarm again where each one counts", () => {
+		expect(replaced("fetch(u, { rejectUnauthorized: false });")).toContain("security-disabled");
+	});
 });

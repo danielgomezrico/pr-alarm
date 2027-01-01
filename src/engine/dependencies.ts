@@ -44,9 +44,11 @@ function readHunk(hunk: Hunk, reader: Reader, rows: DependencyRows): void {
 }
 
 function foreignStart({ lines }: Hunk, { foreign }: Reader): string {
-	const border = lines.findIndex(({ text }) => sectionIn(text) || SECTION_END.test(text));
-	const start = border < 0 ? lines : lines.slice(0, border);
-	return start.some(({ text }) => foreign?.test(text)) ? "overrides" : "";
+	for (const { text } of lines) {
+		if (sectionIn(text) || SECTION_END.test(text)) return "";
+		if (foreign?.test(text)) return "overrides";
+	}
+	return "";
 }
 
 function readRow(line: DiffLine, reader: Reader, place: Place, rows: DependencyRows): void {

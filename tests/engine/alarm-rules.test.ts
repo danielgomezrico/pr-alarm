@@ -37,3 +37,9 @@ describe("examples on the settings page raise their own alarm", () => {
 		expect(range).toEqual(ALARM_RULES[id].weight);
 	});
 });
+
+it("the examples of the measured rules say where their points begin", () => {
+	expect(ALARM_RULES["no-tests"].example).toBe("20 or more added lines, no test lines");
+	expect(ALARM_RULES.size.example).toBe("50 or more production lines");
+	expect(ALARM_RULES.spread.example).toBe("10 or more files, or 5 or more folders");
+});

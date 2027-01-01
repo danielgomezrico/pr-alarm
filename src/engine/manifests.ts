@@ -12,7 +12,7 @@ const JSON_ROW =
 	/^\s*"(@?[\w.-]+(?:\/[\w.-]+)?)"\s*:\s*"(?:[\^~<>=*\d]|v\d|workspace:|npm:|jsr:|git|github:|https?:|file:|link:|catalog:|latest)/;
 const DEPENDENCY_SECTION = /depend|require|catalog|imports|^deps$/i;
 
-const OVERRIDE_ROW = /^\s*"(?:[^"@/]+\/|@[^"/]+\/[^"/]+\/|[^"]+[@>*]|\*)[^"]*"\s*:/;
+const OVERRIDE_ROW = /^\s*"(?!(?:@[^"/]+\/)?[^"/@>*]+")[^"]+"\s*:/;
 
 export const READERS: readonly Reader[] = [
 	{
@@ -55,7 +55,7 @@ export const READERS: readonly Reader[] = [
 		isToml: true,
 		row: /^\s*(?:(?:[\w-]+\s*=\s*\[\s*)?"([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?\s*[=<>~!;@][^"]*"\s*(?:[,\]].*)?$|([\w-]+)\s*=\s*(?:"[\^~=<>*]|\{\s*version))/,
 		sections: DEPENDENCY_SECTION,
-		bare: /^\s*(?:"([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?",?\s*$|([\w-]+)\s*=\s*"\d+(?!\d*-))/,
+		bare: /^\s*(?:"([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?",?\s*$|([\w-]+)\s*=\s*"\d(?!\d*-))/,
 	},
 	{
 		file: /(^|\/)(gleam|alire|Project|lakefile)\.toml$/,

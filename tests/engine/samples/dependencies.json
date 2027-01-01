@@ -916,6 +916,8 @@
 		},
 		"2:zod | "
 	],
+	[{ "path": "composer.jsonc", "rows": ["+\"a/zod\": \"^1\""] }, "1:a/zod | "],
+	[{ "path": "composer.jsonx", "rows": ["+\"a/zod\": \"^1\""] }, " | "],
 	[{ "path": "conanfile.py", "rows": ["+a/1"] }, "1:a | "],
 	[
 		{
@@ -1162,6 +1164,7 @@
 	[{ "path": "gleam.toml", "rows": [" [extrasy]", "+zod = \">= 1\""] }, " | "],
 	[{ "path": "gleam.toml", "rows": [" [mydeps]", "+zod = \">= 1\""] }, " | "],
 	[{ "path": "gleam.toml", "rows": [" [myextras]", "+zod = \">= 1\""] }, " | "],
+	[{ "path": "gleam.toml", "rows": [" a = [", "+zod = \">= 1\""] }, "2:zod | "],
 	[{ "path": "gleam.toml", "rows": ["+ a=\"~"] }, " | "],
 	[{ "path": "gleam.toml", "rows": ["+a=\"^"] }, "1:a | "],
 	[{ "path": "gleam.toml", "rows": ["+a={apath"] }, " | "],
@@ -1406,15 +1409,28 @@
 		},
 		" | "
 	],
+	[{ "path": "package.json", "rows": ["   \"a/b\"  : 1", "+\"zod\": \"1.0.0\""] }, " | "],
 	[{ "path": "package.json", "rows": [" \"**/b\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, " | "],
 	[{ "path": "package.json", "rows": [" \"@a/b/c\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, " | "],
 	[{ "path": "package.json", "rows": [" \"@a/b\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, "2:zod | @a/b"],
+	[{ "path": "package.json", "rows": [" \"@a\": 1", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"@ab/cd/ef\": 1", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"@ab/cd\": 1", "+\"zod\": \"1.0.0\""] }, "2:zod | "],
+	[{ "path": "package.json", "rows": [" \"\": 1", "+\"zod\": \"1.0.0\""] }, "2:zod | "],
+	[{ "path": "package.json", "rows": [" \"a*\": 1", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"a/b\" 1", "+\"zod\": \"1.0.0\""] }, "2:zod | "],
 	[
 		{ "path": "package.json", "rows": [" \"a/b\": \"1.0.0\"", " \"dependencies\": {", "+\"zod\": \"1.0.0\""] },
 		"3:zod | a/b"
 	],
 	[{ "path": "package.json", "rows": [" \"a/b\": \"1.0.0\"", " },", "+\"zod\": \"1.0.0\""] }, "3:zod | a/b"],
+	[{ "path": "package.json", "rows": [" \"a/b\"x: 1", "+\"zod\": \"1.0.0\""] }, "2:zod | "],
 	[{ "path": "package.json", "rows": [" \"a>b\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"a\": 1", "+\"zod\": \"1.0.0\""] }, "2:zod | "],
+	[{ "path": "package.json", "rows": [" \"ab/cd\": 1", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"ab>cd\": 1", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"ab@12\": 1", "+\"zod\": \"1.0.0\""] }, " | "],
+	[{ "path": "package.json", "rows": [" \"abc\": 1", "+\"zod\": \"1.0.0\""] }, "2:zod | "],
 	[{ "path": "package.json", "rows": [" \"b@1\": \"1.0.0\"", "+\"zod\": \"1.0.0\""] }, " | "],
 	[{ "path": "package.json", "rows": [" \"dependencies\": {", " },", " \"scripts\": {", "+\"zod\": \"^1\""] }, " | "],
 	[
@@ -1428,6 +1444,8 @@
 	[{ "path": "package.json", "rows": [" \"depsy\": {", "+\"zod\": \"^1\""] }, " | "],
 	[{ "path": "package.json", "rows": [" \"mydeps\": {", "+\"zod\": \"^1\""] }, " | "],
 	[{ "path": "package.json", "rows": [" \"scripts\": {", " },", "+\"zod\": \"^1\""] }, "3:zod | "],
+	[{ "path": "package.json", "rows": [" x \"a/b\": 1", "+\"zod\": \"1.0.0\""] }, "2:zod | "],
+	[{ "path": "package.json", "rows": [" x\"a/b\": 1", "+\"zod\": \"1.0.0\""] }, "2:zod | "],
 	[{ "path": "package.json", "rows": ["+\"a\":\"1"] }, "1:a | "],
 	[{ "path": "package.json", "rows": ["+\"a\":\"http:"] }, "1:a | "],
 	[{ "path": "package.json", "rows": ["+\"a\":\"va"] }, " | "],
@@ -1618,6 +1636,9 @@
 		},
 		"2:zod 3:zod 7:zod | "
 	],
+	[{ "path": "pyproject.toml", "rows": [" [tool.poetry.dependencies]", "+zod = \"12-1\""] }, " | "],
+	[{ "path": "pyproject.toml", "rows": [" [tool.poetry.dependencies]", "+zod = \"12\""] }, "2:zod | "],
+	[{ "path": "pyproject.toml", "rows": [" dev = [", "+\"ruff>=1\","] }, "2:ruff | "],
 	[{ "path": "pyproject.toml", "rows": ["+(a=\"~"] }, " | "],
 	[{ "path": "pyproject.toml", "rows": ["+\"a >\""] }, "1:a | "],
 	[{ "path": "pyproject.toml", "rows": ["+\"a!\""] }, "1:a | "],

@@ -248,6 +248,7 @@ describe("pathClassifier", () => {
 describe("globToRegExp", () => {
 	it.each([
 		["src/**", "src/a/b.ts", true],
+		["src/*.ts", "src/a.ts", true],
 		["src/*.ts", "src/a/b.ts", false],
 		["**/legacy/**", "legacy/a.ts", true],
 		["**/legacy/**", "x/legacy/a.ts", true],
@@ -268,7 +269,16 @@ describe("globProblem", () => {
 		expect(globProblem(glob)).toContain(advice);
 	});
 
-	it.each(["", "legacy/**", "**/*.gen.ts", "a.ts"])("%s is fine", (glob) => {
+	it.each([
+		["/src", "Use src"],
+		["//src", "Use src"],
+		["./src", "Use src"],
+		["/", "Use **"],
+	])("%s gets a whole sentence", (glob, advice) => {
+		expect(globProblem(glob)).toBe(`Paths start at the repository root, so this never matches. ${advice}`);
+	});
+
+	it.each(["", "a//b", "legacy/**", "**/*.gen.ts", "a.ts"])("%s is fine", (glob) => {
 		expect(globProblem(glob)).toBe("");
 	});
 });

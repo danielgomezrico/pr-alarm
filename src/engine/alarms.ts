@@ -49,7 +49,7 @@ function scanApiDump(scan: AlarmScan, view: FileView): void {
 	const rows = view.hunks.flat();
 	const kept = new Set(rows.filter((line) => line.kind === "add").map((line) => line.text.trim()));
 	for (const line of rows)
-		if (line.kind === "del" && PUBLIC_DECLARATION.test(line.text) && !kept.has(line.text.trim()))
+		if (PUBLIC_DECLARATION.test(line.text) && !kept.has(line.text.trim()))
 			scan.alarms.add("public-api", evidenceAt(view, line));
 }
 
