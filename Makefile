@@ -21,7 +21,7 @@ setup: ## Prepare a new machine or worktree: Node, packages, browser, git hooks,
 	pnpm install --frozen-lockfile
 	pnpm exec playwright install $(if $(CI),--with-deps) --no-shell chromium
 	git config core.hooksPath .githooks
-	@if command -v bd >/dev/null; then bd where >/dev/null 2>&1 || bd bootstrap --yes; else echo "No bd here: the tickets stay in .beads/issues.jsonl."; fi
+	@if command -v bd >/dev/null; then chmod 700 .beads; bd list --limit 1 >/dev/null 2>&1 || bd bootstrap --yes; else echo "No bd here: the tickets stay in .beads/issues.jsonl."; fi
 	@echo "Ready. make run starts a browser with the extension, make install puts the release build in build/."
 
 clean: ## Remove what the build and the tests wrote
@@ -57,8 +57,8 @@ test_e2e_real: ## Play the same scenarios on the real GitHub, read-only; ONLY="<
 pictures: ## Take the pictures of the README and the store again, on the real GitHub
 	E2E_PICTURES=docs/pictures $(MAKE) test_e2e_real
 
-test_mutation: ## Break every rule on purpose and expect red tests
-	pnpm exec stryker run --incremental
+test_mutation: ## Break every rule on purpose and expect red tests; SINCE=HEAD only the lines changed since then
+	@$(if $(SINCE),$(NODE) tools/ai/checks/mutate-changed.mjs $(SINCE),pnpm exec stryker run)
 
 samples_fetch: ## Download merged pull requests with gh, to measure the rules: SET=reverts|languages|holdout
 	@$(NODE) scripts/samples/fetch.ts $(SET)
@@ -80,8 +80,8 @@ lint: lint_project ## Types, lint, unused code and the project file
 lint_project: ## Check project.yaml, and that the README repeats no status
 	@$(NODE) scripts/check/project.js
 
-lint_rules: ## Check every rule of the ledger
-	$(RULES) check
+lint_rules: ## Check every rule of the ledger; RULE="layers wrapped" for some
+	$(RULES) check $(RULE)
 
 lint_specs: ## Check the format, paths and links of the specs and the tickets
 	$(SPECS) check
@@ -142,7 +142,7 @@ specs_tests: ## List the tests of the features that this change touches
 	@$(SPECS) tests
 
 tasks_list: ## What is done and what is missing; SPEC=diffs.md
-	@found=$$($(SPECS) tasks "$(SPEC)") && echo "$${found:-No ticket names $(or $(SPEC),a spec).}"
+	@found=$$($(SPECS) tasks "$(SPEC)") && echo "$${found:-No saved ticket names $(or $(SPEC),a spec). make tasks_save writes the new ones.}"
 
 tasks_show: ## The plan and the commits of one ticket: T=id
 	@$(SPECS) task "$(T)"
@@ -153,7 +153,7 @@ tasks_save: ## Write the tickets to .beads/issues.jsonl, without names of person
 tasks_load: ## Read the tickets of .beads/issues.jsonl into the local database
 	bd import .beads/issues.jsonl
 
-rules_prove: ## Prove that every rule catches its own violation; RULE=layers for one
+rules_prove: ## Prove that every rule catches its own violation; RULE="layers wrapped" for some
 	$(RULES) prove $(RULE)
 
 rules_due: ## List the rules that time or a new tool made old

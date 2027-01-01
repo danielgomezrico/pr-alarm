@@ -52,7 +52,7 @@ Unit tests cover the rules and the service. Scenarios in a real Chromium cover t
 - **Who**: Whoever adds or changes a pattern.
 - **When**: 2026-12-31, accepted.
 - **Where**: `stryker.config.json`, `tools/ai/checks/mutate-changed.mjs`, `tools/ai/checks/rule-files.mjs`.
-- **How**: `make check` breaks only the lines that changed since main, and remembers the results of the last run. `make test_mutation` breaks all.
+- **How**: `make check` breaks only the lines that changed since main, and skips a run that was green with the same files. `make test_mutation` breaks all. The incremental mode of Stryker is off: it kept old answers for patterns at the top of a file, and it does not see a change in a file of samples.
 - **How much**: Names and colors of buckets, selectors of GitHub and the code that touches the browser are not broken: a copy of them in a test proves nothing, and the scenarios see them.
 - **Source**: [Stryker: incremental](https://stryker-mutator.io/docs/stryker-js/incremental/)
 

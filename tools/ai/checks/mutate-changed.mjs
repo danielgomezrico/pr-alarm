@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isMutated } from "./rule-files.mjs";
 
 const base = process.argv[2] ?? "main";
@@ -25,13 +26,19 @@ if (!changed.size) {
 }
 
 const ranges = [...changed].flatMap(([file, lines]) => lines.map(([from, to]) => `${file}:${from}-${to}`));
-const run = spawnSync(
-	"node_modules/.bin/stryker",
-	["run", "--incremental", "--mutate", ranges.join(","), "--logLevel", "error"],
-	{
-		encoding: "utf8",
-	},
-);
+const PASSED = ".stryker/passed";
+const hash = createHash("sha256").update(ranges.join());
+for (const file of git("ls-files", "-co", "--exclude-standard", "--", ":!docs", ":!.beads", ":!*.md").split("\n"))
+	if (existsSync(file)) hash.update(file).update(readFileSync(file));
+const state = hash.digest("hex");
+if (existsSync(PASSED) && readFileSync(PASSED, "utf8") === state) {
+	console.log("same files as in the last green run");
+	process.exit(0);
+}
+
+const run = spawnSync("node_modules/.bin/stryker", ["run", "--mutate", ranges.join(","), "--logLevel", "error"], {
+	encoding: "utf8",
+});
 if (run.status !== 0) {
 	process.stderr.write(run.stdout + run.stderr);
 	process.exit(run.status ?? 1);
@@ -44,4 +51,6 @@ const alive = Object.entries(files).flatMap(([file, { mutants }]) =>
 		.map((m) => `${file}:${m.location.start.line}:${m.location.start.column} no test fails with: ${m.replacement}`),
 );
 for (const finding of alive) console.log(finding);
-process.exit(alive.length ? 1 : 0);
+if (alive.length) process.exit(1);
+mkdirSync(".stryker", { recursive: true });
+writeFileSync(PASSED, state);
