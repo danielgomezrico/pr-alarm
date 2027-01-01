@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isMutated } from "./rule-files.mjs";
 
-const base = process.argv[2] ?? "main";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: Infinity });
+const base = process.argv[2] ?? (git("branch", "--list", "main") ? "main" : "origin/main");
 const start = git("merge-base", base, "HEAD").trim();
 
 const changed = new Map();
